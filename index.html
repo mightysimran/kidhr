@@ -67,8 +67,9 @@
                 <div class="field-control"><input id="find-input" autocomplete="off" aria-describedby="find-error" placeholder="Where do you want to go? e.g. Hall Gate to Darbar Sahib"><p class="field-error" id="find-error" role="alert" hidden></p></div>
                 <button type="submit" class="btn primary">Find way</button>
               </form>
-              <button class="voice-button" id="home-mic" type="button"><span class="mic-disc">●</span><span><strong>Press and hold to speak</strong><small id="mic-help">Release when you finish</small></span></button>
-              <div class="privacy-line"><span>◌</span> Your voice is processed, then discarded.</div>
+              <button class="voice-button" id="home-mic" type="button" aria-describedby="home-voice-status"><span class="mic-disc">●</span><span><strong>Tap to speak</strong><small id="mic-help">Tap again when you finish</small></span></button>
+              <p class="voice-status" id="home-voice-status" role="status" aria-live="polite">Voice is idle. You can also type your request above.</p>
+              <div class="privacy-line"><span>◌</span> kidhr does not save raw audio. Speech recognition is handled by your browser.</div>
             </div>
             <aside class="nearby-panel">
               <div class="section-heading"><div><p class="eyebrow">POPULAR NEARBY</p><h2>Places people ask for</h2></div><button class="text-btn" data-view="memory">See memory</button></div>
@@ -89,7 +90,8 @@
               <textarea id="transcript" rows="4" aria-describedby="transcript-error" placeholder="Your spoken request will appear here."></textarea>
               <p class="field-error" id="transcript-error" role="alert" hidden></p>
               <div class="alternatives"><span>Other hearing</span><button data-alt="Railway station to Darbar Sahib">Railway station to Darbar Sahib</button><button data-alt="Railway station ton Golden Temple">…ton Golden Temple</button></div>
-              <button class="voice-button compact" id="voice-mic"><span class="mic-disc">●</span><span><strong>Hold to say it again</strong><small>Confirmed details stay saved</small></span></button>
+              <button class="voice-button compact" id="voice-mic" type="button" aria-describedby="transcript-voice-status"><span class="mic-disc">●</span><span><strong>Record again</strong><small>Tap to start, then tap to stop</small></span></button>
+              <p class="voice-status" id="transcript-voice-status" role="status" aria-live="polite">Transcript ready. Edit it or record again.</p>
             </article>
             <article class="card intent-card">
               <p class="eyebrow">LANDMARKS UNDERSTOOD</p>
@@ -129,7 +131,7 @@
           <div class="nav-screen">
             <div class="nav-instruction" id="active-navigation" hidden>
               <p class="eyebrow">STEP-BY-STEP ROUTE MODE</p><p>Location is not being tracked. Use Next after completing each instruction.</p><span class="turn-icon">↑</span><h1 id="navigate-title">Walk towards Hall Gate</h1><p id="nav-detail">Continue on the mapped walking route for about 450 metres.</p>
-              <p class="progress-copy"><strong id="step-count">Step 1 of 5</strong></p>
+              <p class="progress-copy"><strong id="step-count">Step 1 of 5</strong></p><p class="nav-audio-status" id="nav-audio-status" role="status" aria-live="polite"></p>
               <div class="nav-controls"><button id="repeat-step">↻<span>Repeat</span></button><button id="next-step" class="primary-round">✓<span>Next</span></button><button id="wrong-way">!<span>Galat raasta</span></button><button id="pause-nav">‖<span>Pause</span></button><button id="stop-nav">■<span>Stop</span></button></div>
             </div>
             <div class="nav-instruction nav-state" id="navigation-arrival" hidden>
