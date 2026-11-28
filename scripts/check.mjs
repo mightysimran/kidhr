@@ -41,4 +41,10 @@ for (const flagshipRequirement of [
 for (const routeDisclosure of ["Stairs before you start", "Endpoint precision", "No verified crowd or accessibility note is available"]) {
   if (!html.includes(routeDisclosure)) throw new Error(`Missing route disclosure: ${routeDisclosure}`);
 }
+for (const recoveryAction of ["Repeat current instruction", "Go back to previous instruction", "Show full route map", "Return to route preview", "Continue current route", "Use my location", "Report this instruction"]) {
+  if (!html.includes(recoveryAction)) throw new Error(`Missing lost-route recovery action: ${recoveryAction}`);
+}
+if (!html.includes("Automatic rerouting is not available in this prototype")) throw new Error("Missing honest rerouting limitation.");
+if (!app.includes('state.navStep === 0') || !app.includes('state.navStep -= 1')) throw new Error("Recovery must handle first and later route steps.");
+if (!app.includes("Location permission was denied") || !app.includes("Location is unavailable right now")) throw new Error("Recovery location failures must preserve other actions.");
 console.log("PASS: JavaScript syntax and all seven reachable screens verified.");
