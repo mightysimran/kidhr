@@ -118,12 +118,25 @@ function setRouteActions({ canStart = false, canShare = false, reason = "" } = {
     : canShare ? "The mapped route can be shared, but route steps are unavailable." : "A mapped route must load before these actions are available.");
 }
 
-function speak(message, language = state.lang === "pa" ? "pa-IN" : state.lang === "hi" ? "hi-IN" : "en-IN") {
-  if (!("speechSynthesis" in window)) return;
+function speak(message, language = state.lang === "pa" ? "pa-IN" : state.lang === "hi" ? "hi-IN" : "en-IN", onError, onEnd) {
+  if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+    onError?.();
+    return false;
+  }
   speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(message);
   utterance.lang = language;
-  speechSynthesis.speak(utterance);
+  utterance.onerror = event => {
+    if (event.error !== "canceled" && event.error !== "interrupted") onError?.();
+  };
+  utterance.onend = () => onEnd?.();
+  try {
+    speechSynthesis.speak(utterance);
+    return true;
+  } catch (_) {
+    onError?.();
+    return false;
+  }
 }
 
 function showView(name, updateHash = true) {
@@ -757,6 +770,96 @@ function bindHoldToTalk(buttonId, targetId) {
   button.addEventListener("contextmenu", event => event.preventDefault());
 }
 
+function bindTapToTalk(buttonId, targetId, statusId) {
+  const button = document.getElementById(buttonId);
+  const target = document.getElementById(targetId);
+  const status = document.getElementById(statusId);
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const label = button.querySelector("strong");
+  const help = button.querySelector("small");
+  const defaultLabel = label.textContent;
+  const defaultHelp = help.textContent;
+  let recognition = null;
+  let transcriptReceived = false;
+
+  const renderState = (name, message) => {
+    button.classList.toggle("listening", name === "listening");
+    button.classList.toggle("starting", name === "processing");
+    button.setAttribute("aria-pressed", String(name === "listening"));
+    status.classList.toggle("error", ["denied", "unsupported", "error"].includes(name));
+    status.dataset.state = name;
+    status.textContent = message;
+    label.textContent = name === "listening" ? "Stop recording" : defaultLabel;
+    help.textContent = name === "listening" ? "Listening — tap when you finish" : defaultHelp;
+  };
+
+  if (!Recognition) {
+    renderState("unsupported", "Voice recognition is unsupported in this browser. Type your request instead.");
+    button.disabled = true;
+    return;
+  }
+
+  button.addEventListener("click", async () => {
+    if (recognition) {
+      renderState("processing", "Processing your speech… Your typed request remains available.");
+      recognition.stop();
+      return;
+    }
+    transcriptReceived = false;
+    renderState("processing", "Starting the microphone…");
+    try { await playHoldStartCue(); } catch (_) {}
+    const nextRecognition = new Recognition();
+    recognition = nextRecognition;
+    nextRecognition.lang = state.lang === "pa" ? "pa-IN" : state.lang === "hi" ? "hi-IN" : "en-IN";
+    nextRecognition.interimResults = true;
+    nextRecognition.continuous = false;
+    nextRecognition.onstart = () => renderState("listening", "Listening now. Tap Stop recording when you finish.");
+    nextRecognition.onresult = event => {
+      const transcript = [...event.results].map(result => result[0].transcript).join(" ").trim();
+      if (!transcript) return;
+      transcriptReceived = true;
+      target.value = transcript;
+      target.dispatchEvent(new Event("input", { bubbles: true }));
+      renderState("processing", "Speech received. Preparing your editable transcript…");
+    };
+    nextRecognition.onerror = event => {
+      recognition = null;
+      if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+        const message = "Microphone permission was denied. Type your request instead, or allow microphone access in browser settings and retry.";
+        renderState("denied", message);
+        speak(message);
+      } else {
+        const message = "Voice recognition had an error. Your typed request is still available; you can retry or continue typing.";
+        renderState("error", message);
+        speak(message);
+      }
+      target.focus();
+    };
+    nextRecognition.onend = () => {
+      if (recognition !== nextRecognition) return;
+      recognition = null;
+      if (transcriptReceived) {
+        renderState("ready", "Transcript ready. Edit it if needed, then continue.");
+        parseRequest(target.value);
+      } else if (status.dataset.state !== "denied" && status.dataset.state !== "error") {
+        const message = "No speech was recognised. Record again or type your request.";
+        renderState("error", message);
+        speak(message);
+        target.focus();
+      }
+    };
+    try {
+      nextRecognition.start();
+    } catch (_) {
+      recognition = null;
+      const message = "Voice recognition could not start. Type your request or try again.";
+      renderState("error", message);
+      speak(message);
+      target.focus();
+    }
+  });
+}
+
 function updateLanguage(announce = true) {
   localStorage.setItem("kidhr-lang", state.lang);
   $("#language-select").value = state.lang;
@@ -780,7 +883,10 @@ function updateNavigation() {
   $("#nav-detail").textContent = step.detail;
   $("#step-count").textContent = `Step ${state.navStep + 1} of ${steps.length}`;
   $("#next-step span").textContent = state.navStep === steps.length - 1 ? "Mark route finished" : "Next";
-  speak(`${step.title}. ${step.detail}`, state.routeInstructionLanguage);
+  $("#nav-audio-status").textContent = "";
+  speak(`${step.title}. ${step.detail}`, state.routeInstructionLanguage, () => {
+    $("#nav-audio-status").textContent = "Audio is unavailable. Keep following the readable instruction above.";
+  });
 }
 
 function readPausedNavigation() {
@@ -1032,7 +1138,16 @@ function bindEvents() {
     state.navigationStatus = "active";
     showView("navigate");
   });
-  $("#repeat-step").addEventListener("click", updateNavigation);
+  $("#repeat-step").addEventListener("click", () => {
+    const step = state.navigationSteps[state.navStep];
+    if (!step) return;
+    $("#nav-audio-status").textContent = "Repeating this instruction aloud…";
+    speak(`${step.title}. ${step.detail}`, state.routeInstructionLanguage, () => {
+      $("#nav-audio-status").textContent = "Audio is unavailable. Keep following the readable instruction above.";
+    }, () => {
+      $("#nav-audio-status").textContent = "Instruction repeated aloud.";
+    });
+  });
   $("#next-step").addEventListener("click", () => {
     if (state.navigationStatus !== "active") return;
     if (state.navStep < state.navigationSteps.length - 1) {
@@ -1155,8 +1270,8 @@ function bindEvents() {
 function init() {
   renderStaticData();
   bindEvents();
-  bindHoldToTalk("home-mic", "find-input");
-  bindHoldToTalk("voice-mic", "transcript");
+  bindTapToTalk("home-mic", "find-input", "home-voice-status");
+  bindTapToTalk("voice-mic", "transcript", "transcript-voice-status");
   bindHoldToTalk("contribute-mic", "contrib-steps");
   $("#language-select").value = state.lang;
   $$('[data-script]').forEach(button => button.classList.toggle("active", button.dataset.script === state.script));
