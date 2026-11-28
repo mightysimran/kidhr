@@ -155,6 +155,9 @@ const state = {
   maps: {},
   navStep: 0,
   navigationStatus: "idle",
+  recoveryOpen: false,
+  navigationMapFocus: false,
+  navigationLocation: null,
   requestMode: "curated",
   editingEndpoint: null,
   deferredInstall: null,
@@ -223,6 +226,10 @@ function showView(name, updateHash = true) {
   clearToast();
   $("#navigation-announcement").textContent = "";
   if (name !== "navigate" && state.navigationStatus === "arrived") state.navigationStatus = "idle";
+  if (name !== "navigate") {
+    clearRecovery();
+    state.navigationLocation = null;
+  }
   $$(".view").forEach(view => view.classList.toggle("active", view.dataset.screen === name));
   $$('[data-view]').forEach(button => button.classList.toggle("active", button.dataset.view === name));
   if (updateHash) history.replaceState(null, "", `#${name}`);
@@ -781,10 +788,16 @@ function syncRouteMap(map) {
       const marker = L.marker([place.lat, place.lng]).addTo(map).bindPopup(`Map match: ${place.name}`);
       map.kidhrLayers.push(marker);
     });
+  if (map.getContainer().id === "nav-map" && state.navigationLocation) {
+    const marker = L.circleMarker([state.navigationLocation.lat, state.navigationLocation.lng], { radius: 9, color: "#16352d", fillColor: "#f0a33a", fillOpacity: 1, weight: 3 }).addTo(map).bindPopup("Your location (one-time check)");
+    map.kidhrLayers.push(marker);
+  }
   if (state.routeGeometry?.length) {
     const line = L.polyline(state.routeGeometry, { color: "#16352d", weight: 6, opacity: .9 }).addTo(map);
     map.kidhrLayers.push(line);
-    map.fitBounds(line.getBounds(), { padding: [30, 30] });
+    const bounds = line.getBounds();
+    if (map.getContainer().id === "nav-map" && state.navigationLocation) bounds.extend([state.navigationLocation.lat, state.navigationLocation.lng]);
+    map.fitBounds(bounds, { padding: [30, 30] });
   } else if (points.length || candidatePins.length) {
     const allPoints = [...points, ...candidatePins];
     map.fitBounds(L.latLngBounds(allPoints.map(place => [place.lat, place.lng])), { padding: [30, 30], maxZoom: 15 });
@@ -1054,10 +1067,41 @@ function announceNavigation(message, language = state.routeInstructionLanguage) 
 }
 
 function clearNavigationSession({ clearPaused = true } = {}) {
+  clearRecovery();
+  state.navigationLocation = null;
   state.navigationStatus = "idle";
   state.navStep = 0;
   state.navigationSteps = [];
   if (clearPaused) localStorage.removeItem(PAUSED_NAVIGATION_KEY);
+}
+
+function clearRecovery() {
+  state.recoveryOpen = false;
+  state.navigationMapFocus = false;
+  $("#recovery-status").textContent = "";
+  $("#recovery-panel").hidden = true;
+  $("#nav-map-actions").hidden = true;
+  $(".nav-screen").classList.remove("map-focus");
+}
+
+function repeatCurrentInstruction() {
+  const step = state.navigationSteps[state.navStep];
+  if (!step) return;
+  $("#nav-audio-status").textContent = flowText("repeating");
+  speak(`${step.title}. ${step.detail}`, state.routeInstructionLanguage, () => {
+    $("#nav-audio-status").textContent = flowText("audioUnavailable");
+  }, () => {
+    $("#nav-audio-status").textContent = flowText("repeated");
+  });
+}
+
+function openRecovery() {
+  if (state.navigationStatus !== "active") return;
+  state.recoveryOpen = true;
+  $("#recovery-panel").hidden = false;
+  $("#recovery-previous").disabled = state.navStep === 0;
+  $("#recovery-status").textContent = "";
+  $("#recovery-panel").scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
 function renderNavigation() {
@@ -1068,6 +1112,9 @@ function renderNavigation() {
   $("#navigation-empty").hidden = active || state.navigationStatus === "arrived";
   $("#nav-map").hidden = !active;
   $("#resume-navigation").hidden = !readPausedNavigation();
+  $("#recovery-panel").hidden = !active || !state.recoveryOpen;
+  $("#nav-map-actions").hidden = !active || !state.navigationMapFocus;
+  $(".nav-screen").classList.toggle("map-focus", Boolean(active && state.navigationMapFocus));
   if (active) updateNavigation();
 }
 
@@ -1282,14 +1329,7 @@ function bindEvents() {
     showView("navigate");
   });
   $("#repeat-step").addEventListener("click", () => {
-    const step = state.navigationSteps[state.navStep];
-    if (!step) return;
-    $("#nav-audio-status").textContent = flowText("repeating");
-    speak(`${step.title}. ${step.detail}`, state.routeInstructionLanguage, () => {
-      $("#nav-audio-status").textContent = flowText("audioUnavailable");
-    }, () => {
-      $("#nav-audio-status").textContent = flowText("repeated");
-    });
+    repeatCurrentInstruction();
   });
   $("#next-step").addEventListener("click", () => {
     if (state.navigationStatus !== "active") return;
@@ -1300,7 +1340,47 @@ function bindEvents() {
     }
     completeNavigation();
   });
-  $("#wrong-way").addEventListener("click", () => { const message = flowText("wrongFeedback"); toast(message); speak(message); });
+  $("#wrong-way").addEventListener("click", openRecovery);
+  $("#recovery-repeat").addEventListener("click", () => { clearRecovery(); repeatCurrentInstruction(); });
+  $("#recovery-previous").addEventListener("click", () => {
+    if (state.navStep === 0) return;
+    state.navStep -= 1;
+    clearRecovery();
+    updateNavigation();
+  });
+  $("#recovery-map").addEventListener("click", () => {
+    state.recoveryOpen = false;
+    state.navigationMapFocus = true;
+    renderNavigation();
+    setTimeout(() => { state.maps["nav-map"]?.invalidateSize(); if (state.maps["nav-map"]) syncRouteMap(state.maps["nav-map"]); }, 40);
+  });
+  $("#recovery-preview").addEventListener("click", () => { clearRecovery(); showView("route"); });
+  $("#recovery-continue").addEventListener("click", clearRecovery);
+  $("#nav-map-continue").addEventListener("click", () => { clearRecovery(); renderNavigation(); });
+  $("#recovery-location").addEventListener("click", () => {
+    const status = $("#recovery-status");
+    if (!navigator.geolocation) {
+      status.textContent = "Location is unavailable in this browser. The other recovery options still work.";
+      return;
+    }
+    status.textContent = "Requesting your location for a one-time map check…";
+    navigator.geolocation.getCurrentPosition(position => {
+      state.navigationLocation = { lat: position.coords.latitude, lng: position.coords.longitude };
+      clearRecovery();
+      if (state.maps["nav-map"]) syncRouteMap(state.maps["nav-map"]);
+      toast("Your one-time location is shown with the returned route. It is not used to reroute or track you.");
+    }, error => {
+      status.textContent = error.code === 1
+        ? "Location permission was denied. The other recovery options still work."
+        : "Location is unavailable right now. The other recovery options still work.";
+    }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
+  });
+  $("#recovery-report").addEventListener("click", () => {
+    clearRecovery();
+    const message = "A reporting backend is not available in this prototype, so no report or new route was created.";
+    toast(message);
+    speak(message);
+  });
   $("#pause-nav").addEventListener("click", () => {
     if (state.navigationStatus !== "active") return;
     localStorage.setItem(PAUSED_NAVIGATION_KEY, JSON.stringify({

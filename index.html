@@ -135,6 +135,15 @@
               <p class="eyebrow">STEP-BY-STEP ROUTE MODE</p><p>Location is not being tracked. Use Next after completing each instruction.</p><span class="turn-icon">↑</span><h1 id="navigate-title">Walk towards Hall Gate</h1><p id="nav-detail">Continue on the mapped walking route for about 450 metres.</p>
               <p class="progress-copy"><strong id="step-count">Step 1 of 5</strong></p><p class="nav-audio-status" id="nav-audio-status" role="status" aria-live="polite"></p>
               <div class="nav-controls"><button id="repeat-step">↻<span>Repeat</span></button><button id="next-step" class="primary-round">✓<span>Next</span></button><button id="wrong-way">!<span>Wrong route</span></button><button id="pause-nav">‖<span>Pause</span></button><button id="stop-nav">■<span>Stop</span></button></div>
+              <section class="recovery-panel" id="recovery-panel" aria-labelledby="recovery-title" hidden>
+                <p class="eyebrow">GALAT RAASTA / I’M LOST</p><h2 id="recovery-title">Choose what helps right now</h2>
+                <p>Automatic rerouting is not available in this prototype. These actions use only the route already shown.</p>
+                <div class="recovery-actions">
+                  <button type="button" id="recovery-repeat">Repeat current instruction</button><button type="button" id="recovery-previous">Go back to previous instruction</button><button type="button" id="recovery-map">Show full route map</button><button type="button" id="recovery-preview">Return to route preview</button><button type="button" id="recovery-continue">Continue current route</button><button type="button" id="recovery-location">Use my location</button>
+                </div>
+                <p class="recovery-status" id="recovery-status" role="status" aria-live="polite"></p>
+                <div class="recovery-report"><strong>Route feedback</strong><p>Reporting is separate from recovery and does not generate a new route.</p><button type="button" id="recovery-report">Report this instruction</button></div>
+              </section>
             </div>
             <div class="nav-instruction nav-state" id="navigation-arrival" hidden>
               <p class="eyebrow">STEP-BY-STEP ROUTE MODE</p><p>Location is not being tracked. Use Next after completing each instruction.</p><span class="turn-icon">✓</span><h1>Route marked finished</h1><p id="arrival-detail">You marked this route finished.</p>
@@ -145,6 +154,7 @@
               <div class="nav-state-actions"><button class="btn nav-state-action" data-view="home" type="button">Start a route</button><button class="btn nav-state-action secondary" id="resume-navigation" type="button" hidden>Resume paused route</button></div>
             </div>
             <div id="nav-map" class="map nav-map" hidden></div>
+            <div class="nav-map-actions" id="nav-map-actions" hidden><button class="btn primary" id="nav-map-continue" type="button">Continue current route</button></div>
           </div>
           <p id="navigation-announcement" class="sr-only" role="status" aria-live="assertive" aria-atomic="true"></p>
         </section>
