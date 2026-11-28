@@ -54,4 +54,16 @@ if (!html.includes("Prototype community note") || !app.includes('verificationSta
 if (!html.includes("PROTOTYPE COMMUNITY CHECK") || !html.includes("PROTOTYPE LANDMARK MEMORY") || !app.includes("PROTOTYPE MEMORY")) throw new Error("Seeded community content must be labelled as prototype data.");
 if (!app.includes('`${memory.length} places remembered`')) throw new Error("Remembered-place count must derive from the rendered memory source.");
 if (!app.includes("data-unknown-phrase") || !app.includes('dataset.unknownPhrase')) throw new Error("Unknown Memory searches must carry their phrase into Teach.");
+for (const modalRequirement of ['role="dialog"', 'aria-modal="true"', 'aria-describedby="welcome-description"']) {
+  if (!html.includes(modalRequirement)) throw new Error(`Missing onboarding modal behavior: ${modalRequirement}`);
+}
+if (!app.includes('$(".app-shell").inert = true') || !app.includes('$(".modal-card").focus()')) throw new Error("Onboarding must isolate the app and receive focus.");
+if (!html.includes('id="large-text-btn" aria-pressed="false"') || !app.includes('setAttribute("aria-pressed", String(enabled))')) throw new Error("Large Text must expose its on/off state.");
+if (!app.includes('setAttribute("aria-current", "page")')) throw new Error("Selected navigation must expose its current-page state.");
+for (const accessibilityCopy of ["Search Landmark Memory", "Start walking", "Popular in Amritsar", "More examples", "Install kidhr"]) {
+  if (!html.toLocaleLowerCase().includes(accessibilityCopy.toLocaleLowerCase())) throw new Error(`Missing submission-readiness copy: ${accessibilityCopy}`);
+}
+if (!app.includes("title: markerLabel, alt: markerLabel")) throw new Error("Map endpoint markers must have accessible labels.");
+if (!html.includes('id="preview-steps-disclosure"') || !app.includes("disclosure.open = false")) throw new Error("Complete route steps must be collapsible by default.");
+if (!app.includes('window.addEventListener("beforeinstallprompt"') || !html.includes('id="install-btn" hidden')) throw new Error("Install control must only appear when installation is available.");
 console.log("PASS: JavaScript syntax and all seven reachable screens verified.");

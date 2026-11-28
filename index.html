@@ -14,11 +14,11 @@
 </head>
 <body>
   <div id="welcome" class="modal-backdrop" hidden>
-    <section class="modal-card" aria-labelledby="welcome-title">
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="welcome-title" aria-describedby="welcome-description" tabindex="-1">
       <span class="brand-mark">ਕਿੱਧਰ?</span>
       <p class="eyebrow">WELCOME TO KIDHR</p>
       <h1 id="welcome-title">Tusi keh ke daso. <br>Raasta assi labhange.</h1>
-      <p>Choose the language kidhr should listen and reply in.</p>
+      <p id="welcome-description">Choose the language kidhr should listen and reply in.</p>
       <div class="language-grid">
         <button class="language-card" data-welcome-lang="pa"><strong>ਪੰਜਾਬੀ</strong><span>Punjabi</span></button>
         <button class="language-card" data-welcome-lang="hi"><strong>हिन्दी</strong><span>Hindi</span></button>
@@ -32,7 +32,7 @@
     <aside class="sidebar">
       <a class="brand" href="#home" data-view-link="home"><span class="brand-pin">k</span><span>kidhr<small>Amritsar pilot</small></span></a>
       <nav class="side-nav" aria-label="Main navigation">
-        <button data-view="home" class="active"><span>⌂</span> Find a place</button>
+        <button data-view="home" class="active" aria-current="page"><span>⌂</span> Find a place</button>
         <button data-view="voice"><span>◉</span> Voice & transcript</button>
         <button data-view="route"><span>⌁</span> Route preview</button>
         <button data-view="navigate"><span>⌖</span> Navigate</button>
@@ -41,7 +41,7 @@
         <button data-view="memory"><span>◫</span> Landmark memory</button>
       </nav>
       <div class="sidebar-note"><span class="pulse"></span><p><strong>Prototype memory</strong><br><span id="community-count">6 places remembered</span></p></div>
-      <button class="text-btn" id="large-text-btn">Aa&nbsp; Large text</button>
+      <button class="text-btn" id="large-text-btn" aria-pressed="false">Aa&nbsp; Large text</button>
     </aside>
 
     <div class="workspace">
@@ -51,7 +51,7 @@
         <div class="top-actions">
           <label><span class="sr-only">Reply language</span><select id="language-select"><option value="en">English</option><option value="pa">ਪੰਜਾਬੀ</option><option value="hi">हिन्दी</option></select></label>
           <div class="segment" role="group" aria-label="Writing system"><button data-script="roman" class="active" aria-pressed="true">Roman script</button><button data-script="native" aria-pressed="false">Native script</button></div>
-          <button class="icon-btn" id="install-btn" title="Install kidhr" aria-label="Install kidhr">↓</button>
+          <button class="install-btn" id="install-btn" hidden>↓ <span>Install kidhr</span></button>
         </div>
       </header>
 
@@ -72,13 +72,14 @@
               <div class="privacy-line"><span>◌</span> kidhr does not save raw audio. Speech recognition is handled by your browser.</div>
             </div>
             <aside class="nearby-panel">
-              <div class="section-heading"><div><p class="eyebrow">POPULAR NEARBY</p><h2>Places people ask for</h2></div><button class="text-btn" data-view="memory">See memory</button></div>
+              <div class="section-heading"><div><p class="eyebrow">POPULAR IN AMRITSAR</p><h2>Places people ask for</h2></div><button class="text-btn" data-view="memory">See memory</button></div>
               <div id="nearby-list" class="nearby-list"></div>
             </aside>
           </div>
           <div class="prompt-section">
             <div class="section-heading"><div><p class="eyebrow">SAY IT NATURALLY</p><h2>Try a local way of asking</h2></div></div>
             <div class="prompt-grid" id="prompt-grid"></div>
+            <button class="text-btn more-examples" id="more-examples" type="button" aria-expanded="false" aria-controls="prompt-grid">More examples</button>
           </div>
         </section>
 
@@ -111,21 +112,21 @@
         </section>
 
         <section class="view" data-screen="route" aria-labelledby="route-title">
-          <div class="page-head"><div><p class="eyebrow">ROUTE PREVIEW</p><h1 id="route-title">Station to Darbar Sahib</h1><p id="route-description">Pedestrian directions from mapped streets.</p></div><span class="verified-badge" id="route-badge">◆ Curated route</span></div>
+          <div class="page-head route-head"><div><p class="eyebrow">ROUTE PREVIEW</p><h1 id="route-title">Station to Darbar Sahib</h1><p id="route-description">Pedestrian directions from mapped streets.</p></div><span class="verified-badge" id="route-badge">◆ Curated route</span></div>
           <div class="map-layout">
             <article class="map-card"><div id="route-map" class="map" aria-label="Map showing the requested walking route"></div><div class="map-key"><span><i class="dot start"></i> <span id="route-key-start">Railway Station</span></span><span><i class="dot end"></i> <span id="route-key-end">Darbar Sahib</span></span></div></article>
             <aside class="route-panel card">
               <div class="route-summary"><div><strong id="route-distance">—</strong><span>Distance</span></div><div><strong id="route-time">—</strong><span>Walking</span></div><div><strong id="route-summary-cues">—</strong><span>Route steps</span></div></div>
               <p class="route-status" id="route-status">Checking mapped walking streets…</p>
+              <div class="button-row route-actions"><button class="btn secondary" id="share-route" aria-describedby="route-action-help" disabled>Share</button><button class="btn primary" id="start-navigation" aria-describedby="route-action-help" disabled>Start walking</button></div>
+              <p class="action-help" id="route-action-help">A mapped route must load before these actions are available.</p>
               <div class="route-warning" id="route-warning" role="alert" hidden><strong>Stairs before you start</strong><p id="route-warning-text"></p></div>
               <div class="route-note" id="route-endpoint-note" hidden><strong>Endpoint precision</strong><p>OSM identifies the station and shrine, but this prototype has not verified a named station exit or a specific pedestrian entrance. Follow the mapped route only to the mapped place pins.</p></div>
               <div class="route-note" id="prototype-community-note" hidden><strong>Prototype community note</strong><p id="prototype-community-content"></p><small id="prototype-community-meta"></small></div>
               <div id="place-choices" class="place-choices" aria-live="polite"></div>
-              <ol id="preview-steps" class="steps" hidden></ol>
+              <details id="preview-steps-disclosure" hidden><summary>Show complete step list</summary><ol id="preview-steps" class="steps"></ol></details>
               <div class="route-note" id="route-note" hidden><strong>Guidance sources</strong><p>Turn geometry and fallback instructions come from the mapped pedestrian route. Hathi Gate guidance appears only when that returned geometry passes the mapped OSM landmark. No verified crowd or accessibility note is available.</p></div>
               <p class="map-attribution">Place search and route data © OpenStreetMap contributors.</p>
-              <div class="button-row"><button class="btn secondary" id="share-route" aria-describedby="route-action-help" disabled>Share</button><button class="btn primary" id="start-navigation" aria-describedby="route-action-help" disabled>Open route steps</button></div>
-              <p class="action-help" id="route-action-help">A mapped route must load before these actions are available.</p>
             </aside>
           </div>
         </section>
@@ -183,13 +184,13 @@
         </section>
 
         <section class="view" data-screen="memory" aria-labelledby="memory-title">
-          <div class="page-head memory-head"><div><p class="eyebrow">PROTOTYPE LANDMARK MEMORY</p><h1 id="memory-title">Old names still find today’s places</h1><p>Seeded demo knowledge connects remembered names to current mapped places.</p></div><label class="search-box"><span>⌕</span><input id="memory-search" placeholder="Search Darbar Sahib, Hall Gate…"></label></div>
+          <div class="page-head memory-head"><div><p class="eyebrow">PROTOTYPE LANDMARK MEMORY</p><h1 id="memory-title">Old names still find today’s places</h1><p>Seeded demo knowledge connects remembered names to current mapped places.</p></div><label class="search-box"><span aria-hidden="true">⌕</span><span class="sr-only">Search Landmark Memory</span><input id="memory-search" type="search" placeholder="Search Darbar Sahib, Hall Gate…"></label></div>
           <div class="memory-grid" id="memory-grid"></div>
         </section>
       </main>
 
       <nav class="bottom-nav" aria-label="Mobile navigation">
-        <button data-view="home" class="active"><span>⌂</span>Find</button><button data-view="route"><span>⌁</span>Route</button><button data-view="contribute"><span>＋</span>Teach</button><button data-view="verify"><span>✓</span>Verify</button><button data-view="memory"><span>◫</span>Memory</button>
+        <button data-view="home" class="active" aria-current="page"><span>⌂</span>Find</button><button data-view="route"><span>⌁</span>Route</button><button data-view="contribute"><span>＋</span>Teach</button><button data-view="verify"><span>✓</span>Verify</button><button data-view="memory"><span>◫</span>Memory</button>
       </nav>
     </div>
   </div>

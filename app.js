@@ -244,7 +244,11 @@ function showView(name, updateHash = true) {
     state.navigationLocation = null;
   }
   $$(".view").forEach(view => view.classList.toggle("active", view.dataset.screen === name));
-  $$('[data-view]').forEach(button => button.classList.toggle("active", button.dataset.view === name));
+  $$('[data-view]').forEach(button => {
+    const selected = button.dataset.view === name;
+    button.classList.toggle("active", selected);
+    if (button.closest("nav")) selected ? button.setAttribute("aria-current", "page") : button.removeAttribute("aria-current");
+  });
   if (updateHash) history.replaceState(null, "", `#${name}`);
   window.scrollTo({ top: 0, behavior: "smooth" });
   if (name === "route") setTimeout(() => initMap("route-map"), 40);
@@ -256,7 +260,7 @@ function showView(name, updateHash = true) {
 
 function renderStaticData() {
   $("#nearby-list").innerHTML = places.slice(0, 4).map(place => `<button class="place-item" data-place="${place.name}"><span class="place-icon">${place.icon}</span><span><strong>${place.name}</strong><small>${place.alias}</small></span><span>›</span></button>`).join("");
-  $("#prompt-grid").innerHTML = prompts.map(prompt => `<button class="prompt-chip">“${prompt}”</button>`).join("");
+  $("#prompt-grid").innerHTML = prompts.map((prompt, index) => `<button class="prompt-chip${index >= 4 ? " extra-example" : ""}"${index >= 4 ? " hidden" : ""}>“${prompt}”</button>`).join("");
   $("#preview-steps").innerHTML = routeSteps.map(step => `<li><span><strong>${step.title}</strong><small>${step.detail}</small></span></li>`).join("");
   renderMemory(memory);
   $("#community-count").textContent = `${memory.length} places remembered`;
@@ -489,6 +493,7 @@ function addRouteAction(label, action) {
 
 function renderRouteSteps(steps) {
   const list = $("#preview-steps");
+  const disclosure = $("#preview-steps-disclosure");
   list.replaceChildren();
   steps.forEach(step => {
     const item = document.createElement("li");
@@ -504,7 +509,8 @@ function renderRouteSteps(steps) {
     item.append(content);
     list.append(item);
   });
-  list.hidden = steps.length === 0;
+  disclosure.hidden = steps.length === 0;
+  disclosure.open = false;
   $("#route-summary-cues").textContent = `${steps.length}`;
 }
 
@@ -691,7 +697,7 @@ async function loadMappedRoute() {
   $("#route-time").textContent = "—";
   $("#route-status").textContent = flowText("checking");
   setRouteActions({ reason: "Checking mapped walking streets before enabling route actions." });
-  $("#preview-steps").hidden = true;
+  $("#preview-steps-disclosure").hidden = true;
   $("#route-note").hidden = true;
   $("#route-warning").hidden = true;
   $("#route-endpoint-note").hidden = true;
@@ -806,11 +812,13 @@ function syncRouteMap(map) {
   const candidatePins = [state.originCandidates.length > 1 || state.originNeedsConfirmation ? state.originCandidates : [], state.destinationCandidates.length > 1 || state.destinationNeedsConfirmation ? state.destinationCandidates : []].flat();
   points.forEach((place, index) => {
     const context = index === 0 ? state.originContext : state.destinationContext;
-    const marker = L.marker([place.lat, place.lng]).addTo(map).bindPopup(`${index === 0 ? "Start" : "Destination"}: ${place.name}${context ? ` · ${context}` : ""}`);
+    const markerLabel = `${index === 0 ? "Start" : "Destination"}: ${place.name}${context ? ` · ${context}` : ""}`;
+    const marker = L.marker([place.lat, place.lng], { title: markerLabel, alt: markerLabel }).addTo(map).bindPopup(markerLabel);
     map.kidhrLayers.push(marker);
   });
   candidatePins.forEach(place => {
-      const marker = L.marker([place.lat, place.lng]).addTo(map).bindPopup(`Map match: ${place.name}`);
+      const markerLabel = `Map match: ${place.name}`;
+      const marker = L.marker([place.lat, place.lng], { title: markerLabel, alt: markerLabel }).addTo(map).bindPopup(markerLabel);
       map.kidhrLayers.push(marker);
     });
   if (map.getContainer().id === "nav-map" && state.navigationLocation) {
@@ -1281,7 +1289,7 @@ function bindEvents() {
     showView("route");
     $("#place-choices").replaceChildren();
     $("#route-summary-cues").textContent = "—";
-    $("#preview-steps").hidden = true;
+    $("#preview-steps-disclosure").hidden = true;
     $("#route-note").hidden = true;
     if (state.requestMode === "lookup" || state.requestMode === "current") {
       setRouteActions({ reason: "Searching for map locations before route actions are available." });
@@ -1309,7 +1317,7 @@ function bindEvents() {
       $("#route-status").textContent = "Both endpoint locations are required. Return to Find and enter a start and destination.";
       $("#route-distance").textContent = "—";
       $("#route-time").textContent = "—";
-      $("#preview-steps").hidden = true;
+      $("#preview-steps-disclosure").hidden = true;
       $("#route-note").hidden = true;
       setRouteActions({ reason: "Both mapped endpoints are required before route actions are available." });
       Object.values(state.maps).forEach(syncRouteMap);
@@ -1489,7 +1497,17 @@ function bindEvents() {
     refreshReadback(true);
     toast(flowText("scriptChanged", { script: button.textContent }));
   }));
-  $("#large-text-btn").addEventListener("click", () => { document.body.classList.toggle("large-text"); localStorage.setItem("kidhr-large-text", document.body.classList.contains("large-text")); });
+  $("#large-text-btn").addEventListener("click", () => {
+    const enabled = document.body.classList.toggle("large-text");
+    $("#large-text-btn").setAttribute("aria-pressed", String(enabled));
+    localStorage.setItem("kidhr-large-text", enabled);
+  });
+  $("#more-examples").addEventListener("click", event => {
+    const expanded = event.currentTarget.getAttribute("aria-expanded") === "true";
+    $$(".extra-example").forEach(item => { item.hidden = expanded; });
+    event.currentTarget.setAttribute("aria-expanded", String(!expanded));
+    event.currentTarget.textContent = expanded ? "More examples" : "Fewer examples";
+  });
   $("#contribute-form").addEventListener("submit", event => {
     event.preventDefault();
     const fields = [
@@ -1526,10 +1544,34 @@ function bindEvents() {
     ["contrib-origin", "contrib-destination", "contrib-steps", "public-place"].forEach(id => setFieldError(document.getElementById(id), document.getElementById(`${id}-error`)));
   });
   $$("[data-vote]").forEach(button => button.addEventListener("click", () => reviewClaim(button.dataset.vote)));
-  $("#begin-btn").addEventListener("click", () => { $("#welcome").hidden = true; localStorage.setItem("kidhr-welcomed", "yes"); updateLanguage(false); });
-  $$('[data-welcome-lang]').forEach(button => button.addEventListener("click", () => { $$('[data-welcome-lang]').forEach(item => item.classList.toggle("selected", item === button)); state.lang = button.dataset.welcomeLang; }));
-  $("#install-btn").addEventListener("click", async () => { if (state.deferredInstall) { state.deferredInstall.prompt(); await state.deferredInstall.userChoice; state.deferredInstall = null; } else toast("Use your browser menu and choose “Install app” or “Add to Home Screen”."); });
-  window.addEventListener("beforeinstallprompt", event => { event.preventDefault(); state.deferredInstall = event; });
+  $("#begin-btn").addEventListener("click", () => {
+    $("#welcome").hidden = true;
+    $(".app-shell").inert = false;
+    localStorage.setItem("kidhr-welcomed", "yes");
+    updateLanguage(false);
+    $("#find-input").focus();
+  });
+  $$('[data-welcome-lang]').forEach(button => button.addEventListener("click", () => {
+    $$('[data-welcome-lang]').forEach(item => {
+      const selected = item === button;
+      item.classList.toggle("selected", selected);
+      item.setAttribute("aria-pressed", String(selected));
+    });
+    state.lang = button.dataset.welcomeLang;
+  }));
+  $("#install-btn").addEventListener("click", async () => {
+    if (!state.deferredInstall) return;
+    state.deferredInstall.prompt();
+    await state.deferredInstall.userChoice;
+    state.deferredInstall = null;
+    $("#install-btn").hidden = true;
+  });
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    state.deferredInstall = event;
+    $("#install-btn").hidden = false;
+  });
+  window.addEventListener("appinstalled", () => { state.deferredInstall = null; $("#install-btn").hidden = true; });
 }
 
 function init() {
@@ -1547,8 +1589,15 @@ function init() {
   });
   updateNavigationControls();
   parseRequest($("#transcript").value, { announce: false, navigate: false });
-  if (localStorage.getItem("kidhr-large-text") === "true") document.body.classList.add("large-text");
-  if (!localStorage.getItem("kidhr-welcomed")) $("#welcome").hidden = false;
+  const largeText = localStorage.getItem("kidhr-large-text") === "true";
+  document.body.classList.toggle("large-text", largeText);
+  $("#large-text-btn").setAttribute("aria-pressed", String(largeText));
+  $$('[data-welcome-lang]').forEach(button => button.setAttribute("aria-pressed", String(button.dataset.welcomeLang === state.lang)));
+  if (!localStorage.getItem("kidhr-welcomed")) {
+    $("#welcome").hidden = false;
+    $(".app-shell").inert = true;
+    requestAnimationFrame(() => $(".modal-card").focus());
+  }
   renderClaim();
   showView(location.hash.slice(1) || "home", false);
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/service-worker.js");
