@@ -118,7 +118,7 @@
               <ol id="preview-steps" class="steps" hidden></ol>
               <div class="route-note" id="route-note" hidden><strong>Local note</strong><p>Hall Bazaar can be crowded in the evening. Follow pedestrian signs near the heritage street.</p></div>
               <p class="map-attribution">Place search and route data © OpenStreetMap contributors.</p>
-              <div class="button-row"><button class="btn secondary" id="share-route">Share</button><button class="btn primary" id="start-navigation" disabled>Start walking</button></div>
+              <div class="button-row"><button class="btn secondary" id="share-route">Share</button><button class="btn primary" id="start-navigation" disabled>Open route steps</button></div>
             </aside>
           </div>
         </section>
@@ -126,16 +126,16 @@
         <section class="view" data-screen="navigate">
           <div class="nav-screen">
             <div class="nav-instruction" id="active-navigation" hidden>
-              <p class="eyebrow">NEXT LANDMARK</p><span class="turn-icon">↑</span><h1 id="navigate-title">Walk towards Hall Gate</h1><p id="nav-detail">Continue on the mapped walking route for about 450 metres.</p>
-              <div class="progress-track"><span id="progress-fill"></span></div><p class="progress-copy"><strong id="step-count">Step 1 of 5</strong><span id="remaining">2.2 km remaining</span></p>
+              <p class="eyebrow">STEP-BY-STEP ROUTE MODE</p><p>Location is not being tracked. Use Next after completing each instruction.</p><span class="turn-icon">↑</span><h1 id="navigate-title">Walk towards Hall Gate</h1><p id="nav-detail">Continue on the mapped walking route for about 450 metres.</p>
+              <p class="progress-copy"><strong id="step-count">Step 1 of 5</strong></p>
               <div class="nav-controls"><button id="repeat-step">↻<span>Repeat</span></button><button id="next-step" class="primary-round">✓<span>Next</span></button><button id="wrong-way">!<span>Galat raasta</span></button><button id="pause-nav">‖<span>Pause</span></button><button id="stop-nav">■<span>Stop</span></button></div>
             </div>
             <div class="nav-instruction nav-state" id="navigation-arrival" hidden>
-              <p class="eyebrow">JOURNEY COMPLETE</p><span class="turn-icon">✓</span><h1>You have arrived</h1><p id="arrival-detail">You have reached your destination.</p>
+              <p class="eyebrow">STEP-BY-STEP ROUTE MODE</p><p>Location is not being tracked. Use Next after completing each instruction.</p><span class="turn-icon">✓</span><h1>Route marked finished</h1><p id="arrival-detail">You marked this route finished.</p>
               <button class="btn nav-state-action" id="arrival-done" type="button">Done</button>
             </div>
             <div class="nav-instruction nav-state" id="navigation-empty">
-              <p class="eyebrow">NAVIGATION</p><span class="turn-icon">⌖</span><h1>No active navigation</h1><p>Start a route, or resume one that you intentionally paused.</p>
+              <p class="eyebrow">STEP-BY-STEP ROUTE MODE</p><p>Location is not being tracked. Use Next after completing each instruction.</p><span class="turn-icon">⌖</span><h1>No active route steps</h1><p>Start a route, or resume one that you intentionally paused.</p>
               <div class="nav-state-actions"><button class="btn nav-state-action" data-view="home" type="button">Start a route</button><button class="btn nav-state-action secondary" id="resume-navigation" type="button" hidden>Resume paused route</button></div>
             </div>
             <div id="nav-map" class="map nav-map" hidden></div>
