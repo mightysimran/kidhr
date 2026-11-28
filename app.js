@@ -97,6 +97,27 @@ function toast(message) {
   toast.timer = setTimeout(() => element.classList.remove("show"), 2800);
 }
 
+function clearToast() {
+  clearTimeout(toast.timer);
+  const element = $("#toast");
+  element.textContent = "";
+  element.classList.remove("show");
+}
+
+function setFieldError(input, error, message = "") {
+  input.setAttribute("aria-invalid", String(Boolean(message)));
+  error.textContent = message;
+  error.hidden = !message;
+}
+
+function setRouteActions({ canStart = false, canShare = false, reason = "" } = {}) {
+  $("#start-navigation").disabled = !canStart;
+  $("#share-route").disabled = !canShare;
+  $("#route-action-help").textContent = reason || (canStart
+    ? "Route steps and sharing are available."
+    : canShare ? "The mapped route can be shared, but route steps are unavailable." : "A mapped route must load before these actions are available.");
+}
+
 function speak(message, language = state.lang === "pa" ? "pa-IN" : state.lang === "hi" ? "hi-IN" : "en-IN") {
   if (!("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
@@ -106,6 +127,8 @@ function speak(message, language = state.lang === "pa" ? "pa-IN" : state.lang ==
 }
 
 function showView(name, updateHash = true) {
+  clearToast();
+  $("#navigation-announcement").textContent = "";
   if (name !== "navigate" && state.navigationStatus === "arrived") state.navigationStatus = "idle";
   $$(".view").forEach(view => view.classList.toggle("active", view.dataset.screen === name));
   $$('[data-view]').forEach(button => button.classList.toggle("active", button.dataset.view === name));
@@ -246,26 +269,31 @@ function parseRequest(query, { announce = true, navigate = true } = {}) {
     aliasCopy.textContent = "Both endpoints are mapped. I’ll request a pedestrian route between these pins.";
     refreshReadback();
     $("#confirm-route").textContent = "Haan, yahi hai";
+    $("#voice-state").textContent = "Ready to confirm";
   } else if (state.requestMode === "lookup") {
     aliasTitle.textContent = "Searching the map if needed";
     aliasCopy.textContent = "Known local names are matched first. Other endpoint names will be searched in OpenStreetMap.";
     refreshReadback();
     $("#confirm-route").textContent = "Search map and route";
+    $("#voice-state").textContent = "Searching map";
   } else if (state.requestMode === "current") {
     aliasTitle.textContent = "Starting from your location";
     aliasCopy.textContent = "Your location is requested only after you confirm this route.";
     refreshReadback();
     $("#confirm-route").textContent = "Use my location";
+    $("#voice-state").textContent = destinationPlace ? "Ready to confirm" : "Searching map";
   } else if (state.requestMode === "unavailable") {
     aliasTitle.textContent = "Place matched";
     aliasCopy.textContent = "I found one place, but need both a start and destination to calculate a route.";
     refreshReadback();
     $("#confirm-route").textContent = "Edit request";
+    $("#voice-state").textContent = "Place not recognised";
   } else {
     aliasTitle.textContent = "Place not matched yet";
     aliasCopy.textContent = "Your words are preserved. Try another name or teach this route to the community.";
     refreshReadback();
     $("#confirm-route").textContent = "Teach this route";
+    $("#voice-state").textContent = "Place not recognised";
   }
   if (navigate) showView("voice");
   if (announce) speak($("#readback").textContent);
@@ -384,23 +412,37 @@ async function resolveAndRoute() {
   $("#route-status").textContent = "Looking for these places in OpenStreetMap…";
   $("#route-badge").textContent = "Finding map locations";
   $("#route-badge").className = "state-pill";
+  setRouteActions({ reason: "Searching for the requested places before routing." });
   try {
+    if (!state.destinationCandidates.length) {
+      state.destinationCandidates = await geocodeEndpoint(state.destinationQuery, requestId);
+      if (state.destinationCandidates.length && state.destinationNeedsConfirmation) state.destinationContext = "";
+    }
+    if (requestId !== state.routeRequestId) return;
+    if (state.destinationCandidates.length === 1 && !state.destinationNeedsConfirmation) state.routeDestination = state.destinationCandidates[0];
+    if (!state.destinationCandidates.length) {
+      const error = new Error("Place not found");
+      error.kind = "place";
+      throw error;
+    }
     if (state.requestMode === "current" || ["my location", "current location", "current position"].includes(state.originQuery.toLocaleLowerCase())) {
-      if (!navigator.geolocation) throw new Error("Location is unavailable in this browser");
-      const position = await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 }));
+      if (!navigator.geolocation) {
+        const error = new Error("Location is unsupported");
+        error.kind = "location-unavailable";
+        throw error;
+      }
+      const position = await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, error => {
+        error.kind = error.code === 1 ? "location-denied" : "location-unavailable";
+        reject(error);
+      }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 }));
       if (requestId !== state.routeRequestId) return;
       const locationPlace = { name: "Your current location", alias: "Device location", lat: position.coords.latitude, lng: position.coords.longitude, source: "GPS" };
       state.originCandidates = [locationPlace];
       state.routeOrigin = locationPlace;
     }
-    if (!state.originCandidates.length) {
+    if (!state.originCandidates.length && state.requestMode !== "current") {
       state.originCandidates = await geocodeEndpoint(state.originQuery, requestId);
       if (state.originCandidates.length && state.originNeedsConfirmation) state.originContext = "";
-    }
-    if (requestId !== state.routeRequestId) return;
-    if (!state.destinationCandidates.length) {
-      state.destinationCandidates = await geocodeEndpoint(state.destinationQuery, requestId);
-      if (state.destinationCandidates.length && state.destinationNeedsConfirmation) state.destinationContext = "";
     }
     if (requestId !== state.routeRequestId) return;
     if (!state.originCandidates.length || !state.destinationCandidates.length) {
@@ -445,8 +487,22 @@ async function resolveAndRoute() {
     loadMappedRoute();
   } catch (error) {
     if (requestId !== state.routeRequestId) return;
-    $("#route-status").textContent = "Couldn’t get your location or find a place just now. Your request is still here; edit it to enter both landmarks manually.";
-    $("#route-badge").textContent = "Search unavailable";
+    const destination = state.destinationCandidates[0];
+    if (destination && !state.destinationNeedsConfirmation) state.routeDestination = destination;
+    if (error.kind === "place") {
+      $("#route-status").textContent = `I couldn’t find “${state.destinationQuery}” in the Amritsar map results. Edit the name or add a public landmark.`;
+      $("#route-badge").textContent = "Place not found";
+    } else if (error.kind === "location-denied") {
+      $("#route-status").textContent = `${endpointLabel(state.routeDestination, "destination")} is preserved. Location permission was denied; enter a starting landmark to continue.`;
+      $("#route-badge").textContent = "Location denied";
+    } else if (error.kind === "location-unavailable") {
+      $("#route-status").textContent = `${endpointLabel(state.routeDestination, "destination")} is preserved. Your location is unavailable or timed out; enter a starting landmark to continue.`;
+      $("#route-badge").textContent = "Location unavailable";
+    } else {
+      $("#route-status").textContent = "The map search could not connect. Your request is preserved; check the network and retry.";
+      $("#route-badge").textContent = "Network failure";
+    }
+    setRouteActions({ reason: "No route is available to start or share yet." });
     addRouteAction("Retry map search", resolveAndRoute);
     const back = document.createElement("button");
     back.type = "button";
@@ -466,7 +522,7 @@ async function loadMappedRoute() {
   $("#route-distance").textContent = "—";
   $("#route-time").textContent = "—";
   $("#route-status").textContent = "Checking mapped walking streets…";
-  $("#start-navigation").disabled = true;
+  setRouteActions({ reason: "Checking mapped walking streets before enabling route actions." });
   $("#preview-steps").hidden = true;
   $("#route-note").hidden = true;
   $("#route-title").textContent = `${endpointLabel(origin, "origin")} to ${endpointLabel(destination, "destination")}`;
@@ -517,27 +573,32 @@ async function loadMappedRoute() {
     $("#route-status").textContent = instructionLanguage === "en-US" && state.lang !== "en"
       ? "Mapped walking route loaded. Turn instructions are in English because local-language instructions were unavailable."
       : "Mapped pedestrian route loaded from OpenStreetMap data.";
-    $("#start-navigation").disabled = false;
+    setRouteActions({ canStart: Boolean(state.activeRouteSteps.length), canShare: true });
     $("#route-note").hidden = !curated;
     if (!state.activeRouteSteps.length) {
       $("#route-status").textContent = "The mapped path is available, but turn-by-turn instructions were not returned. You can view and share the map route.";
-      $("#start-navigation").disabled = true;
+      setRouteActions({ canShare: true });
     }
     Object.values(state.maps).forEach(drawRoute);
   } catch (error) {
     if (requestId !== state.routeRequestId) return;
+    const networkFailure = error instanceof TypeError;
     if (curated) {
       state.activeRouteSteps = routeSteps;
       renderRouteSteps(state.activeRouteSteps);
-      $("#route-status").textContent = "Live routing is unavailable. Stored text directions are available, but no route line is shown.";
+      $("#route-status").textContent = networkFailure
+        ? "The routing service could not connect. Stored text directions are available, but no route line is shown."
+        : "Live routing is unavailable. Stored text directions are available, but no route line is shown.";
       $("#route-badge").textContent = "Curated text directions";
       $("#route-note").hidden = false;
-      $("#start-navigation").disabled = false;
+      setRouteActions({ canStart: true, reason: "Stored curated text steps are available; sharing is disabled because no mapped route loaded." });
     } else {
-      $("#route-status").textContent = "Live routing is unavailable. No walking path is shown. Retry the request or choose another destination.";
-      $("#route-badge").textContent = "Routing unavailable";
+      $("#route-status").textContent = networkFailure
+        ? "The routing service could not connect. Check the network and retry; no walking path is shown."
+        : "Live routing is unavailable. No walking path is shown. Retry the request or choose another destination.";
+      $("#route-badge").textContent = networkFailure ? "Network failure" : "Routing unavailable";
       $("#route-badge").className = "state-pill";
-      $("#start-navigation").disabled = true;
+      setRouteActions({ reason: "Routing failed, so there is no route to start or share." });
     }
     addRouteAction("Retry route", loadMappedRoute);
   }
@@ -809,7 +870,23 @@ function reviewClaim(vote) {
 function bindEvents() {
   $$('[data-view]').forEach(button => button.addEventListener("click", () => showView(button.dataset.view)));
   $$('[data-view-link]').forEach(link => link.addEventListener("click", event => { event.preventDefault(); showView(link.dataset.viewLink); }));
-  $("#find-form").addEventListener("submit", event => { event.preventDefault(); parseRequest($("#find-input").value); });
+  $("#find-form").addEventListener("submit", event => {
+    event.preventDefault();
+    const input = $("#find-input");
+    const value = input.value.trim();
+    setFieldError(input, $("#find-error"), value ? "" : "Enter a place or route to continue.");
+    if (!value) {
+      input.focus();
+      return;
+    }
+    parseRequest(value);
+  });
+  $("#find-input").addEventListener("input", event => {
+    if (event.target.value.trim()) setFieldError(event.target, $("#find-error"));
+  });
+  $("#transcript").addEventListener("input", event => {
+    if (event.target.value.trim()) setFieldError(event.target, $("#transcript-error"));
+  });
   $("#prompt-grid").addEventListener("click", event => { const button = event.target.closest("button"); if (!button) return; $("#find-input").value = button.textContent.replaceAll("“", "").replaceAll("”", ""); parseRequest($("#find-input").value); });
   $("#nearby-list").addEventListener("click", event => { const button = event.target.closest("button"); if (!button) return; $("#find-input").value = `My location to ${button.dataset.place}`; parseRequest($("#find-input").value); });
   $$('[data-alt]').forEach(button => button.addEventListener("click", () => { $("#transcript").value = button.dataset.alt; parseRequest(button.dataset.alt); }));
@@ -854,13 +931,15 @@ function bindEvents() {
     state.editingEndpoint = null;
     $("#find-input").value = updatedRequest;
     parseRequest(updatedRequest);
-    toast(state.lang === "hi" ? "जगह अपडेट हुई। अब रास्ते की पुष्टि करें।" : state.lang === "pa" ? "ਥਾਂ ਅੱਪਡੇਟ ਹੋ ਗਈ। ਹੁਣ ਰਸਤੇ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ।" : "Place updated. Review and confirm the route.");
+    const recognised = state.requestMode === "mapped" || (state.requestMode === "current" && state.routeDestination);
+    toast(recognised ? "Place recognised. Review and confirm the route." : state.requestMode === "lookup" ? "Searching map after you confirm." : "Place not recognised. Try another public landmark.");
   });
   $("#confirm-route").addEventListener("click", () => {
     const editedRequest = $("#transcript").value.trim();
     if (editedRequest !== state.requestText) {
       if (!editedRequest) {
-        toast("Enter a place or route before confirming.");
+        setFieldError($("#transcript"), $("#transcript-error"), "Enter a place or route before confirming.");
+        $("#transcript").focus();
         return;
       }
       $("#find-input").value = editedRequest;
@@ -884,10 +963,10 @@ function bindEvents() {
     $("#preview-steps").hidden = true;
     $("#route-note").hidden = true;
     if (state.requestMode === "lookup" || state.requestMode === "current") {
-      $("#start-navigation").disabled = true;
+      setRouteActions({ reason: "Searching for map locations before route actions are available." });
       $("#route-distance").textContent = "—";
       $("#route-time").textContent = "—";
-      $("#route-title").textContent = `${state.originQuery} to ${state.destinationQuery}`;
+      $("#route-title").textContent = "Finding your walking route";
       $("#route-description").textContent = "Looking up the place names and routing between the selected map pins.";
       $("#route-key-start").textContent = endpointLabel(state.routeOrigin, "origin");
       $("#route-key-end").textContent = endpointLabel(state.routeDestination, "destination");
@@ -911,7 +990,7 @@ function bindEvents() {
       $("#route-time").textContent = "—";
       $("#preview-steps").hidden = true;
       $("#route-note").hidden = true;
-      $("#start-navigation").disabled = true;
+      setRouteActions({ reason: "Both mapped endpoints are required before route actions are available." });
       Object.values(state.maps).forEach(syncRouteMap);
       const message = "This prototype has no checked walking route for that request. No route has been drawn.";
       toast(message); speak(message);
@@ -1007,13 +1086,65 @@ function bindEvents() {
     clearNavigationSession();
     renderNavigation();
   });
-  $("#share-route").addEventListener("click", async () => { const text = `kidhr route: ${state.routeOrigin?.name || "Unknown start"} to ${state.routeDestination?.name || "Unknown destination"}${state.routeGeometry ? " · mapped walking route" : " · no mapped route available"}`; if (navigator.share) { try { await navigator.share({ title: "kidhr route", text, url: location.href }); return; } catch (_) {} } window.open(`https://wa.me/?text=${encodeURIComponent(`${text} ${location.href}`)}`, "_blank", "noopener"); });
+  $("#share-route").addEventListener("click", async () => {
+    if (!state.routeGeometry || !state.routeOrigin || !state.routeDestination) return;
+    const text = `kidhr route: ${state.routeOrigin.name} to ${state.routeDestination.name} · mapped walking route`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "kidhr route", text, url: location.href });
+        toast("Route shared.");
+        return;
+      } catch (error) {
+        if (error.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(`${text} ${location.href}`);
+      toast("Route link copied.");
+    } catch (_) {
+      toast("Sharing is unavailable in this browser. The route is still open here.");
+    }
+  });
   $("#memory-search").addEventListener("input", event => { const query = event.target.value.toLowerCase(); renderMemory(memory.filter(item => `${item.was} ${item.now} ${item.note}`.toLowerCase().includes(query))); });
   $("#memory-grid").addEventListener("click", event => { const button = event.target.closest("[data-view]"); if (button) showView(button.dataset.view); });
   $("#language-select").addEventListener("change", event => { state.lang = event.target.value; updateLanguage(); });
   $$('[data-script]').forEach(button => button.addEventListener("click", () => { state.script = button.dataset.script; localStorage.setItem("kidhr-script", state.script); $$('[data-script]').forEach(item => item.classList.toggle("active", item === button)); syncTranscriptEdit(); refreshReadback(true); toast("Script changed. Place names remain the same."); }));
   $("#large-text-btn").addEventListener("click", () => { document.body.classList.toggle("large-text"); localStorage.setItem("kidhr-large-text", document.body.classList.contains("large-text")); });
-  $("#contribute-form").addEventListener("submit", event => { event.preventDefault(); const claim = { id: crypto.randomUUID(), author: state.deviceUser, origin: $("#contrib-origin").value.trim(), destination: $("#contrib-destination").value.trim(), steps: $("#contrib-steps").value.trim() }; const claims = JSON.parse(localStorage.getItem("kidhr-claims") || "[]"); claims.unshift(claim); localStorage.setItem("kidhr-claims", JSON.stringify(claims)); renderClaim(); event.target.reset(); toast(copy[state.lang].saved); speak(copy[state.lang].saved); setTimeout(() => showView("verify"), 500); });
+  $("#contribute-form").addEventListener("submit", event => {
+    event.preventDefault();
+    const fields = [
+      [$("#contrib-origin"), $("#contrib-origin-error"), "Enter the starting landmark."],
+      [$("#contrib-destination"), $("#contrib-destination-error"), "Enter the destination."],
+      [$("#contrib-steps"), $("#contrib-steps-error"), "Describe the landmarks and turns."],
+      [$("#public-place"), $("#public-place-error"), "Confirm that these are public landmarks."]
+    ];
+    let firstInvalid = null;
+    fields.forEach(([input, error, message]) => {
+      const valid = input.type === "checkbox" ? input.checked : Boolean(input.value.trim());
+      setFieldError(input, error, valid ? "" : message);
+      if (!valid && !firstInvalid) firstInvalid = input;
+    });
+    if (firstInvalid) {
+      firstInvalid.focus();
+      return;
+    }
+    const claim = { id: crypto.randomUUID(), author: state.deviceUser, origin: $("#contrib-origin").value.trim(), destination: $("#contrib-destination").value.trim(), steps: $("#contrib-steps").value.trim() };
+    const claims = JSON.parse(localStorage.getItem("kidhr-claims") || "[]");
+    claims.unshift(claim);
+    localStorage.setItem("kidhr-claims", JSON.stringify(claims));
+    renderClaim();
+    event.target.reset();
+    toast(copy[state.lang].saved);
+    speak(copy[state.lang].saved);
+    setTimeout(() => showView("verify"), 500);
+  });
+  $("#contribute-form").addEventListener("input", event => {
+    const error = document.getElementById(`${event.target.id}-error`);
+    if (error && (event.target.type === "checkbox" ? event.target.checked : event.target.value.trim())) setFieldError(event.target, error);
+  });
+  $("#contribute-form").addEventListener("reset", () => {
+    ["contrib-origin", "contrib-destination", "contrib-steps", "public-place"].forEach(id => setFieldError(document.getElementById(id), document.getElementById(`${id}-error`)));
+  });
   $$("[data-vote]").forEach(button => button.addEventListener("click", () => reviewClaim(button.dataset.vote)));
   $("#begin-btn").addEventListener("click", () => { $("#welcome").hidden = true; localStorage.setItem("kidhr-welcomed", "yes"); updateLanguage(false); });
   $$('[data-welcome-lang]').forEach(button => button.addEventListener("click", () => { $$('[data-welcome-lang]').forEach(item => item.classList.toggle("selected", item === button)); state.lang = button.dataset.welcomeLang; }));
