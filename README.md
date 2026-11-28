@@ -78,8 +78,8 @@ The tour can prefill this example request:
 Railway station ton Darbar Sahib
 ```
 
-1. Choose **Try this example** in the guide; kidhr fills the request without starting a route.
-2. Review the editable transcript and recognized landmarks.
+1. Choose **Try the voice example**; kidhr returns to Home, pre-fills the sample, and focuses the microphone. Tap it and say the sample, or submit the text alternative.
+2. Review the editable transcript and recognized landmarks after speaking.
 3. Notice that `Darbar Sahib` resolves to the mapped Harmandir Sahib place.
 4. Choose a travel mode and confirm the request to open Route Preview.
 5. Wait for matching route geometry or read the visible fallback status.
@@ -88,7 +88,7 @@ Railway station ton Darbar Sahib
 8. Open Verify to see why route authors cannot approve their own claims.
 9. Search Landmark Memory for `Golden Temple`, `Town Hall`, or `Gandhi Gate`.
 
-The sample uses the same search, mode selection, and live routing flow as any other trip. It has no saved route geometry or special instructions.
+Speaking the sample opens transcript review only after voice recognition, keeping voice as the first interaction. The sample then uses the same search, mode selection, and live routing flow as any other trip; it has no saved route geometry or special instructions.
 
 ## Product principles represented in the prototype
 

@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
+const css = await readFile(new URL("../styles.css", import.meta.url), "utf8");
 const requiredScreens = ["home", "voice", "route", "navigate", "contribute", "verify", "memory"];
 const missing = requiredScreens.filter(screen => !html.includes(`data-screen="${screen}"`));
 if (missing.length) throw new Error(`Missing screens: ${missing.join(", ")}`);
@@ -34,12 +35,15 @@ if (!app.includes("speechSynthesis.getVoices()")) throw new Error("TTS must pref
 for (const alias of ["Amritsar Junction", "Railway Station", "Darbar Sahib", "Golden Temple"]) {
   if (!app.includes(alias)) throw new Error(`Missing canonical place alias: ${alias}`);
 }
-for (const guideElement of ['id="welcome-choice-step"', 'id="product-tour"', 'id="open-guide"', 'id="guide-sample"', 'id="guide-close"']) {
+for (const guideElement of ['id="welcome-choice-step"', 'id="product-tour"', 'id="open-guide"', 'id="guide-sample"', 'id="guide-close"', 'id="home-mic"', 'id="find-form"']) {
   if (!html.includes(guideElement)) throw new Error(`Missing optional first-run guide element: ${guideElement}`);
 }
-for (const guideBehavior of ["function startGuideExample()", "function openProductTour(", "function closeProductTour(", 'localStorage.setItem("kidhr-welcomed", "yes")', 'parseRequest(sampleRequest)']) {
+for (const guideBehavior of ["function startGuideExample()", "function openProductTour(", "function closeProductTour(", 'localStorage.setItem("kidhr-welcomed", "yes")', 'showView("home")', "copy.exampleVoiceHint", "copy.exampleTypedHint"]) {
   if (!app.includes(guideBehavior)) throw new Error(`Missing optional first-run guide behavior: ${guideBehavior}`);
 }
+if (app.includes("parseRequest(sampleRequest)")) throw new Error("The sample must open the voice-first Home screen before parsing the request.");
+if (html.indexOf('id="home-mic"') > html.indexOf('id="find-form"')) throw new Error("Voice input must appear before typed route search on Home.");
+if (!css.includes("#home-mic{width:100%") || !css.includes(".modal-card{max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);")) throw new Error("Voice input and onboarding dialogs must stay visible and usable.");
 if (!app.includes("state.activeRouteSteps = maneuverSteps") || !app.includes("costing: mode.costing")) throw new Error("Every trip must use the same selected-mode route flow.");
 if (["flagshipRoute", "enrichFlagshipSteps", "renderPrototypeKnowledge"].some(specialCase => app.includes(specialCase))) throw new Error("Sample trip must not add route-specific behavior to ordinary trips.");
 for (const routeDisclosure of ["Stairs before you start"]) {

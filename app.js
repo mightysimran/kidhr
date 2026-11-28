@@ -206,7 +206,7 @@ const onboardingCopy = {
     searchTitle: "Say or type places naturally", searchCopy: "Use local names and landmarks. Check the places kidhr understood before continuing.",
     modeTitle: "Choose how you travel", modeCopy: "Select walking, bicycle, motorcycle, scooter, car or auto-rickshaw, or bus road directions.",
     routeTitle: "Review, then start", routeCopy: "Confirm your request to load mapped directions. Start the route when it is ready.",
-    exampleLabel: "OPTIONAL EXAMPLE", exampleCopy: "This fills a sample request. Choose a mode and confirm it like any other trip.", closeGuide: "Close guide", tryExample: "Try this example", openGuide: "How to use kidhr"
+    exampleLabel: "OPTIONAL EXAMPLE", exampleCopy: "The sample is prefilled. Tap the mic and say it, or type it instead.", exampleVoiceHint: "Say: ‘Railway station ton Darbar Sahib.’ The sample is also in the text field below.", exampleTypedHint: "Voice input is unavailable here. The sample is in the text field below.", closeGuide: "Close guide", tryExample: "Try the voice example", openGuide: "How to use kidhr"
   },
   hi: {
     native: {
@@ -216,7 +216,7 @@ const onboardingCopy = {
       searchTitle: "जगह का नाम बोलें या लिखें", searchCopy: "स्थानीय नाम और पहचान वाली जगहें बताएँ। आगे बढ़ने से पहले देखें कि किद्धर ने कौन-सी जगहें समझीं।",
       modeTitle: "यात्रा का तरीका चुनें", modeCopy: "पैदल, साइकिल, मोटरसाइकिल, स्कूटर, कार या ऑटो-रिक्शा, या बस का सड़क मार्ग चुनें।",
       routeTitle: "रास्ता देखें, फिर शुरू करें", routeCopy: "नक्शे के निर्देश लाने के लिए अनुरोध की पुष्टि करें। रास्ता तैयार हो तो चलना शुरू करें।",
-      exampleLabel: "वैकल्पिक उदाहरण", exampleCopy: "यह नमूना अनुरोध भरेगा। किसी भी यात्रा की तरह तरीका चुनें और पुष्टि करें।", closeGuide: "जानकारी बंद करें", tryExample: "यह उदाहरण आज़माएँ", openGuide: "किद्धर का उपयोग कैसे करें"
+      exampleLabel: "वैकल्पिक उदाहरण", exampleCopy: "नमूना पहले से भरा है। माइक दबाकर बोलें या इसे लिखें।", exampleVoiceHint: "बोलें: ‘Railway station ton Darbar Sahib।’ नमूना नीचे लिखने के लिए भी भरा है।", exampleTypedHint: "यहाँ आवाज़ से इनपुट उपलब्ध नहीं है। नमूना नीचे लिखा है।", closeGuide: "जानकारी बंद करें", tryExample: "आवाज़ से उदाहरण आज़माएँ", openGuide: "किद्धर का उपयोग कैसे करें"
     },
     roman: {
       welcomeEyebrow: "Kidhr mein aapka swagat hai", welcomeTitle: "Aap jagah batayein. Raasta hum dhoondhenge.", languageDescription: "Chunein ki Kidhr kis bhasha mein sune aur jawab de.", continue: "Aage badhein",
@@ -225,7 +225,7 @@ const onboardingCopy = {
       searchTitle: "Jagah ka naam boliye ya likhiye", searchCopy: "Sthaniya naam aur pehchaan wali jagah batayein. Aage badhne se pehle dekhein ki Kidhr ne kaunsi jagah samjhi.",
       modeTitle: "Safar ka tareeka chunein", modeCopy: "Paidal, cycle, motorcycle, scooter, car ya auto-rickshaw, ya bus ka sadak raasta chunein.",
       routeTitle: "Raasta dekhein, phir shuru karein", routeCopy: "Map ke nirdesh paane ke liye request ki pushti karein. Raasta taiyaar ho to chalna shuru karein.",
-      exampleLabel: "Vaikalpik misaal", exampleCopy: "Yeh misaal wali request bharega. Kisi bhi safar ki tarah tareeka chunein aur pushti karein.", closeGuide: "Jankari band karein", tryExample: "Yeh misaal dekhein", openGuide: "Kidhr kaise istemal karein"
+      exampleLabel: "Vaikalpik misaal", exampleCopy: "Misaal pehle se bhari hai. Mic dabakar bolein ya ise type karein.", exampleVoiceHint: "Bolein: ‘Railway station ton Darbar Sahib.’ Misaal neeche type karne ke liye bhi bhari hai.", exampleTypedHint: "Yahan voice input uplabdh nahin hai. Misaal neeche bhari hui hai.", closeGuide: "Jankari band karein", tryExample: "Voice misaal azmayein", openGuide: "Kidhr kaise istemal karein"
     }
   },
   pa: {
@@ -236,7 +236,7 @@ const onboardingCopy = {
       searchTitle: "ਥਾਵਾਂ ਦੇ ਨਾਂ ਬੋਲੋ ਜਾਂ ਲਿਖੋ", searchCopy: "ਸਥਾਨਕ ਨਾਂ ਅਤੇ ਪਛਾਣ ਵਾਲੀਆਂ ਥਾਵਾਂ ਦੱਸੋ। ਅੱਗੇ ਜਾਣ ਤੋਂ ਪਹਿਲਾਂ ਵੇਖੋ ਕਿ ਕਿੱਧਰ ਨੇ ਕਿਹੜੀਆਂ ਥਾਵਾਂ ਸਮਝੀਆਂ।",
       modeTitle: "ਸਫ਼ਰ ਦਾ ਢੰਗ ਚੁਣੋ", modeCopy: "ਪੈਦਲ, ਸਾਈਕਲ, ਮੋਟਰਸਾਈਕਲ, ਸਕੂਟਰ, ਕਾਰ ਜਾਂ ਆਟੋ-ਰਿਕਸ਼ਾ, ਜਾਂ ਬੱਸ ਦਾ ਸੜਕ ਰਸਤਾ ਚੁਣੋ।",
       routeTitle: "ਰਸਤਾ ਵੇਖੋ, ਫਿਰ ਸ਼ੁਰੂ ਕਰੋ", routeCopy: "ਨਕਸ਼ੇ ਦੇ ਨਿਰਦੇਸ਼ ਲੈਣ ਲਈ ਬੇਨਤੀ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ। ਰਸਤਾ ਤਿਆਰ ਹੋਵੇ ਤਾਂ ਸ਼ੁਰੂ ਕਰੋ।",
-      exampleLabel: "ਵਿਕਲਪਕ ਉਦਾਹਰਨ", exampleCopy: "ਇਹ ਨਮੂਨੇ ਵਾਲੀ ਬੇਨਤੀ ਭਰੇਗਾ। ਕਿਸੇ ਵੀ ਸਫ਼ਰ ਵਾਂਗ ਢੰਗ ਚੁਣੋ ਅਤੇ ਪੁਸ਼ਟੀ ਕਰੋ।", closeGuide: "ਜਾਣਕਾਰੀ ਬੰਦ ਕਰੋ", tryExample: "ਇਹ ਉਦਾਹਰਨ ਅਜ਼ਮਾਓ", openGuide: "ਕਿੱਧਰ ਕਿਵੇਂ ਵਰਤਣਾ ਹੈ"
+      exampleLabel: "ਵਿਕਲਪਕ ਉਦਾਹਰਨ", exampleCopy: "ਨਮੂਨਾ ਪਹਿਲਾਂ ਹੀ ਭਰਿਆ ਹੈ। ਮਾਈਕ ਦਬਾ ਕੇ ਬੋਲੋ ਜਾਂ ਲਿਖੋ।", exampleVoiceHint: "ਬੋਲੋ: ‘Railway station ton Darbar Sahib।’ ਨਮੂਨਾ ਹੇਠਾਂ ਲਿਖਣ ਲਈ ਵੀ ਭਰਿਆ ਹੈ।", exampleTypedHint: "ਇੱਥੇ ਆਵਾਜ਼ ਰਾਹੀਂ ਲਿਖਣਾ ਉਪਲਬਧ ਨਹੀਂ। ਨਮੂਨਾ ਹੇਠਾਂ ਭਰਿਆ ਹੈ।", closeGuide: "ਜਾਣਕਾਰੀ ਬੰਦ ਕਰੋ", tryExample: "ਆਵਾਜ਼ ਵਾਲਾ ਉਦਾਹਰਨ ਅਜ਼ਮਾਓ", openGuide: "ਕਿੱਧਰ ਕਿਵੇਂ ਵਰਤਣਾ ਹੈ"
     },
     roman: {
       welcomeEyebrow: "Kidhr vich tuhada swagat hai", welcomeTitle: "Tusi thaan dasso. Raah asi labhange.", languageDescription: "Chuno ki Kidhr kehri bhasha vich sune ate jawab deve.", continue: "Agge jao",
@@ -245,7 +245,7 @@ const onboardingCopy = {
       searchTitle: "Thavan de naa bolo jaan likho", searchCopy: "Sthaanik naa ate pachhaan valian thavan dasso. Agge jaan ton pehlan vekho ki Kidhr ne kihdian thavan samjhian.",
       modeTitle: "Safar da dhang chuno", modeCopy: "Paidal, cycle, motorcycle, scooter, car jaan auto-rickshaw, jaan bus da sadak raah chuno.",
       routeTitle: "Raah vekho, phir shuru karo", routeCopy: "Map de nirdesh lain layi benati di pushti karo. Raah tiyaar hove tan shuru karo.",
-      exampleLabel: "Vikalpik misaal", exampleCopy: "Eh namoone vali benati bharega. Kise vi safar vang dhang chuno ate pushti karo.", closeGuide: "Jaankari band karo", tryExample: "Eh misaal azmao", openGuide: "Kidhr kiven vartna hai"
+      exampleLabel: "Vikalpik misaal", exampleCopy: "Misaal pehlan hi bhari hai. Mic daba ke bolo jaan likho.", exampleVoiceHint: "Bolo: ‘Railway station ton Darbar Sahib.’ Misaal hethaan likhan layi vi bhari hai.", exampleTypedHint: "Ithe awaaz raahi likhna uplabdh nahin. Misaal hethaan bhari hai.", closeGuide: "Jaankari band karo", tryExample: "Awaaz vali misaal azmao", openGuide: "Kidhr kiven vartna hai"
     }
   }
 };
@@ -368,8 +368,11 @@ function startGuideExample() {
   const sampleRequest = "Railway station ton Darbar Sahib";
   closeProductTour({ restoreFocus: false });
   $("#find-input").value = sampleRequest;
-  parseRequest(sampleRequest);
-  $("#travel-mode-select").focus();
+  showView("home");
+  const copy = currentOnboardingCopy();
+  const voiceAvailable = !$("#home-mic").disabled;
+  $("#home-voice-status").textContent = voiceAvailable ? copy.exampleVoiceHint : copy.exampleTypedHint;
+  (voiceAvailable ? $("#home-mic") : $("#find-input")).focus();
 }
 
 function toast(message) {
