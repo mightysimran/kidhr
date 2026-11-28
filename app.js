@@ -41,7 +41,7 @@ const routeSteps = [
   { title: "Pass through Hall Gate", detail: "Enter the old city and continue towards Hall Bazaar." },
   { title: "Continue along Hall Bazaar", detail: "Stay on the pedestrian route through the market." },
   { title: "Follow signs for Heritage Street", detail: "Continue towards Jallianwala Bagh and the pedestrian plaza." },
-  { title: "Arrive near Darbar Sahib", detail: "Use the signed public entrance shown on the live map." }
+  { title: "Arrive near Darbar Sahib", detail: "Use the signed public entrance shown on the mapped route." }
 ];
 const GEOCODER_SEARCH_ENDPOINT = "https://nominatim.openstreetmap.org/search";
 const PAUSED_NAVIGATION_KEY = "kidhr-paused-navigation";
@@ -718,9 +718,7 @@ function updateNavigation() {
   $("#navigate-title").textContent = step.title;
   $("#nav-detail").textContent = step.detail;
   $("#step-count").textContent = `Step ${state.navStep + 1} of ${steps.length}`;
-  $("#progress-fill").style.width = `${((state.navStep + 1) / steps.length) * 100}%`;
-  $("#remaining").textContent = state.navStep === steps.length - 1 ? "Destination ahead" : `${steps.length - state.navStep - 1} steps remaining`;
-  $("#next-step span").textContent = state.navStep === steps.length - 1 ? "Finish" : "Next";
+  $("#next-step span").textContent = state.navStep === steps.length - 1 ? "Mark route finished" : "Next";
   speak(`${step.title}. ${step.detail}`, state.routeInstructionLanguage);
 }
 
@@ -768,9 +766,9 @@ function completeNavigation() {
   const language = state.routeInstructionLanguage;
   clearNavigationSession();
   state.navigationStatus = "arrived";
-  $("#arrival-detail").textContent = `${destination} is your destination.`;
+  $("#arrival-detail").textContent = `You marked the route to ${destination} finished. Location was not used to detect arrival.`;
   renderNavigation();
-  const message = `You have arrived at ${destination}. Navigation is complete.`;
+  const message = `You marked the route to ${destination} finished.`;
   toast(message);
   announceNavigation(message, language);
 }

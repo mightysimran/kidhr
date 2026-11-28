@@ -81,7 +81,7 @@ Railway station ton Darbar Sahib
 3. Notice that `Darbar Sahib` resolves to the mapped Harmandir Sahib place.
 4. Confirm the request to open Route Preview.
 5. Wait for live pedestrian geometry or read the visible fallback status.
-6. Start walking mode and use Repeat, Next/Finish, Galat raasta, Pause, and Stop.
+6. Open Step-by-step route mode and use Repeat, Next/Mark route finished, Galat raasta, Pause, and Stop.
 7. Open Teach to save a local route claim.
 8. Open Verify to see why route authors cannot approve their own claims.
 9. Search Landmark Memory for `Golden Temple`, `Town Hall`, or `Gandhi Gate`.
@@ -283,7 +283,7 @@ The command checks JavaScript syntax, verifies that all seven screens exist, and
 2. Enter `Railway station ton Darbar Sahib` and confirm the transcript.
 3. Edit part of the transcript and use an alternative recognized phrase.
 4. Open the route preview and confirm the map or honest routing fallback appears.
-5. Start navigation and test Repeat, Next/Finish, Galat raasta, Pause/Resume, and Stop.
+5. Open Step-by-step route mode and test Repeat, Next/Mark route finished, Galat raasta, Pause/Resume, and Stop.
 6. Hold a microphone control, speak, and release it to stop recording.
 7. Deny microphone permission and confirm typed input remains available.
 8. Create a contribution and refresh the page to confirm local persistence.
