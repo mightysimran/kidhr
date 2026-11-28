@@ -76,6 +76,7 @@ const state = {
   lastGeocodeAt: 0,
   maps: {},
   navStep: 0,
+  navigationComplete: false,
   requestMode: "curated",
   editingEndpoint: null,
   deferredInstall: null,
@@ -703,12 +704,33 @@ function updateNavigation() {
   const steps = state.activeRouteSteps;
   const step = steps[state.navStep];
   if (!step) return;
+  state.navigationComplete = false;
+  $(".nav-instruction .eyebrow").textContent = "NEXT LANDMARK";
+  $(".turn-icon").textContent = "↑";
   $("#navigate-title").textContent = step.title;
   $("#nav-detail").textContent = step.detail;
   $("#step-count").textContent = `Step ${state.navStep + 1} of ${steps.length}`;
   $("#progress-fill").style.width = `${((state.navStep + 1) / steps.length) * 100}%`;
   $("#remaining").textContent = state.navStep === steps.length - 1 ? "Destination ahead" : `${steps.length - state.navStep - 1} steps remaining`;
+  $("#next-step span").textContent = "Next";
+  ["#repeat-step", "#wrong-way", "#stop-nav"].forEach(selector => { $(selector).disabled = false; });
   speak(`${step.title}. ${step.detail}`, state.routeInstructionLanguage);
+}
+
+function completeNavigation() {
+  state.navigationComplete = true;
+  $(".nav-instruction .eyebrow").textContent = "JOURNEY COMPLETE";
+  $(".turn-icon").textContent = "✓";
+  $("#navigate-title").textContent = "You have arrived at your destination.";
+  $("#nav-detail").textContent = `${endpointLabel(state.routeDestination, "destination")} is your destination.`;
+  $("#step-count").textContent = "Journey complete";
+  $("#progress-fill").style.width = "100%";
+  $("#remaining").textContent = "Arrived";
+  $("#next-step span").textContent = "Done";
+  ["#repeat-step", "#wrong-way", "#stop-nav"].forEach(selector => { $(selector).disabled = true; });
+  const message = "You have arrived at your destination.";
+  toast(message);
+  speak(message, state.routeInstructionLanguage);
 }
 
 function getClaims() {
@@ -884,9 +906,20 @@ function bindEvents() {
       loadMappedRoute();
     }
   });
-  $("#start-navigation").addEventListener("click", () => { state.navStep = 0; showView("navigate"); updateNavigation(); });
+  $("#start-navigation").addEventListener("click", () => { state.navStep = 0; state.navigationComplete = false; showView("navigate"); updateNavigation(); });
   $("#repeat-step").addEventListener("click", updateNavigation);
-  $("#next-step").addEventListener("click", () => { if (state.navStep < state.activeRouteSteps.length - 1) { state.navStep += 1; updateNavigation(); } else { toast("You have reached the destination area."); speak("You have reached the destination area."); } });
+  $("#next-step").addEventListener("click", () => {
+    if (state.navigationComplete) {
+      showView("route");
+      return;
+    }
+    if (state.navStep < state.activeRouteSteps.length - 1) {
+      state.navStep += 1;
+      updateNavigation();
+      return;
+    }
+    completeNavigation();
+  });
   $("#wrong-way").addEventListener("click", () => { const message = "This step is flagged for review. A new route will appear only when a mapped alternative is available."; toast(message); speak(message); });
   $("#stop-nav").addEventListener("click", () => { showView("route"); toast("Navigation stopped. Your route is still here."); });
   $("#share-route").addEventListener("click", async () => { const text = `kidhr route: ${state.routeOrigin?.name || "Unknown start"} to ${state.routeDestination?.name || "Unknown destination"}${state.routeGeometry ? " · mapped walking route" : " · no mapped route available"}`; if (navigator.share) { try { await navigator.share({ title: "kidhr route", text, url: location.href }); return; } catch (_) {} } window.open(`https://wa.me/?text=${encodeURIComponent(`${text} ${location.href}`)}`, "_blank", "noopener"); });
