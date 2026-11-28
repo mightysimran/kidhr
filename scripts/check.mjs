@@ -6,6 +6,11 @@ const css = await readFile(new URL("../styles.css", import.meta.url), "utf8");
 const requiredScreens = ["home", "voice", "route", "navigate", "contribute", "verify", "memory"];
 const missing = requiredScreens.filter(screen => !html.includes(`data-screen="${screen}"`));
 if (missing.length) throw new Error(`Missing screens: ${missing.join(", ")}`);
+if (html.includes('data-view="voice"')) throw new Error("Voice review must not be a standalone navigation destination.");
+if (!app.includes('const requestedView = location.hash.slice(1) || "home";') || !app.includes('const initialView = requestedView === "voice" ? "home" : requestedView;') || !app.includes("showView(initialView, requestedView !== initialView);")) {
+  throw new Error("Initial navigation must return direct Voice & transcript links to Find a place.");
+}
+if (!app.includes('const navView = name === "voice" ? "home" : name;')) throw new Error("Voice review must remain part of the Find a place flow.");
 for (const file of ["styles.css", "app.js", "manifest.webmanifest", "service-worker.js", "vercel.json"]) {
   await readFile(new URL(`../${file}`, import.meta.url));
 }
