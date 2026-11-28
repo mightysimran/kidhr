@@ -581,13 +581,51 @@ function syncRouteMap(map) {
   }
 }
 
+let holdCueContext;
+
+async function playHoldStartCue() {
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContext) return;
+  holdCueContext ||= new AudioContext();
+  if (holdCueContext.state === "suspended") await holdCueContext.resume();
+
+  await new Promise(resolve => {
+    const startedAt = holdCueContext.currentTime;
+    const oscillator = holdCueContext.createOscillator();
+    const gain = holdCueContext.createGain();
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(720, startedAt);
+    oscillator.frequency.exponentialRampToValueAtTime(960, startedAt + .06);
+    gain.gain.setValueAtTime(.0001, startedAt);
+    gain.gain.exponentialRampToValueAtTime(.08, startedAt + .01);
+    gain.gain.exponentialRampToValueAtTime(.0001, startedAt + .06);
+    oscillator.connect(gain);
+    gain.connect(holdCueContext.destination);
+    oscillator.addEventListener("ended", () => {
+      oscillator.disconnect();
+      gain.disconnect();
+      resolve();
+    }, { once: true });
+    oscillator.start(startedAt);
+    oscillator.stop(startedAt + .065);
+  });
+}
+
 function bindHoldToTalk(buttonId, targetId) {
   const button = document.getElementById(buttonId);
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const help = button.querySelector("small");
+  const defaultHelp = help?.textContent;
   let recognition;
-  let promptUtterance;
   let promptDelay;
   let isHeld = false;
+
+  const setButtonState = stateName => {
+    button.classList.toggle("starting", stateName === "starting");
+    button.classList.toggle("listening", stateName === "listening");
+    button.setAttribute("aria-pressed", String(stateName !== "idle"));
+    if (help) help.textContent = stateName === "starting" ? "Starting…" : stateName === "listening" ? copy[state.lang].listen : defaultHelp;
+  };
 
   const startRecognition = () => {
     if (!isHeld) return;
@@ -601,25 +639,26 @@ function bindHoldToTalk(buttonId, targetId) {
       if (target) target.value = transcript;
     };
     recognition.onerror = event => {
-      button.classList.remove("listening");
+      setButtonState("idle");
       const message = event.error === "not-allowed" ? "Microphone permission was denied. Please type your request." : "I couldn't hear that clearly. Your typed details are still here.";
       toast(message);
       speak(message);
     };
     recognition.onend = () => {
       recognition = null;
-      button.classList.remove("listening");
+      setButtonState("idle");
     };
     try {
       recognition.start();
-      button.classList.add("listening");
+      setButtonState("listening");
       toast(copy[state.lang].listen);
     } catch (_) {
       recognition = null;
+      setButtonState("idle");
     }
   };
 
-  const start = event => {
+  const start = async event => {
     event.preventDefault();
     if (isHeld) return;
     if (!Recognition) {
@@ -628,36 +667,20 @@ function bindHoldToTalk(buttonId, targetId) {
       return;
     }
     isHeld = true;
-    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
-      startRecognition();
-      return;
-    }
-    speechSynthesis.cancel();
-    promptUtterance = new SpeechSynthesisUtterance(copy[state.lang].listen);
-    promptUtterance.lang = state.lang === "pa" ? "pa-IN" : state.lang === "hi" ? "hi-IN" : "en-IN";
-    promptUtterance.onend = () => {
-      promptUtterance = null;
-      promptDelay = setTimeout(startRecognition, 150);
-    };
-    promptUtterance.onerror = () => {
-      promptUtterance = null;
-      startRecognition();
-    };
-    speechSynthesis.speak(promptUtterance);
+    setButtonState("starting");
+    try {
+      await playHoldStartCue();
+    } catch (_) {}
+    if (!isHeld) return;
+    promptDelay = setTimeout(startRecognition, 25);
   };
   const stop = event => {
     event.preventDefault();
     isHeld = false;
     clearTimeout(promptDelay);
     promptDelay = null;
-    if (promptUtterance) {
-      promptUtterance.onend = null;
-      promptUtterance.onerror = null;
-      promptUtterance = null;
-      speechSynthesis.cancel();
-    }
     if (recognition) recognition.stop();
-    button.classList.remove("listening");
+    setButtonState("idle");
   };
   button.addEventListener("pointerdown", start);
   button.addEventListener("pointerup", stop);
