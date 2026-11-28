@@ -50,7 +50,7 @@
         <p class="location-chip"><span>●</span> Amritsar, Punjab</p>
         <div class="top-actions">
           <label><span class="sr-only">Reply language</span><select id="language-select"><option value="en">English</option><option value="pa">ਪੰਜਾਬੀ</option><option value="hi">हिन्दी</option></select></label>
-          <div class="segment" aria-label="Script"><button data-script="roman" class="active">Aa</button><button data-script="native">ਅ / अ</button></div>
+          <div class="segment" role="group" aria-label="Writing system"><button data-script="roman" class="active" aria-pressed="true">Roman script</button><button data-script="native" aria-pressed="false">Native script</button></div>
           <button class="icon-btn" id="install-btn" title="Install kidhr" aria-label="Install kidhr">↓</button>
         </div>
       </header>
@@ -132,7 +132,7 @@
             <div class="nav-instruction" id="active-navigation" hidden>
               <p class="eyebrow">STEP-BY-STEP ROUTE MODE</p><p>Location is not being tracked. Use Next after completing each instruction.</p><span class="turn-icon">↑</span><h1 id="navigate-title">Walk towards Hall Gate</h1><p id="nav-detail">Continue on the mapped walking route for about 450 metres.</p>
               <p class="progress-copy"><strong id="step-count">Step 1 of 5</strong></p><p class="nav-audio-status" id="nav-audio-status" role="status" aria-live="polite"></p>
-              <div class="nav-controls"><button id="repeat-step">↻<span>Repeat</span></button><button id="next-step" class="primary-round">✓<span>Next</span></button><button id="wrong-way">!<span>Galat raasta</span></button><button id="pause-nav">‖<span>Pause</span></button><button id="stop-nav">■<span>Stop</span></button></div>
+              <div class="nav-controls"><button id="repeat-step">↻<span>Repeat</span></button><button id="next-step" class="primary-round">✓<span>Next</span></button><button id="wrong-way">!<span>Wrong route</span></button><button id="pause-nav">‖<span>Pause</span></button><button id="stop-nav">■<span>Stop</span></button></div>
             </div>
             <div class="nav-instruction nav-state" id="navigation-arrival" hidden>
               <p class="eyebrow">STEP-BY-STEP ROUTE MODE</p><p>Location is not being tracked. Use Next after completing each instruction.</p><span class="turn-icon">✓</span><h1>Route marked finished</h1><p id="arrival-detail">You marked this route finished.</p>

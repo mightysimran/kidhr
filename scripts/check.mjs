@@ -16,4 +16,12 @@ for (const requiredVoiceCopy of ["Tap to speak", "Record again", "Type your requ
 }
 if (!app.includes("nextRecognition.continuous = false")) throw new Error("Primary voice flow must not listen continuously.");
 if (!app.includes("Audio is unavailable. Keep following the readable instruction above.")) throw new Error("Missing navigation TTS fallback.");
+for (const scriptLabel of ["Roman script", "Native script"]) {
+  if (!html.includes(scriptLabel)) throw new Error(`Missing clear script control: ${scriptLabel}`);
+}
+if (!html.includes('aria-pressed="true"') || !app.includes('setAttribute("aria-pressed"')) throw new Error("Script controls must expose selected state.");
+for (const requiredFlowCopy of ["नक्शे की पैदल सड़कें", "ਨਕਸ਼ੇ ਦੀਆਂ ਪੈਦਲ ਸੜਕਾਂ", "Map ki paidal sadkein", "Map dian paidal sadkan", "trustworthy translation was unavailable"]) {
+  if (!app.includes(requiredFlowCopy)) throw new Error(`Missing flagship multilingual copy: ${requiredFlowCopy}`);
+}
+if (!app.includes("speechSynthesis.getVoices()")) throw new Error("TTS must prefer a voice matching the selected language.");
 console.log("PASS: JavaScript syntax and all seven reachable screens verified.");
