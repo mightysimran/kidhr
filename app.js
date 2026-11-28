@@ -58,12 +58,72 @@ const flagshipRoute = {
 };
 const GEOCODER_SEARCH_ENDPOINT = "https://nominatim.openstreetmap.org/search";
 const PAUSED_NAVIGATION_KEY = "kidhr-paused-navigation";
+const travelModes = {
+  pedestrian: {
+    costing: "pedestrian",
+    label: { en: "Walk", hi: { native: "पैदल", roman: "Paidal" }, pa: { native: "ਪੈਦਲ", roman: "Paidal" } },
+    routeName: { en: "Walking", hi: { native: "पैदल", roman: "Paidal" }, pa: { native: "ਪੈਦਲ", roman: "Paidal" } },
+    phrase: { en: "on foot", hi: { native: "पैदल", roman: "paidal" }, pa: { native: "ਪੈਦਲ", roman: "paidal" } }
+  },
+  bicycle: {
+    costing: "bicycle",
+    label: { en: "Bicycle", hi: { native: "साइकिल", roman: "Cycle" }, pa: { native: "ਸਾਈਕਲ", roman: "Cycle" } },
+    routeName: { en: "Bicycle", hi: { native: "साइकिल", roman: "Cycle" }, pa: { native: "ਸਾਈਕਲ", roman: "Cycle" } },
+    phrase: { en: "by bicycle", hi: { native: "साइकिल से", roman: "cycle se" }, pa: { native: "ਸਾਈਕਲ ਰਾਹੀਂ", roman: "cycle raahi" } }
+  },
+  motorcycle: {
+    costing: "motorcycle",
+    label: { en: "Motorcycle", hi: { native: "मोटरसाइकिल", roman: "Motorcycle" }, pa: { native: "ਮੋਟਰਸਾਈਕਲ", roman: "Motorcycle" } },
+    routeName: { en: "Motorcycle", hi: { native: "मोटरसाइकिल", roman: "Motorcycle" }, pa: { native: "ਮੋਟਰਸਾਈਕਲ", roman: "Motorcycle" } },
+    phrase: { en: "by motorcycle", hi: { native: "मोटरसाइकिल से", roman: "motorcycle se" }, pa: { native: "ਮੋਟਰਸਾਈਕਲ ਰਾਹੀਂ", roman: "motorcycle raahi" } }
+  },
+  motor_scooter: {
+    costing: "motor_scooter",
+    label: { en: "Scooter / moped", hi: { native: "स्कूटर / मोपेड", roman: "Scooter / moped" }, pa: { native: "ਸਕੂਟਰ / ਮੋਪੇਡ", roman: "Scooter / moped" } },
+    routeName: { en: "Scooter", hi: { native: "स्कूटर", roman: "Scooter" }, pa: { native: "ਸਕੂਟਰ", roman: "Scooter" } },
+    phrase: { en: "by scooter", hi: { native: "स्कूटर से", roman: "scooter se" }, pa: { native: "ਸਕੂਟਰ ਰਾਹੀਂ", roman: "scooter raahi" } }
+  },
+  auto: {
+    costing: "auto",
+    label: { en: "Car / auto-rickshaw", hi: { native: "कार / ऑटो-रिक्शा", roman: "Car / auto-rickshaw" }, pa: { native: "ਕਾਰ / ਆਟੋ-ਰਿਕਸ਼ਾ", roman: "Car / auto-rickshaw" } },
+    routeName: { en: "Car / auto-rickshaw", hi: { native: "कार / ऑटो-रिक्शा", roman: "Car / auto-rickshaw" }, pa: { native: "ਕਾਰ / ਆਟੋ-ਰਿਕਸ਼ਾ", roman: "Car / auto-rickshaw" } },
+    phrase: { en: "by car or auto-rickshaw", hi: { native: "कार या ऑटो से", roman: "car ya auto se" }, pa: { native: "ਕਾਰ ਜਾਂ ਆਟੋ ਰਾਹੀਂ", roman: "car jaan auto raahi" } }
+  },
+  bus: {
+    costing: "bus",
+    label: { en: "Bus (road route)", hi: { native: "बस (सड़क मार्ग)", roman: "Bus (road route)" }, pa: { native: "ਬੱਸ (ਸੜਕ ਰਸਤਾ)", roman: "Bus (road route)" } },
+    routeName: { en: "Bus", hi: { native: "बस", roman: "Bus" }, pa: { native: "ਬੱਸ", roman: "Bus" } },
+    phrase: { en: "by bus", hi: { native: "बस से", roman: "bus se" }, pa: { native: "ਬੱਸ ਰਾਹੀਂ", roman: "bus raahi" } }
+  }
+};
+const travelModeUiCopy = {
+  en: { label: "How are you travelling?", placeholder: "Choose a travel mode", help: "Bus mode gives road directions, not transit schedules." },
+  hi: {
+    native: { label: "आप किससे यात्रा करेंगे?", placeholder: "यात्रा का तरीका चुनें", help: "बस मोड सड़क का रास्ता देता है, समय-सारणी वाली सेवा नहीं।" },
+    roman: { label: "Aap kis tarah safar karenge?", placeholder: "Safar ka tareeka chunein", help: "Bus mode sadak ka raasta deta hai, schedule wali service nahin." }
+  },
+  pa: {
+    native: { label: "ਤੁਸੀਂ ਕਿਸ ਤਰ੍ਹਾਂ ਸਫ਼ਰ ਕਰੋਗੇ?", placeholder: "ਸਫ਼ਰ ਦਾ ਢੰਗ ਚੁਣੋ", help: "ਬੱਸ ਮੋਡ ਸੜਕ ਦਾ ਰਸਤਾ ਦਿੰਦਾ ਹੈ, ਸਮਾਂ-ਸਾਰਣੀ ਨਹੀਂ।" },
+    roman: { label: "Tusi kis tarah safar karoge?", placeholder: "Safar da dhang chuno", help: "Bus mode sadak da raah dinda hai, schedule wali service nahin." }
+  }
+};
+const savedTravelMode = localStorage.getItem("kidhr-travel-mode");
+const initialTravelMode = Object.hasOwn(travelModes, savedTravelMode) ? savedTravelMode : "";
+
+function localizedTravelModeText(mode = state.travelMode, property = "label") {
+  const value = travelModes[mode]?.[property];
+  if (!value) return "";
+  return state.lang === "en" ? value.en : value[state.lang]?.[state.script] || value[state.lang]?.roman || value.en;
+}
 
 const copy = {
   en: { confirm: "Railway Station to Darbar Sahib on foot. Is that right?", found: "I found the route. Shall we start?", saved: "Thank you. Local people can now verify it.", review: "Your review is saved.", listen: "Listening. Release when you finish." },
   hi: { confirm: "रेलवे स्टेशन से दरबार साहिब तक पैदल रास्ता ढूँढूँ?", found: "रास्ता मिल गया। शुरू करूँ?", saved: "शुक्रिया। अब स्थानीय लोग इसे सत्यापित कर सकते हैं।", review: "आपकी समीक्षा सेव हो गई।", listen: "सुन रहा हूँ। बोलकर बटन छोड़ें।" },
   pa: { confirm: "ਰੇਲਵੇ ਸਟੇਸ਼ਨ ਤੋਂ ਦਰਬਾਰ ਸਾਹਿਬ ਤੱਕ ਪੈਦਲ ਰਸਤਾ ਲੱਭਾਂ?", found: "ਰਸਤਾ ਮਿਲ ਗਿਆ। ਸ਼ੁਰੂ ਕਰਾਂ?", saved: "ਸ਼ੁਕਰੀਆ। ਹੁਣ ਸਥਾਨਕ ਲੋਕ ਇਸਦੀ ਪੁਸ਼ਟੀ ਕਰ ਸਕਦੇ ਹਨ।", review: "ਤੁਹਾਡੀ ਸਮੀਖਿਆ ਸੇਵ ਹੋ ਗਈ।", listen: "ਸੁਣ ਰਿਹਾ ਹਾਂ। ਬੋਲ ਕੇ ਬਟਨ ਛੱਡੋ।" }
 };
+copy.en.confirm = "Choose places and how you want to travel.";
+copy.hi.confirm = "जगहें और यात्रा का तरीका चुनें।";
+copy.pa.confirm = "ਥਾਵਾਂ ਅਤੇ ਸਫ਼ਰ ਦਾ ਢੰਗ ਚੁਣੋ।";
 
 const flowCopy = {
   en: {
@@ -130,6 +190,47 @@ Object.assign(flowCopy.pa.roman, {
   placeNotFound: ({ place }) => `Amritsar de map vich “${place}” nahin milia. Naa badlo jaan janatak thaan jodo.`, confirmPins: "Raah labhan ton pehlan har chuni thaan de map pin di pushti karo.", samePlace: "Shuruaat ate manzil da map pin iko hai. Ik thaan badal ke dubara koshish karo.", locationDenied: ({ destination }) => `${destination} surakhiyat hai. Location di ijazat nahin mili; agge jaan layi shuruaati thaan likho.`, locationUnavailable: ({ destination }) => `${destination} surakhiyat hai. Tuhadi location uplabdh nahin hai; agge jaan layi shuruaati thaan likho.`, mapNetwork: "Map search naal sampark nahin ho sakya. Tuhadi benti surakhiyat hai; network jaanch ke dubara koshish karo."
 });
 
+Object.assign(flowCopy.en, {
+  placesMatchedDetail: "Both endpoints are mapped. Choose a travel mode before routing between these pins.",
+  findingRoute: "Finding your route", checking: "Checking mapped roads and paths…", mappedLoaded: "Mapped route loaded from OpenStreetMap data.",
+  englishFallback: "Mapped route loaded. Turn instructions are shown in English because a trustworthy translation was unavailable.",
+  routeUnavailable: "Routing is unavailable for this mode. No route is shown. Retry or choose another travel mode.",
+  networkRoute: "The routing service could not connect. Check the network and retry; no route is shown.",
+  travelModeRequired: "Choose how you’re travelling before confirming the route."
+});
+Object.assign(flowCopy.hi.native, {
+  placesMatchedDetail: "दोनों जगहें नक्शे पर मिल गईं। रास्ता खोजने से पहले यात्रा का तरीका चुनें।",
+  findingRoute: "आपका रास्ता खोजा जा रहा है", checking: "नक्शे की सड़कों और रास्तों की जाँच हो रही है…", mappedLoaded: "OpenStreetMap डेटा से रास्ता मिल गया।",
+  englishFallback: "रास्ता मिल गया। भरोसेमंद अनुवाद उपलब्ध न होने के कारण मोड़ के निर्देश अंग्रेज़ी में दिखाए गए हैं।",
+  routeUnavailable: "इस तरीके के लिए रास्ता उपलब्ध नहीं है। कोई रास्ता नहीं दिखाया गया। फिर कोशिश करें या दूसरा तरीका चुनें।",
+  networkRoute: "रूटिंग सेवा से संपर्क नहीं हो सका। नेटवर्क जाँचकर फिर कोशिश करें; कोई रास्ता नहीं दिखाया गया।",
+  travelModeRequired: "रास्ते की पुष्टि से पहले यात्रा का तरीका चुनें।"
+});
+Object.assign(flowCopy.hi.roman, {
+  placesMatchedDetail: "Dono jagah map par mil gayi hain. Raasta dhoondhne se pehle safar ka tareeka chunein.",
+  findingRoute: "Aapka raasta dhoondha ja raha hai", checking: "Map ki sadkein aur raaste jaanche ja rahe hain…", mappedLoaded: "OpenStreetMap data se raasta mil gaya.",
+  englishFallback: "Raasta mil gaya. Bharosemand tarjuma na milne par mod ke nirdesh English mein dikhaye gaye hain.",
+  routeUnavailable: "Is tareeke ke liye raasta uplabdh nahin hai. Koi raasta nahin dikhaya gaya. Phir koshish karein ya doosra tareeka chunein.",
+  networkRoute: "Routing service se sampark nahin ho saka. Network jaanchkar phir koshish karein; koi raasta nahin dikhaya gaya.",
+  travelModeRequired: "Raaste ki pushti se pehle safar ka tareeka chunein."
+});
+Object.assign(flowCopy.pa.native, {
+  placesMatchedDetail: "ਦੋਵੇਂ ਥਾਵਾਂ ਨਕਸ਼ੇ ਉੱਤੇ ਮਿਲ ਗਈਆਂ। ਰਸਤਾ ਲੱਭਣ ਤੋਂ ਪਹਿਲਾਂ ਸਫ਼ਰ ਦਾ ਢੰਗ ਚੁਣੋ।",
+  findingRoute: "ਤੁਹਾਡਾ ਰਸਤਾ ਲੱਭਿਆ ਜਾ ਰਿਹਾ ਹੈ", checking: "ਨਕਸ਼ੇ ਦੀਆਂ ਸੜਕਾਂ ਅਤੇ ਰਸਤਿਆਂ ਦੀ ਜਾਂਚ ਹੋ ਰਹੀ ਹੈ…", mappedLoaded: "OpenStreetMap ਡਾਟੇ ਤੋਂ ਰਸਤਾ ਮਿਲ ਗਿਆ।",
+  englishFallback: "ਰਸਤਾ ਮਿਲ ਗਿਆ। ਭਰੋਸੇਯੋਗ ਅਨੁਵਾਦ ਨਾ ਮਿਲਣ ਕਰਕੇ ਮੋੜਾਂ ਦੇ ਨਿਰਦੇਸ਼ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਦਿਖਾਏ ਗਏ ਹਨ।",
+  routeUnavailable: "ਇਸ ਢੰਗ ਲਈ ਰਸਤਾ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਕੋਈ ਰਸਤਾ ਨਹੀਂ ਦਿਖਾਇਆ ਗਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜਾਂ ਹੋਰ ਢੰਗ ਚੁਣੋ।",
+  networkRoute: "ਰੂਟਿੰਗ ਸੇਵਾ ਨਾਲ ਸੰਪਰਕ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਨੈੱਟਵਰਕ ਜਾਂਚ ਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ; ਕੋਈ ਰਸਤਾ ਨਹੀਂ ਦਿਖਾਇਆ ਗਿਆ।",
+  travelModeRequired: "ਰਸਤੇ ਦੀ ਪੁਸ਼ਟੀ ਤੋਂ ਪਹਿਲਾਂ ਸਫ਼ਰ ਦਾ ਢੰਗ ਚੁਣੋ।"
+});
+Object.assign(flowCopy.pa.roman, {
+  placesMatchedDetail: "Dovein thavan map utte mil gayian. Raah labhan ton pehlan safar da dhang chuno.",
+  findingRoute: "Tuhada raah labhia ja riha hai", checking: "Map dian sadkan ate raah jaanche ja rahe han…", mappedLoaded: "OpenStreetMap data ton raah mil gaya.",
+  englishFallback: "Raah mil gaya. Bharoseyog tarjuma na milan karke moran de nirdesh English vich dikhaye gaye han.",
+  routeUnavailable: "Is dhang layi raah uplabdh nahin hai. Koi raah nahin dikhaya gaya. Dubara koshish karo jaan hor dhang chuno.",
+  networkRoute: "Routing seva naal sampark nahin ho sakya. Network jaanch ke dubara koshish karo; koi raah nahin dikhaya gaya.",
+  travelModeRequired: "Raah di pushti ton pehlan safar da dhang chuno."
+});
+
 function flowText(key, values = {}) {
   const selected = state.lang === "en" ? flowCopy.en : flowCopy[state.lang][state.script];
   const value = selected[key] ?? flowCopy.en[key];
@@ -143,6 +244,7 @@ function preferredSpeechLanguage() {
 const state = {
   lang: localStorage.getItem("kidhr-lang") || "en",
   script: localStorage.getItem("kidhr-script") || "roman",
+  travelMode: initialTravelMode,
   routeGeometry: null,
   routeOrigin: null,
   routeDestination: null,
@@ -209,6 +311,21 @@ function setRouteActions({ canStart = false, canShare = false, reason = "" } = {
   $("#route-action-help").textContent = reason || (canStart
     ? "Route steps and sharing are available."
     : canShare ? "The mapped route can be shared, but route steps are unavailable." : "A mapped route must load before these actions are available.");
+}
+
+function updateTravelModeControl() {
+  const uiCopy = state.lang === "en" ? travelModeUiCopy.en : travelModeUiCopy[state.lang][state.script];
+  const routeSelect = $("#travel-mode-select");
+  routeSelect.value = state.travelMode;
+  routeSelect.disabled = state.routePreviewConfirmed || state.navigationStatus === "active";
+  $("#travel-mode-label").textContent = uiCopy.label;
+  $("#travel-mode-placeholder").textContent = uiCopy.placeholder;
+  $("#travel-mode-help").textContent = uiCopy.help;
+  $$("option[data-travel-mode]").forEach(option => {
+    option.textContent = localizedTravelModeText(option.dataset.travelMode);
+  });
+  const contributionSelect = $("#contrib-mode");
+  if (!contributionSelect.value) contributionSelect.value = state.travelMode;
 }
 
 function renderRoutePreview() {
@@ -307,17 +424,19 @@ function requestReadback() {
   }
   if (state.requestMode === "unavailable") {
     const found = endpointLabel(state.routeDestination, "destination") || destination;
-    if (state.script === "native" && lang === "hi") return `${found} मिला। पैदल रास्ता खोजने के लिए शुरुआती जगह भी बताइए।`;
-    if (state.script === "native" && lang === "pa") return `${found} ਮਿਲਿਆ। ਪੈਦਲ ਰਸਤਾ ਲੱਭਣ ਲਈ ਸ਼ੁਰੂਆਤੀ ਥਾਂ ਵੀ ਦੱਸੋ।`;
-    if (lang === "hi") return `${found} mil gaya. Paidal raasta dhoondhne ke liye shuruaati jagah bhi batayein.`;
-    if (lang === "pa") return `${found} mil gaya. Paidal raah layi shuruaati thaan vi daso.`;
-    return `I found ${found}. Tell me the starting place to find a walking route.`;
+    if (state.script === "native" && lang === "hi") return `${found} मिला। रास्ता खोजने के लिए शुरुआती जगह भी बताइए।`;
+    if (state.script === "native" && lang === "pa") return `${found} ਮਿਲਿਆ। ਰਸਤਾ ਲੱਭਣ ਲਈ ਸ਼ੁਰੂਆਤੀ ਥਾਂ ਵੀ ਦੱਸੋ।`;
+    if (lang === "hi") return `${found} mil gaya. Raasta dhoondhne ke liye shuruaati jagah bhi batayein.`;
+    if (lang === "pa") return `${found} mil gaya. Raah layi shuruaati thaan vi daso.`;
+    return `I found ${found}. Tell me the starting place to find a route.`;
   }
-  if (state.script === "native" && lang === "hi") return `क्या ${origin} से ${destination} तक पैदल रास्ता ढूँढूँ?`;
-  if (state.script === "native" && lang === "pa") return `${origin} ਤੋਂ ${destination} ਤੱਕ ਪੈਦਲ ਰਸਤਾ ਲੱਭਾਂ?`;
-  if (lang === "pa") return `${origin} ton ${destination} tak paidal raah labhan?`;
-  if (lang === "hi") return `${origin} se ${destination} tak paidal raasta dhoondhun?`;
-  return `Walk from ${origin} to ${destination}. Is that right?`;
+  const modePhrase = localizedTravelModeText(state.travelMode, "phrase");
+  if (!modePhrase) return flowText("travelModeRequired");
+  if (state.script === "native" && lang === "hi") return `क्या ${origin} से ${destination} तक ${modePhrase} रास्ता ढूँढूँ?`;
+  if (state.script === "native" && lang === "pa") return `${origin} ਤੋਂ ${destination} ਤੱਕ ${modePhrase} ਰਸਤਾ ਲੱਭਾਂ?`;
+  if (lang === "pa") return `${origin} ton ${destination} tak ${modePhrase} raah labhan?`;
+  if (lang === "hi") return `${origin} se ${destination} tak ${modePhrase} raasta dhoondhun?`;
+  return `Find a route from ${origin} to ${destination} ${modePhrase}. Is that right?`;
 }
 
 function refreshReadback(shouldSpeak = false) {
@@ -344,7 +463,8 @@ function endpointLabel(place, side) {
 
 function parseRequest(query, { announce = true, navigate = true, preserveRoutePreview = false } = {}) {
   state.routePreviewConfirmed = Boolean(preserveRoutePreview && state.routePreviewConfirmed);
-  $("#route-empty-description").textContent = "Search for a place and confirm your request to see the walking map and route details.";
+  $("#route-empty-description").textContent = "Search for places, choose how you’re travelling, and confirm to see route details.";
+  updateTravelModeControl();
   state.routeRequestId += 1;
   $("#place-choices").replaceChildren();
   const text = query.trim();
@@ -366,8 +486,9 @@ function parseRequest(query, { announce = true, navigate = true, preserveRoutePr
     const context = longest ? ` ${normalized} `.replace(` ${longest.key} `, " ").replace(/\s+/g, " ").trim() : "";
     const routeFiller = new Set([
       "sri", "shri", "sahib", "ji", "tak", "paidal", "walking", "walk", "raasta", "rasta", "jana", "jaana", "hai", "kidhar", "where", "is", "it", "please",
-      "तक", "पैदल", "कृपया", "कहाँ", "है", "जी", "साहिब", "श्री",
-      "ਤੱਕ", "ਤਕ", "ਪੈਦਲ", "ਕਿਰਪਾ", "ਕਿੱਥੇ", "ਹੈ", "ਜੀ", "ਸਾਹਿਬ", "ਸ੍ਰੀ"
+      "by", "from", "via", "ride", "riding", "drive", "driving", "road", "car", "auto", "rickshaw", "motorcycle", "motorbike", "scooter", "moped", "bicycle", "bike", "cycle", "cycling", "bus",
+      "तक", "पैदल", "कृपया", "कहाँ", "है", "जी", "साहिब", "श्री", "से", "कार", "ऑटो", "रिक्शा", "मोटरसाइकिल", "स्कूटर", "मोपेड", "बस", "साइकिल",
+      "ਤੱਕ", "ਤਕ", "ਪੈਦਲ", "ਕਿਰਪਾ", "ਕਿੱਥੇ", "ਹੈ", "ਜੀ", "ਸਾਹਿਬ", "ਸ੍ਰੀ", "ਨਾਲ", "ਰਾਹੀਂ", "ਕਾਰ", "ਆਟੋ", "ਰਿਕਸ਼ਾ", "ਮੋਟਰਸਾਈਕਲ", "ਸਕੂਟਰ", "ਮੋਪੇਡ", "ਬੱਸ", "ਸਾਈਕਲ"
     ]);
     const meaningfulContext = context.split(" ").filter(word => !routeFiller.has(word)).join(" ").trim();
     if (uniquePlaces.length > 1) return { candidates: uniquePlaces, context: "", needsConfirmation: true };
@@ -560,7 +681,8 @@ function enrichFlagshipSteps(maneuvers, coordinates) {
 }
 
 function renderRouteDisclosure({ curated, maneuvers = [] }) {
-  const stairManeuvers = maneuvers.filter(maneuver => maneuver.type === 40 || /\bstairs?\b/i.test(maneuver.instruction || ""));
+  const canUseStairs = ["pedestrian", "bicycle"].includes(state.travelMode);
+  const stairManeuvers = canUseStairs ? maneuvers.filter(maneuver => maneuver.type === 40 || /\bstairs?\b/i.test(maneuver.instruction || "")) : [];
   $("#route-warning").hidden = stairManeuvers.length === 0;
   $("#route-warning-text").textContent = stairManeuvers.length
     ? `This mapped route includes ${stairManeuvers.length} stair ${stairManeuvers.length === 1 ? "segment" : "segments"}. No accessible alternative has been returned.`
@@ -704,30 +826,31 @@ async function loadMappedRoute() {
   const requestId = state.routeRequestId;
   const origin = state.routeOrigin;
   const destination = state.routeDestination;
-  if (!state.routeAvailable || !origin || !destination) return;
+  const mode = travelModes[state.travelMode];
+  if (!state.routeAvailable || !origin || !destination || !mode) return;
   $("#route-distance").textContent = "—";
   $("#route-time").textContent = "—";
   $("#route-status").textContent = flowText("checking");
-  setRouteActions({ reason: "Checking mapped walking streets before enabling route actions." });
+  setRouteActions({ reason: `Checking mapped ${localizedTravelModeText(state.travelMode, "routeName").toLowerCase()} routes before enabling route actions.` });
   $("#preview-steps-disclosure").hidden = true;
   $("#route-note").hidden = true;
   $("#route-warning").hidden = true;
   $("#route-endpoint-note").hidden = true;
   renderPrototypeKnowledge(false);
   $("#route-title").textContent = `${endpointLabel(origin, "origin")} to ${endpointLabel(destination, "destination")}`;
-  $("#route-description").textContent = "Pedestrian route and turn instructions from mapped OpenStreetMap streets.";
+  $("#route-description").textContent = `${localizedTravelModeText(state.travelMode, "routeName")} route and turn instructions from mapped OpenStreetMap roads and paths.`;
   $("#route-key-start").textContent = endpointLabel(origin, "origin");
   $("#route-key-end").textContent = endpointLabel(destination, "destination");
   if (state.originContext || state.destinationContext) {
-    $("#route-description").textContent = `Mapped walking route to the landmark anchors. Request context: ${[state.originContext, state.destinationContext].filter(Boolean).join(" → ")}.`;
+    $("#route-description").textContent = `Mapped ${localizedTravelModeText(state.travelMode, "routeName").toLowerCase()} route to the landmark anchors. Request context: ${[state.originContext, state.destinationContext].filter(Boolean).join(" → ")}.`;
   }
-  const curated = origin.name === flagshipRoute.origin && destination.name === flagshipRoute.destination;
+  const curated = state.travelMode === "pedestrian" && origin.name === flagshipRoute.origin && destination.name === flagshipRoute.destination;
   renderPrototypeKnowledge(curated);
-  $("#route-badge").textContent = curated ? "◆ Curated route" : "OpenStreetMap walking route";
+  $("#route-badge").textContent = curated ? "◆ Curated walking route" : `${localizedTravelModeText(state.travelMode, "routeName")} route`;
   $("#route-badge").className = curated ? "verified-badge" : "state-pill";
   const request = {
     locations: [{ lat: origin.lat, lon: origin.lng }, { lat: destination.lat, lon: destination.lng }],
-    costing: "pedestrian",
+    costing: mode.costing,
     units: "kilometers",
     language: state.script === "roman" && state.lang !== "en" ? "en-US" : state.lang === "hi" ? "hi-IN" : state.lang === "pa" ? "pa-IN" : "en-US"
   };
@@ -744,11 +867,11 @@ async function loadMappedRoute() {
     if (requestId !== state.routeRequestId) return;
     const leg = data.trip?.legs?.[0];
     const summary = data.trip?.summary;
-    if (!leg || !summary || !leg.shape) throw new Error("No walkable path was returned");
+    if (!leg || !summary || !leg.shape) throw new Error("No route path was returned");
     const coordinates = Array.isArray(leg.shape?.coordinates)
       ? leg.shape.coordinates.map(([lng, lat]) => [lat, lng])
       : typeof leg.shape === "string" ? decodeRouteShape(leg.shape) : [];
-    if (coordinates.length < 2) throw new Error("No walkable path was returned");
+    if (coordinates.length < 2) throw new Error("No route path was returned");
     state.routeGeometry = coordinates;
     const maneuvers = leg.maneuvers || [];
     state.routeInstructionLanguage = instructionLanguage;
@@ -768,7 +891,7 @@ async function loadMappedRoute() {
     setRouteActions({ canStart: Boolean(state.activeRouteSteps.length), canShare: true });
     $("#route-note").hidden = !curated;
     if (!state.activeRouteSteps.length) {
-      $("#route-status").textContent = "The mapped path is available, but turn-by-turn instructions were not returned. You can view and share the map route.";
+      $("#route-status").textContent = "The mapped route is available, but turn-by-turn instructions were not returned. You can view and share the route.";
       setRouteActions({ canShare: true });
     }
     Object.values(state.maps).forEach(drawRoute);
@@ -1160,6 +1283,7 @@ function renderNavigation() {
   $("#recovery-panel").hidden = !active || !state.recoveryOpen;
   $("#nav-map-actions").hidden = !active || !state.navigationMapFocus;
   $(".nav-screen").classList.toggle("map-focus", Boolean(active && state.navigationMapFocus));
+  updateTravelModeControl();
   if (active) updateNavigation();
 }
 
@@ -1177,13 +1301,14 @@ function completeNavigation() {
 
 function getClaims() {
   const saved = JSON.parse(localStorage.getItem("kidhr-claims") || "[]");
-  return saved.length ? saved : [{ id: "seed-hall-katra", prototype: true, author: "prototype-seed", origin: "Hall Gate", destination: "Katra Ahluwalia", steps: "Enter through Hall Gate, continue along Hall Bazaar and follow the public lane towards Katra Ahluwalia." }];
+  return saved.length ? saved : [{ id: "seed-hall-katra", prototype: true, author: "prototype-seed", origin: "Hall Gate", destination: "Katra Ahluwalia", travelMode: "pedestrian", steps: "Enter through Hall Gate, continue along Hall Bazaar and follow the public lane towards Katra Ahluwalia." }];
 }
 
 function renderClaim() {
   const claim = getClaims()[0];
   $("#claim-title").textContent = `${claim.origin} to ${claim.destination}`;
   $("#claim-steps").textContent = claim.steps;
+  $("#claim-mode").textContent = `◌ ${localizedTravelModeText(claim.travelMode || "pedestrian", "routeName")} route`;
   $("#claim-author").textContent = claim.prototype ? "Prototype demo claim" : claim.author === state.deviceUser ? "Shared by you" : "Saved on this device";
   $("#claim-card").dataset.claimId = claim.id;
   $("#claim-card").dataset.author = claim.author;
@@ -1201,7 +1326,7 @@ function reviewClaim(vote) {
     const message = "You already reviewed this route. Duplicate reviews are not counted.";
     toast(message); speak(message); return;
   }
-  reviews[card.dataset.claimId] = { vote, walked: $("#walked-it").checked, note: $("#review-note").value, savedAt: new Date().toISOString() };
+  reviews[card.dataset.claimId] = { vote, used: $("#used-route").checked, note: $("#review-note").value, savedAt: new Date().toISOString() };
   localStorage.setItem("kidhr-reviews", JSON.stringify(reviews));
   toast(copy[state.lang].review);
   speak(copy[state.lang].review);
@@ -1221,6 +1346,18 @@ function bindEvents() {
       return;
     }
     parseRequest(value);
+  });
+  $("#travel-mode-select").addEventListener("change", event => {
+    const mode = event.target.value;
+    if (state.routePreviewConfirmed || state.navigationStatus === "active") {
+      event.target.value = state.travelMode;
+      return;
+    }
+    state.travelMode = Object.hasOwn(travelModes, mode) ? mode : "";
+    if (state.travelMode) localStorage.setItem("kidhr-travel-mode", state.travelMode);
+    else localStorage.removeItem("kidhr-travel-mode");
+    setFieldError(event.target, $("#travel-mode-error"));
+    refreshReadback();
   });
   $("#find-input").addEventListener("input", event => {
     if (event.target.value.trim()) setFieldError(event.target, $("#find-error"));
@@ -1299,7 +1436,14 @@ function bindEvents() {
       $("#route-empty-description").textContent = "Both endpoint locations are required. Return to Find and enter a start and destination.";
       toast(message); speak(message); showView("route"); return;
     }
+    if (!travelModes[state.travelMode]) {
+      setFieldError($("#travel-mode-select"), $("#travel-mode-error"), flowText("travelModeRequired"));
+      $("#travel-mode-select").focus();
+      return;
+    }
+    setFieldError($("#travel-mode-select"), $("#travel-mode-error"));
     state.routePreviewConfirmed = true;
+    updateTravelModeControl();
     showView("route");
     $("#place-choices").replaceChildren();
     $("#route-summary-cues").textContent = "—";
@@ -1323,7 +1467,7 @@ function bindEvents() {
       toast(message); speak(message);
     } else {
       $("#route-title").textContent = `${state.routeOrigin?.name || "Starting point"} to ${state.routeDestination?.name || "Unmatched place"}`;
-      $("#route-description").textContent = "Enter a starting point and destination to find a mapped pedestrian route.";
+      $("#route-description").textContent = "Enter a starting point and destination to find a route in your selected travel mode.";
       $("#route-key-start").textContent = state.routeOrigin?.name || "Starting point not identified";
       $("#route-key-end").textContent = state.routeDestination?.name || "Destination not identified";
       $("#route-badge").textContent = "Route unavailable";
@@ -1335,7 +1479,7 @@ function bindEvents() {
       $("#route-note").hidden = true;
       setRouteActions({ reason: "Both mapped endpoints are required before route actions are available." });
       Object.values(state.maps).forEach(syncRouteMap);
-      const message = "This prototype has no checked walking route for that request. No route has been drawn.";
+      const message = "This prototype has no checked route for that request. No route has been drawn.";
       toast(message); speak(message);
     }
   });
@@ -1434,6 +1578,7 @@ function bindEvents() {
       steps: state.navigationSteps,
       step: state.navStep,
       language: state.routeInstructionLanguage,
+      travelMode: state.travelMode,
       origin: state.routeOrigin,
       destination: state.routeDestination,
       geometry: state.routeGeometry
@@ -1461,10 +1606,15 @@ function bindEvents() {
     state.navigationSteps = paused.steps;
     state.navStep = paused.step;
     state.routeInstructionLanguage = paused.language || "en-US";
+    state.travelMode = travelModes[paused.travelMode] ? paused.travelMode : state.travelMode;
+    if (state.travelMode) localStorage.setItem("kidhr-travel-mode", state.travelMode);
     state.routeOrigin = paused.origin || null;
     state.routeDestination = paused.destination || null;
     state.routeGeometry = Array.isArray(paused.geometry) ? paused.geometry : null;
+    state.routeAvailable = Boolean(state.routeOrigin && state.routeDestination);
+    state.routePreviewConfirmed = true;
     state.navigationStatus = "active";
+    updateTravelModeControl();
     renderNavigation();
   });
   $("#arrival-done").addEventListener("click", () => {
@@ -1473,7 +1623,7 @@ function bindEvents() {
   });
   $("#share-route").addEventListener("click", async () => {
     if (!state.routeGeometry || !state.routeOrigin || !state.routeDestination) return;
-    const text = `kidhr route: ${state.routeOrigin.name} to ${state.routeDestination.name} · mapped walking route`;
+    const text = `kidhr route: ${state.routeOrigin.name} to ${state.routeDestination.name} · ${localizedTravelModeText(state.travelMode, "routeName").toLowerCase()} route`;
     if (navigator.share) {
       try {
         await navigator.share({ title: "kidhr route", text, url: location.href });
@@ -1527,6 +1677,7 @@ function bindEvents() {
     const fields = [
       [$("#contrib-origin"), $("#contrib-origin-error"), "Enter the starting landmark."],
       [$("#contrib-destination"), $("#contrib-destination-error"), "Enter the destination."],
+      [$("#contrib-mode"), $("#contrib-mode-error"), "Choose a travel mode."],
       [$("#contrib-steps"), $("#contrib-steps-error"), "Describe the landmarks and turns."],
       [$("#public-place"), $("#public-place-error"), "Confirm that these are public landmarks."]
     ];
@@ -1540,7 +1691,7 @@ function bindEvents() {
       firstInvalid.focus();
       return;
     }
-    const claim = { id: crypto.randomUUID(), author: state.deviceUser, origin: $("#contrib-origin").value.trim(), destination: $("#contrib-destination").value.trim(), steps: $("#contrib-steps").value.trim() };
+    const claim = { id: crypto.randomUUID(), author: state.deviceUser, origin: $("#contrib-origin").value.trim(), destination: $("#contrib-destination").value.trim(), travelMode: $("#contrib-mode").value, steps: $("#contrib-steps").value.trim() };
     const claims = JSON.parse(localStorage.getItem("kidhr-claims") || "[]");
     claims.unshift(claim);
     localStorage.setItem("kidhr-claims", JSON.stringify(claims));
@@ -1554,8 +1705,11 @@ function bindEvents() {
     const error = document.getElementById(`${event.target.id}-error`);
     if (error && (event.target.type === "checkbox" ? event.target.checked : event.target.value.trim())) setFieldError(event.target, error);
   });
+  $("#contrib-mode").addEventListener("change", event => {
+    setFieldError(event.target, $("#contrib-mode-error"));
+  });
   $("#contribute-form").addEventListener("reset", () => {
-    ["contrib-origin", "contrib-destination", "contrib-steps", "public-place"].forEach(id => setFieldError(document.getElementById(id), document.getElementById(`${id}-error`)));
+    ["contrib-origin", "contrib-destination", "contrib-mode", "contrib-steps", "public-place"].forEach(id => setFieldError(document.getElementById(id), document.getElementById(`${id}-error`)));
   });
   $$("[data-vote]").forEach(button => button.addEventListener("click", () => reviewClaim(button.dataset.vote)));
   $("#begin-btn").addEventListener("click", () => {
