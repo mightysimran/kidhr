@@ -41,6 +41,20 @@ for (const guideElement of ['id="welcome-choice-step"', 'id="welcome-tour-button
 for (const guideBehavior of ["function startGuideExample()", "function startGuidedWalkthrough()", "function prepareVoiceHandoff(", 'parseRequest("", { announce: false, navigate: false })', "function renderWalkthrough(viewName)", "function endGuidedWalkthrough(", "function openProductTour(", "function closeProductTour(", 'localStorage.setItem("kidhr-welcomed", "yes")', 'showView("home")', 'input.value = ""', "copy.exampleVoiceHint", "copy.exampleTypedHint", "copy.walkthroughStepLabel"]) {
   if (!app.includes(guideBehavior)) throw new Error(`Missing optional first-run guide behavior: ${guideBehavior}`);
 }
+for (const requestFormBehavior of [
+  "const currentLocationRequested = !originText",
+  'state.requestMode === "current" ? flowText("currentLocationLabel")',
+  'flowText("singleDestinationReadback"',
+  'flowText("singleDestinationModeReadback"',
+  'flowText("pairReadback"',
+  'copy.walkthroughVoiceSingleCopy',
+  'copy.walkthroughVoicePairCopy',
+  'flowText("requestingLocation")',
+  '"i", "m", "my", "your", "am", "are", "was", "and", "want", "need", "go", "get", "take", "me"',
+  '.reverse().find(match => hasEndpointWords('
+]) {
+  if (!app.includes(requestFormBehavior)) throw new Error(`Missing single-destination/from-to guidance: ${requestFormBehavior}`);
+}
 for (const learningPath of ["Walk me through an example", "Read quick instructions", "Plan a route instead", "STEP ${step} OF 3"]) {
   if (!app.includes(learningPath) && !html.includes(learningPath)) throw new Error(`Missing first-run learning path: ${learningPath}`);
 }

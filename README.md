@@ -78,14 +78,19 @@ On first use, choose a reply language, then choose how to learn:
 
 The self-paced instructions are available later from **How to use kidhr** on Home.
 
-Both paths can use this example request:
+There are two ways to request a route by voice or text:
+
+- **Name one destination**, such as `Darbar Sahib`. Kidhr treats that place as where you want to go and uses your current location as the starting point. Review the interpretation, choose how you are travelling, and confirm. Kidhr asks for location access only after confirmation. If access is denied or unavailable, your destination stays in the request and you can enter a starting landmark instead.
+- **Name both places**, such as `Railway Station to Darbar Sahib` or `from Railway Station to Darbar Sahib`. Kidhr reads the start and destination from the request. Review both, choose how you are travelling, and confirm. Any place not already matched is searched after confirmation.
+
+The guided and self-paced paths can use this two-place example request:
 
 ```text
 Railway station to Darbar Sahib
 ```
 
-1. Home leaves the request field blank, shows **Try saying: “Railway station to Darbar Sahib”**, and focuses the microphone. Tap it and say the sample, or type it yourself. If you read the instructions first, choose **Try the voice example** to reach Home without guided prompts.
-2. Review the editable transcript and recognized landmarks after speaking.
+1. Home leaves the request field blank, shows an example for either form, and focuses the microphone. Tap it and say `Darbar Sahib` to use your current location as the start, or say `Railway station to Darbar Sahib` to name both places. You can also type either form. If you read the instructions first, choose **Try the voice example** to reach Home without guided prompts.
+2. Review the editable transcript and how kidhr interpreted the request. For one place, it is the destination; for two, check the starting place and destination.
 3. Notice that `Darbar Sahib` resolves to the mapped Harmandir Sahib place.
 4. Choose a travel mode and confirm the request to open Route Preview.
 5. Wait for matching route geometry or read the visible fallback status.
@@ -94,7 +99,7 @@ Railway station to Darbar Sahib
 8. Open Verify to see why route authors cannot approve their own claims.
 9. Search Landmark Memory for `Golden Temple`, `Town Hall`, or `Gandhi Gate`.
 
-Speaking the sample opens transcript review only after voice recognition, keeping voice as the first interaction. Example prompts also appear beside the transcript re-record and route-contribution microphones. Both learning paths use the same search, mode selection, and live routing flow as any other trip; the sample has no saved route geometry or special instructions.
+Speaking either request opens transcript review only after voice recognition, keeping voice as the first interaction. Example prompts also appear beside the transcript re-record and route-contribution microphones. Both request forms use the same mode selection and live routing flow as any other trip; the sample has no saved route geometry or special instructions.
 
 ## Product principles represented in the prototype
 
