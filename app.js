@@ -1087,11 +1087,15 @@ async function loadMappedRoute() {
     state.routeGeometry = coordinates;
     const maneuvers = leg.maneuvers || [];
     state.routeInstructionLanguage = instructionLanguage;
-    const maneuverSteps = maneuvers.map(maneuver => ({
-          title: maneuver.instruction || "Continue along the mapped route",
-          detail: maneuver.length > 0 ? `For ${(maneuver.length * 1000 < 100 ? `${Math.round(maneuver.length * 1000)} m` : `${maneuver.length.toFixed(1)} km`)}.` : "",
-          source: "Mapped route data"
-        }));
+    const maneuverSteps = maneuvers.map(maneuver => {
+      const distance = maneuver.length > 0 ? formatManeuverDistance(maneuver.length) : null;
+      return {
+        title: maneuver.instruction || "Continue along the mapped route",
+        detail: distance ? `For ${distance.display}.` : "",
+        spokenDetail: distance ? `For ${distance.spoken}.` : "",
+        source: "Mapped route data"
+      };
+    });
     state.activeRouteSteps = maneuverSteps;
     renderRouteDisclosure(maneuvers);
     renderRouteSteps(state.activeRouteSteps);
@@ -1115,6 +1119,22 @@ async function loadMappedRoute() {
     setRouteActions({ reason: "Routing failed, so there is no route to start or share." });
     addRouteAction(flowText("retryRoute"), loadMappedRoute);
   }
+}
+
+function formatManeuverDistance(lengthKm) {
+  const meters = lengthKm * 1000;
+  if (meters < 100) {
+    const value = Math.round(meters);
+    return {
+      display: `${value} m`,
+      spoken: `${value} ${value === 1 ? "metre" : "metres"}`
+    };
+  }
+  const value = Number(lengthKm.toFixed(1));
+  return {
+    display: `${value.toFixed(1)} km`,
+    spoken: `${value.toFixed(1)} ${value === 1 ? "kilometre" : "kilometres"}`
+  };
 }
 
 function initMap(id) {
@@ -1407,9 +1427,21 @@ function updateNavigation() {
   $("#next-step span").textContent = state.navStep === steps.length - 1 ? flowText("finish") : flowText("next");
   $("#next-step").setAttribute("aria-label", $("#next-step span").textContent);
   $("#nav-audio-status").textContent = "";
-  speak(`${step.title}. ${step.detail}`, state.routeInstructionLanguage, () => {
+  speak(navigationSpeechText(step), state.routeInstructionLanguage, () => {
     $("#nav-audio-status").textContent = flowText("audioUnavailable");
   });
+}
+
+function navigationSpeechText(step) {
+  const title = expandDistanceUnitsForSpeech(step.title);
+  const detail = expandDistanceUnitsForSpeech(step.spokenDetail || step.detail);
+  return [title, detail].filter(Boolean).join(". ");
+}
+
+function expandDistanceUnitsForSpeech(text) {
+  return String(text || "")
+    .replace(/\b(\d+(?:\.\d+)?)\s*km\b/gi, (_, value) => `${value} ${Number(value) === 1 ? "kilometre" : "kilometres"}`)
+    .replace(/\b(\d+(?:\.\d+)?)\s*m\b/gi, (_, value) => `${value} ${Number(value) === 1 ? "metre" : "metres"}`);
 }
 
 function readPausedNavigation() {
@@ -1455,7 +1487,7 @@ function repeatCurrentInstruction() {
   const step = state.navigationSteps[state.navStep];
   if (!step) return;
   $("#nav-audio-status").textContent = flowText("repeating");
-  speak(`${step.title}. ${step.detail}`, state.routeInstructionLanguage, () => {
+  speak(navigationSpeechText(step), state.routeInstructionLanguage, () => {
     $("#nav-audio-status").textContent = flowText("audioUnavailable");
   }, () => {
     $("#nav-audio-status").textContent = flowText("repeated");
