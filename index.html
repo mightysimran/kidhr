@@ -29,9 +29,10 @@
       </div>
       <div id="welcome-choice-step" hidden>
         <div class="welcome-actions">
-          <button class="btn primary full" id="welcome-tour-button">Take a quick tour</button>
-          <button class="btn secondary full" id="welcome-plan-button">Plan a route</button>
+          <button class="btn primary full" id="welcome-tour-button">Walk me through an example</button>
+          <button class="btn secondary full" id="welcome-read-button">Read quick instructions</button>
         </div>
+        <button class="text-btn" id="welcome-plan-button" type="button">Plan a route instead</button>
         <button class="text-btn" id="welcome-back-button" type="button">Change language</button>
       </div>
     </section>
@@ -39,7 +40,7 @@
 
   <div id="product-tour" class="modal-backdrop" hidden>
     <section class="modal-card guide-card" role="dialog" aria-modal="true" aria-labelledby="guide-title" aria-describedby="guide-description" tabindex="-1">
-      <p class="eyebrow" id="guide-eyebrow">QUICK TOUR</p>
+      <p class="eyebrow" id="guide-eyebrow">QUICK GUIDE</p>
       <h1 id="guide-title">How kidhr finds your route</h1>
       <p id="guide-description">Three steps take you from a familiar place name to a route you can review.</p>
       <ol class="guide-steps">
@@ -47,8 +48,11 @@
         <li><span>2</span><div><strong id="guide-step-mode-title">Choose how you travel</strong><p id="guide-step-mode-copy">Pick walking, bicycle, motorcycle, scooter, car or auto-rickshaw, or bus road directions.</p></div></li>
         <li><span>3</span><div><strong id="guide-step-route-title">Review, then start</strong><p id="guide-step-route-copy">Confirm your request to load mapped directions. Start the route when it is ready.</p></div></li>
       </ol>
-      <aside class="guide-example"><span class="eyebrow" id="guide-example-label">OPTIONAL EXAMPLE</span><strong>Railway Station → Darbar Sahib</strong><p id="guide-example-copy">This fills a sample request; choose a travel mode and confirm it like any other trip.</p></aside>
-      <div class="button-row guide-actions"><button class="btn secondary" id="guide-close" type="button">Close guide</button><button class="btn primary" id="guide-sample" type="button">Try this example</button></div>
+      <aside class="guide-example"><span class="eyebrow" id="guide-example-label">VOICE EXAMPLE</span><strong>Railway Station → Darbar Sahib</strong><p id="guide-example-copy">Try this familiar request by voice, then choose a travel mode and confirm it like any other trip.</p></aside>
+      <div class="guide-actions">
+        <div class="guide-choice-actions"><button class="btn primary" id="guide-sample" type="button">Try the voice example</button><button class="btn secondary" id="guide-plan" type="button">Plan a route</button></div>
+        <button class="text-btn" id="guide-close" type="button">Close guide</button>
+      </div>
     </section>
   </div>
 
@@ -78,6 +82,15 @@
           <button class="install-btn" id="install-btn" hidden>↓ <span>Install kidhr</span></button>
         </div>
       </header>
+
+      <aside id="walkthrough-coach" class="walkthrough-coach" hidden aria-label="Guided walkthrough" aria-live="polite">
+        <div class="walkthrough-copy">
+          <div class="walkthrough-meta"><p class="eyebrow" id="walkthrough-step-label">STEP 1 OF 3</p><div class="walkthrough-progress" id="walkthrough-progress" role="progressbar" aria-label="Walkthrough progress" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1"><span id="walkthrough-progress-fill"></span></div></div>
+          <h2 id="walkthrough-step-title">Start with your voice</h2>
+          <p id="walkthrough-step-copy">Tap the microphone and say: “Railway station ton Darbar Sahib.”</p>
+        </div>
+        <div class="walkthrough-actions"><button class="text-btn" id="walkthrough-exit" type="button">Exit walkthrough</button><button class="btn primary" id="walkthrough-finish" type="button" hidden>Finish walkthrough</button></div>
+      </aside>
 
       <main id="main-content">
         <section class="view active" data-screen="home" aria-labelledby="home-title">
@@ -158,7 +171,7 @@
             <button class="btn primary" data-view="home" type="button">Find a place</button>
           </div>
           <div id="route-content" hidden>
-          <div class="page-head route-head"><div><p class="eyebrow">ROUTE PREVIEW</p><h1 id="route-title">Your route</h1><p id="route-description">Directions from the selected route profile.</p></div><span class="verified-badge" id="route-badge">Route preview</span></div>
+          <div class="page-head route-head"><div><p class="eyebrow">ROUTE PREVIEW</p><h1 id="route-title" tabindex="-1">Your route</h1><p id="route-description">Directions from the selected route profile.</p></div><span class="verified-badge" id="route-badge">Route preview</span></div>
           <div class="map-layout">
             <article class="map-card"><div id="route-map" class="map" aria-label="Map showing the requested route"></div><div class="map-key"><span><i class="dot start"></i> <span id="route-key-start">Railway Station</span></span><span><i class="dot end"></i> <span id="route-key-end">Darbar Sahib</span></span></div></article>
             <aside class="route-panel card">

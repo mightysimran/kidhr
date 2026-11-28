@@ -70,15 +70,21 @@ The route preview and navigation flow only draw geometry returned by the routing
 
 ## First-run guide and sample request
 
-On first use, choose a reply language, then choose whether to take the optional quick tour or plan a route immediately. The tour is available later from **How to use kidhr** on Home.
+On first use, choose a reply language, then choose how to learn:
 
-The tour can prefill this example request:
+- **Walk me through an example** starts a hands-on, voice-first walkthrough. A small progress coach stays visible as you speak, review the transcript and places, choose a travel mode, and inspect the route preview. Exit at any time or finish from the route preview.
+- **Read quick instructions** opens a self-paced guide. Its closing actions let you try the voice example or plan a route on your own.
+- **Plan a route instead** skips onboarding and opens Home directly.
+
+The self-paced instructions are available later from **How to use kidhr** on Home.
+
+Both paths can use this example request:
 
 ```text
 Railway station ton Darbar Sahib
 ```
 
-1. Choose **Try the voice example**; kidhr returns to Home, pre-fills the sample, and focuses the microphone. Tap it and say the sample, or submit the text alternative.
+1. In the guided walkthrough, Home pre-fills the sample as a typing fallback and focuses the microphone. Tap it and say the sample; if you read the instructions first, choose **Try the voice example** to reach the same Home screen without guided prompts.
 2. Review the editable transcript and recognized landmarks after speaking.
 3. Notice that `Darbar Sahib` resolves to the mapped Harmandir Sahib place.
 4. Choose a travel mode and confirm the request to open Route Preview.
@@ -88,7 +94,7 @@ Railway station ton Darbar Sahib
 8. Open Verify to see why route authors cannot approve their own claims.
 9. Search Landmark Memory for `Golden Temple`, `Town Hall`, or `Gandhi Gate`.
 
-Speaking the sample opens transcript review only after voice recognition, keeping voice as the first interaction. The sample then uses the same search, mode selection, and live routing flow as any other trip; it has no saved route geometry or special instructions.
+Speaking the sample opens transcript review only after voice recognition, keeping voice as the first interaction. Both learning paths use the same search, mode selection, and live routing flow as any other trip; the sample has no saved route geometry or special instructions.
 
 ## Product principles represented in the prototype
 
