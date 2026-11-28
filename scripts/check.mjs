@@ -35,6 +35,13 @@ for (const mode of ["pedestrian", "bicycle", "motorcycle", "motor_scooter", "aut
   }
 }
 if (!app.includes("costing: mode.costing") || !app.includes('if (!travelModes[state.travelMode])')) throw new Error("Route requests must use a selected travel mode.");
+if (!html.includes('id="route-time-label">Estimated time')) throw new Error("Route duration must be labelled as an estimate.");
+if (!app.includes("function formatManeuverDistance(lengthKm)") || !app.includes('spokenDetail: distance ? `For ${distance.spoken}.` : ""') || !app.includes('function navigationSpeechText(step)') || !app.includes('function expandDistanceUnitsForSpeech(text)')) {
+  throw new Error("Navigation speech must spell out maneuver distance units.");
+}
+if (!app.includes('expandDistanceUnitsForSpeech(step.title)') || !app.includes('expandDistanceUnitsForSpeech(step.spokenDetail || step.detail)')) throw new Error("Navigation speech must also expand abbreviated units in saved instructions.");
+if (!app.includes('speak(navigationSpeechText(step), state.routeInstructionLanguage')) throw new Error("Current and repeated navigation instructions must use the spoken distance text.");
+if (!app.includes('Math.max(1, Math.round(summary.time / 60))')) throw new Error("Route time calculations must continue converting estimated seconds to minutes.");
 if (!html.includes("Bus mode gives road directions, not transit schedules.")) throw new Error("Bus mode must be identified as road routing, not scheduled transit.");
 if (!app.includes("speechSynthesis.getVoices()")) throw new Error("TTS must prefer a voice matching the selected language.");
 for (const alias of ["Amritsar Junction", "Railway Station", "Darbar Sahib", "Golden Temple"]) {

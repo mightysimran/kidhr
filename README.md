@@ -70,6 +70,8 @@ flowchart LR
 
 The route preview and navigation flow only draw geometry returned by the routing service for the selected mode. When routing is unavailable, the app keeps the written cues and reports the limitation instead of drawing a guessed line. Bus mode requests road directions, not timetable-based transit.
 
+Route Preview labels its duration as an estimate from the selected routing profile; it is not a locally verified arrival time.
+
 ## First-run guide and sample request
 
 On first use, choose a reply language, then choose how to learn:
