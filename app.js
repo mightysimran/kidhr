@@ -147,6 +147,7 @@ const state = {
   routeOrigin: null,
   routeDestination: null,
   routeAvailable: false,
+  routePreviewConfirmed: false,
   routeRequestId: 0,
   originQuery: "",
   destinationQuery: "",
@@ -210,6 +211,12 @@ function setRouteActions({ canStart = false, canShare = false, reason = "" } = {
     : canShare ? "The mapped route can be shared, but route steps are unavailable." : "A mapped route must load before these actions are available.");
 }
 
+function renderRoutePreview() {
+  const confirmed = state.routePreviewConfirmed;
+  $("#route-empty").hidden = confirmed;
+  $("#route-content").hidden = !confirmed;
+}
+
 function speak(message, language = preferredSpeechLanguage(), onError, onEnd) {
   if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
     onError?.();
@@ -251,7 +258,10 @@ function showView(name, updateHash = true) {
   });
   if (updateHash) history.replaceState(null, "", `#${name}`);
   window.scrollTo({ top: 0, behavior: "smooth" });
-  if (name === "route") setTimeout(() => initMap("route-map"), 40);
+  if (name === "route") {
+    renderRoutePreview();
+    if (state.routePreviewConfirmed) setTimeout(() => initMap("route-map"), 40);
+  }
   if (name === "navigate") {
     renderNavigation();
     if (state.navigationStatus === "active") setTimeout(() => initMap("nav-map"), 40);
@@ -332,7 +342,9 @@ function endpointLabel(place, side) {
   return `${place.name}${context ? ` · ${context}` : ""}`;
 }
 
-function parseRequest(query, { announce = true, navigate = true } = {}) {
+function parseRequest(query, { announce = true, navigate = true, preserveRoutePreview = false } = {}) {
+  state.routePreviewConfirmed = Boolean(preserveRoutePreview && state.routePreviewConfirmed);
+  $("#route-empty-description").textContent = "Search for a place and confirm your request to see the walking map and route details.";
   state.routeRequestId += 1;
   $("#place-choices").replaceChildren();
   const text = query.trim();
@@ -1040,7 +1052,7 @@ function updateLanguage(announce = true) {
   document.documentElement.lang = state.lang;
   $("#language-select").value = state.lang;
   syncTranscriptEdit();
-  parseRequest(state.requestText || $("#transcript").value, { announce: false, navigate: false });
+  parseRequest(state.requestText || $("#transcript").value, { announce: false, navigate: false, preserveRoutePreview: true });
   updateNavigationControls();
   if (!announce) return;
   toast(flowText("languageChanged", { language: $("#language-select").selectedOptions[0].textContent }));
@@ -1284,8 +1296,10 @@ function bindEvents() {
     }
     if (state.requestMode === "unavailable") {
       const message = "Add both a start and destination, then try again.";
-      toast(message); speak(message); showView("home"); return;
+      $("#route-empty-description").textContent = "Both endpoint locations are required. Return to Find and enter a start and destination.";
+      toast(message); speak(message); showView("route"); return;
     }
+    state.routePreviewConfirmed = true;
     showView("route");
     $("#place-choices").replaceChildren();
     $("#route-summary-cues").textContent = "—";
@@ -1492,7 +1506,7 @@ function bindEvents() {
       item.classList.toggle("active", selected);
       item.setAttribute("aria-pressed", String(selected));
     });
-    parseRequest(state.requestText || $("#transcript").value, { announce: false, navigate: false });
+    parseRequest(state.requestText || $("#transcript").value, { announce: false, navigate: false, preserveRoutePreview: true });
     updateNavigationControls();
     refreshReadback(true);
     toast(flowText("scriptChanged", { script: button.textContent }));

@@ -111,8 +111,14 @@
           </div>
         </section>
 
-        <section class="view" data-screen="route" aria-labelledby="route-title">
-          <div class="page-head route-head"><div><p class="eyebrow">ROUTE PREVIEW</p><h1 id="route-title">Station to Darbar Sahib</h1><p id="route-description">Pedestrian directions from mapped streets.</p></div><span class="verified-badge" id="route-badge">◆ Curated route</span></div>
+        <section class="view" data-screen="route" aria-label="Route preview">
+          <div class="route-empty" id="route-empty" aria-labelledby="route-empty-title">
+            <p class="eyebrow">ROUTE PREVIEW</p><span class="route-empty-icon" aria-hidden="true">⌁</span><h1 id="route-empty-title">No route to preview</h1>
+            <p id="route-empty-description">Search for a place and confirm your request to see the walking map and route details.</p>
+            <button class="btn primary" data-view="home" type="button">Find a place</button>
+          </div>
+          <div id="route-content" hidden>
+          <div class="page-head route-head"><div><p class="eyebrow">ROUTE PREVIEW</p><h1 id="route-title">Your walking route</h1><p id="route-description">Pedestrian directions from mapped streets.</p></div><span class="verified-badge" id="route-badge">Walking route</span></div>
           <div class="map-layout">
             <article class="map-card"><div id="route-map" class="map" aria-label="Map showing the requested walking route"></div><div class="map-key"><span><i class="dot start"></i> <span id="route-key-start">Railway Station</span></span><span><i class="dot end"></i> <span id="route-key-end">Darbar Sahib</span></span></div></article>
             <aside class="route-panel card">
@@ -128,6 +134,7 @@
               <div class="route-note" id="route-note" hidden><strong>Guidance sources</strong><p>Turn geometry and fallback instructions come from the mapped pedestrian route. Hathi Gate guidance appears only when that returned geometry passes the mapped OSM landmark. No verified crowd or accessibility note is available.</p></div>
               <p class="map-attribution">Place search and route data © OpenStreetMap contributors.</p>
             </aside>
+          </div>
           </div>
         </section>
 
