@@ -51,6 +51,8 @@ The initial Amritsar pilot keeps the problem concrete. It focuses on multilingua
 
 ## How the experience works
 
+Route requests start from **Find a place**. Voice & transcript remains the review step after a request is entered or spoken there; it is not a standalone navigation destination. Opening the app with a direct `#voice` link returns to Find a place.
+
 ```mermaid
 flowchart LR
     A[Speak or type naturally] --> B[Review editable transcript]

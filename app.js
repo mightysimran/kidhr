@@ -615,8 +615,9 @@ function showView(name, updateHash = true) {
     state.navigationLocation = null;
   }
   $$(".view").forEach(view => view.classList.toggle("active", view.dataset.screen === name));
+  const navView = name === "voice" ? "home" : name;
   $$('[data-view]').forEach(button => {
-    const selected = button.dataset.view === name;
+    const selected = button.dataset.view === navView;
     button.classList.toggle("active", selected);
     if (button.closest("nav")) selected ? button.setAttribute("aria-current", "page") : button.removeAttribute("aria-current");
   });
@@ -1994,7 +1995,9 @@ function init() {
     requestAnimationFrame(() => $(".modal-card").focus());
   }
   renderClaim();
-  showView(location.hash.slice(1) || "home", false);
+  const requestedView = location.hash.slice(1) || "home";
+  const initialView = requestedView === "voice" ? "home" : requestedView;
+  showView(initialView, requestedView !== initialView);
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/service-worker.js");
 }
 
