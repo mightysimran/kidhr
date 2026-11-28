@@ -20,9 +20,17 @@ for (const scriptLabel of ["Roman script", "Native script"]) {
   if (!html.includes(scriptLabel)) throw new Error(`Missing clear script control: ${scriptLabel}`);
 }
 if (!html.includes('aria-pressed="true"') || !app.includes('setAttribute("aria-pressed"')) throw new Error("Script controls must expose selected state.");
-for (const requiredFlowCopy of ["नक्शे की पैदल सड़कें", "ਨਕਸ਼ੇ ਦੀਆਂ ਪੈਦਲ ਸੜਕਾਂ", "Map ki paidal sadkein", "Map dian paidal sadkan", "trustworthy translation was unavailable"]) {
+for (const requiredFlowCopy of ["नक्शे की सड़कों और रास्तों की जाँच हो रही है", "ਨਕਸ਼ੇ ਦੀਆਂ ਸੜਕਾਂ ਅਤੇ ਰਸਤਿਆਂ ਦੀ ਜਾਂਚ ਹੋ ਰਹੀ ਹੈ", "Map ki sadkein aur raaste jaanche ja rahe hain", "Map dian sadkan ate raah jaanche ja rahe han", "trustworthy translation was unavailable"]) {
   if (!app.includes(requiredFlowCopy)) throw new Error(`Missing flagship multilingual copy: ${requiredFlowCopy}`);
 }
+for (const mode of ["pedestrian", "bicycle", "motorcycle", "motor_scooter", "auto", "bus"]) {
+  if (!html.includes(`data-travel-mode="${mode}"`) || !app.includes(`${mode}: {`) || !app.includes(`costing: "${mode}"`)) {
+    throw new Error(`Missing selectable route mode: ${mode}`);
+  }
+}
+if (!app.includes("costing: mode.costing") || !app.includes('if (!travelModes[state.travelMode])')) throw new Error("Route requests must use a selected travel mode.");
+if (!app.includes('state.travelMode === "pedestrian" && origin.name === flagshipRoute.origin')) throw new Error("The curated demo must stay specific to walking mode.");
+if (!html.includes("Bus mode gives road directions, not transit schedules.")) throw new Error("Bus mode must be identified as road routing, not scheduled transit.");
 if (!app.includes("speechSynthesis.getVoices()")) throw new Error("TTS must prefer a voice matching the selected language.");
 for (const alias of ["Amritsar Junction", "Railway Station", "Darbar Sahib", "Golden Temple"]) {
   if (!app.includes(alias)) throw new Error(`Missing canonical flagship alias: ${alias}`);
@@ -60,7 +68,7 @@ for (const modalRequirement of ['role="dialog"', 'aria-modal="true"', 'aria-desc
 if (!app.includes('$(".app-shell").inert = true') || !app.includes('$(".modal-card").focus()')) throw new Error("Onboarding must isolate the app and receive focus.");
 if (!html.includes('id="large-text-btn" aria-pressed="false"') || !app.includes('setAttribute("aria-pressed", String(enabled))')) throw new Error("Large Text must expose its on/off state.");
 if (!app.includes('setAttribute("aria-current", "page")')) throw new Error("Selected navigation must expose its current-page state.");
-for (const accessibilityCopy of ["Search Landmark Memory", "Start walking", "Popular in Amritsar", "More examples", "Install kidhr"]) {
+for (const accessibilityCopy of ["Search Landmark Memory", "Start route", "Popular in Amritsar", "More examples", "Install kidhr"]) {
   if (!html.toLocaleLowerCase().includes(accessibilityCopy.toLocaleLowerCase())) throw new Error(`Missing submission-readiness copy: ${accessibilityCopy}`);
 }
 if (!app.includes("title: markerLabel, alt: markerLabel")) throw new Error("Map endpoint markers must have accessible labels.");

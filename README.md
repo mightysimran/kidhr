@@ -2,9 +2,9 @@
 
 > **Maps know coordinates. People know places.**
 
-kidhr is a voice-first, landmark-based walking navigation project for people who describe places through local names, remembered landmarks, and spoken directions. The first pilot focuses on Amritsar, Punjab.
+kidhr is a voice-first, landmark-based navigation app for people who describe places through local names, remembered landmarks, and spoken directions. It supports walking, bicycle, motorcycle, scooter, car/auto-rickshaw, and road-bus routes. The first pilot focuses on Amritsar, Punjab.
 
-Someone can ask for a place naturally, such as `Railway station ton Darbar Sahib`. kidhr preserves the spoken wording, resolves known local aliases, confirms what it understood, and presents a walking route when mapped pedestrian data is available.
+Someone can ask for a place naturally, such as `Railway station ton Darbar Sahib`. kidhr preserves the spoken wording, resolves known local aliases, confirms what it understood, lets the traveler choose a travel mode, and presents a route when mapped data is available for that mode.
 
 This repository contains the first interactive PWA prototype. It demonstrates the main product experience across phones, tablets, and desktops. It is suitable for product demos, user-flow testing, and continued development. The shared production backend is intentionally documented as future work rather than presented as complete.
 
@@ -16,7 +16,7 @@ This repository contains the first interactive PWA prototype. It demonstrates th
 | Responsive layouts | Implemented for phone, tablet, and desktop |
 | Voice input and spoken replies | Implemented through browser speech APIs |
 | Railway Station to Darbar Sahib journey | Demonstrable end to end |
-| Live pedestrian geometry | Loaded from a public OSM-based router when available |
+| Live route geometry | Loaded from a public OSM-based router for the selected mode when available |
 | Contributions and reviews | Browser-local prototype |
 | Shared community database | Planned |
 | Authentication and production trust rules | Planned |
@@ -45,7 +45,7 @@ Many places in India are easier to describe than to address. A local person migh
 
 This creates a last-mile problem for delivery workers, auto and e-rickshaw drivers, pilgrims, tourists, first-time visitors, and anyone trying to reach a home or small business in an unfamiliar area. People often solve it through repeated calls, approximate pins, or asking several strangers along the way.
 
-kidhr explores a different interaction model. The person describes the destination naturally. The system identifies landmarks and aliases, confirms uncertain details, uses mapped walking data where it exists, and keeps community knowledge clearly separated by trust status.
+kidhr explores a different interaction model. The person describes the destination naturally. The system identifies landmarks and aliases, confirms uncertain details, lets the traveler select how they are moving, uses matching mapped route data where available, and keeps community knowledge clearly separated by trust status.
 
 The initial Amritsar pilot keeps the problem concrete. It focuses on multilingual landmark navigation around familiar public places while leaving room for wider city and rural expansion later.
 
@@ -58,7 +58,7 @@ flowchart LR
     C -->|Yes| D[Confirm landmarks and aliases]
     C -->|Unclear| E[Ask only for the missing detail]
     C -->|Unknown| F[Keep the request and offer contribution]
-    D --> G{Mapped walking route available?}
+    D --> G{Mapped route for selected mode available?}
     G -->|Yes| H[Preview geometry and landmark cues]
     G -->|No| I[Explain the gap and keep safe alternatives visible]
     H --> J[Give one spoken step at a time]
@@ -66,7 +66,7 @@ flowchart LR
     K --> L[Independent community review]
 ```
 
-The route preview and navigation flow only draw geometry returned by the pedestrian-routing service. When routing is unavailable, the app keeps the written cues and reports the limitation instead of drawing a guessed line.
+The route preview and navigation flow only draw geometry returned by the routing service for the selected mode. When routing is unavailable, the app keeps the written cues and reports the limitation instead of drawing a guessed line. Bus mode requests road directions, not timetable-based transit.
 
 ## Try the complete demo
 
@@ -79,8 +79,8 @@ Railway station ton Darbar Sahib
 1. Open Home and submit the request by typing it or holding the microphone control.
 2. Review the editable transcript and recognized landmarks.
 3. Notice that `Darbar Sahib` resolves to the mapped Harmandir Sahib place.
-4. Confirm the request to open Route Preview.
-5. Wait for live pedestrian geometry or read the visible fallback status.
+4. Choose a travel mode and confirm the request to open Route Preview.
+5. Wait for matching route geometry or read the visible fallback status.
 6. Open Step-by-step route mode and use Repeat, Next/Mark route finished, Galat raasta, Pause, and Stop.
 7. Open Teach to save a local route claim.
 8. Open Verify to see why route authors cannot approve their own claims.
@@ -108,7 +108,7 @@ This journey demonstrates the product idea without requiring an account, API key
 - Spoken and visible feedback for voice actions
 - Alias resolution for names such as `Darbar Sahib` and `Golden Temple`
 - A curated Railway Station to Harmandir Sahib demonstration journey
-- Live pedestrian geometry requested from OpenStreetMap-based routing
+- Mode-specific routing for walking, bicycle, motorcycle, scooter, car/auto-rickshaw, and bus road routes
 - Step-by-step landmark navigation with repeat, next/finish, pause, stop, and wrong-route controls
 - Route sharing through the Web Share API or WhatsApp
 - Browser-persisted route contributions and community reviews
@@ -137,7 +137,8 @@ The prototype deliberately uses a small static architecture so teammates can run
 | Interface | HTML, CSS, and browser JavaScript |
 | Mapping | Leaflet with OpenStreetMap tiles |
 | Place search | User-triggered OpenStreetMap Nominatim search within Amritsar |
-| Pedestrian routing | Public Valhalla OpenStreetMap service |
+| Travel modes | Walk, bicycle, motorcycle, scooter/moped, car/auto-rickshaw, and bus road route |
+| Routing | Public Valhalla OpenStreetMap service using the selected mode profile |
 | Speech input | Browser Web Speech API |
 | Spoken replies | Browser Speech Synthesis API |
 | Pilot persistence | Browser `localStorage` |
@@ -156,7 +157,7 @@ flowchart TB
     APP --> MAP[Leaflet map renderer]
     MAP --> TILES[OpenStreetMap tile service]
     APP --> GEOCODER[OpenStreetMap place search]
-    APP --> ROUTER[Public Valhalla pedestrian router]
+    APP --> ROUTER[Public Valhalla router using the selected travel profile]
     APP --> STORE[Browser localStorage]
     SW[service-worker.js] --> CACHE[Offline application-shell cache]
     CACHE --> UI
@@ -321,11 +322,11 @@ When voice recognition is unsupported or permission is denied, the interface kee
 
 ## Maps and routing behavior
 
-Known landmarks use their seeded map coordinates. Other typed origin and destination names are searched in OpenStreetMap within the Amritsar area. When a search returns multiple matches, the user chooses the correct pins before routing. A confirmed pair is sent to the public Valhalla service for pedestrian geometry and turn instructions. The Railway Station to Harmandir Sahib journey remains the curated demo route.
+Known landmarks use their seeded map coordinates. Other typed origin and destination names are searched in OpenStreetMap within the Amritsar area. When a search returns multiple matches, the user chooses the correct pins before routing. The traveler selects Walk, Bicycle, Motorcycle, Scooter/moped, Car/auto-rickshaw, or Bus (road route); the selected Valhalla costing profile (`pedestrian`, `bicycle`, `motorcycle`, `motor_scooter`, `auto`, or `bus`) is used for geometry and turn instructions. Bus mode does not include public-transit schedules. The Railway Station to Harmandir Sahib journey remains a curated walking demo route.
 
 The application draws a path only after the routing service returns mapped geometry. If live routing fails, it clearly reports that no path was drawn; the curated demo can still show its stored text directions. If place search fails or returns no match, the request stays visible so the user can edit it or contribute the place. The app does not invent entrances or route geometry.
 
-Public routing and tile services can be unavailable or rate-limited. A production deployment should use a supported routing provider or a maintained Amritsar pedestrian-routing service with appropriate capacity and usage terms.
+Public routing and tile services can be unavailable or rate-limited. A production deployment should use a supported routing provider or a maintained Amritsar routing service with appropriate capacity and usage terms. Vehicle restrictions and route suitability depend on the selected profile and the available OpenStreetMap access data.
 
 ## Deploy to Vercel
 
@@ -375,7 +376,7 @@ The next production phase should retain the current interaction model while movi
 - Reject self-reviews and duplicate votes in database constraints or trusted server functions.
 - Keep API keys and speech-provider credentials on the server.
 - Discard raw audio after transcription.
-- Validate route geometry against pedestrian-accessible OSM ways.
+- Validate route geometry against the selected mode’s OSM access rules.
 - Require two independent positive confirmations, including one field-based review, before Community Verified status is possible.
 - Add moderation and closure-report workflows before accepting public contributions.
 - Cache reviewed route data for reliable low-connectivity use.
@@ -389,7 +390,7 @@ The roadmap below describes a practical path from this interaction prototype to 
 - Replace hard-coded request matching with a tested structured intent parser.
 - Add focused ambiguity choices for places with similar names.
 - Expand verified Amritsar landmarks and multilingual aliases from traceable map sources.
-- Add more curated journeys only after checking pedestrian geometry and landmark cues.
+- Add more curated journeys only after checking geometry for each supported travel mode and confirming its landmark cues.
 - Add automated interaction and responsive-layout tests.
 - Move CDN assets into a controlled build or approved hosting setup where appropriate.
 
@@ -403,7 +404,7 @@ The roadmap below describes a practical path from this interaction prototype to 
 
 ### Phase 3 — field-ready Amritsar pilot
 
-- Validate landmarks, entrances, and walking connections with local field testers.
+- Validate landmarks, entrances, and routes for each supported mode with local field testers.
 - Test regional accents, code-switching, noisy streets, and low-connectivity recovery.
 - Implement GPS progress, off-route detection, valid rerouting, and wake-lock behavior.
 - Measure route completion, clarification quality, correction frequency, and user-reported trust.
@@ -469,7 +470,7 @@ Confirm the app is running through a local HTTP server and that `styles.css` ret
 
 ### The route line does not appear
 
-The public Valhalla endpoint may be unavailable or rate-limited. The curated demo keeps its stored text directions visible, while other requests offer a route retry. Do not replace missing geometry with a hand-drawn path.
+The public Valhalla endpoint may be unavailable, rate-limited, or unable to return a route for the selected mode. The curated walking demo keeps its stored text directions visible, while other requests offer a route retry. Do not replace missing geometry with a hand-drawn path.
 
 ### A contribution disappeared
 
@@ -481,6 +482,6 @@ Close all open tabs for the site, reopen it, and reload. During development, bro
 
 ## Attribution
 
-Map data and tiles are provided by OpenStreetMap contributors. Live pedestrian geometry is requested from the public Valhalla OpenStreetMap routing service. Leaflet provides browser map rendering.
+Map data and tiles are provided by OpenStreetMap contributors. Live geometry for the selected travel mode is requested from the public Valhalla OpenStreetMap routing service. Leaflet provides browser map rendering.
 
 Historical and colloquial place-name relationships should be reviewed with knowledgeable Amritsar community members before production publication.
