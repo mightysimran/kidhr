@@ -40,7 +40,7 @@
         <button data-view="verify"><span>✓</span> Verify</button>
         <button data-view="memory"><span>◫</span> Landmark memory</button>
       </nav>
-      <div class="sidebar-note"><span class="pulse"></span><p><strong>Community map</strong><br><span id="community-count">7 places remembered</span></p></div>
+      <div class="sidebar-note"><span class="pulse"></span><p><strong>Prototype memory</strong><br><span id="community-count">6 places remembered</span></p></div>
       <button class="text-btn" id="large-text-btn">Aa&nbsp; Large text</button>
     </aside>
 
@@ -119,6 +119,7 @@
               <p class="route-status" id="route-status">Checking mapped walking streets…</p>
               <div class="route-warning" id="route-warning" role="alert" hidden><strong>Stairs before you start</strong><p id="route-warning-text"></p></div>
               <div class="route-note" id="route-endpoint-note" hidden><strong>Endpoint precision</strong><p>OSM identifies the station and shrine, but this prototype has not verified a named station exit or a specific pedestrian entrance. Follow the mapped route only to the mapped place pins.</p></div>
+              <div class="route-note" id="prototype-community-note" hidden><strong>Prototype community note</strong><p id="prototype-community-content"></p><small id="prototype-community-meta"></small></div>
               <div id="place-choices" class="place-choices" aria-live="polite"></div>
               <ol id="preview-steps" class="steps" hidden></ol>
               <div class="route-note" id="route-note" hidden><strong>Guidance sources</strong><p>Turn geometry and fallback instructions come from the mapped pedestrian route. Hathi Gate guidance appears only when that returned geometry passes the mapped OSM landmark. No verified crowd or accessibility note is available.</p></div>
@@ -160,7 +161,7 @@
         </section>
 
         <section class="view" data-screen="contribute" aria-labelledby="contribute-title">
-          <div class="page-head"><div><p class="eyebrow">TEACH KIDHR</p><h1 id="contribute-title">Share a route locals know</h1><p>Your directions stay unverified until another local reviews them.</p></div><span class="state-pill">Saved on this device</span></div>
+          <div class="page-head"><div><p class="eyebrow">TEACH KIDHR · PROTOTYPE</p><h1 id="contribute-title">Share a route locals know</h1><p>Prototype submissions are saved only on this device and stay unverified.</p></div><span class="state-pill">Saved on this device</span></div>
           <form id="contribute-form" class="form-layout" novalidate>
             <article class="card form-card">
               <div class="field-pair"><label>Start landmark<input id="contrib-origin" aria-describedby="contrib-origin-error" placeholder="e.g. Hall Gate"><span class="field-error" id="contrib-origin-error" role="alert" hidden></span></label><label>Destination<input id="contrib-destination" aria-describedby="contrib-destination-error" placeholder="e.g. Katra Ahluwalia"><span class="field-error" id="contrib-destination-error" role="alert" hidden></span></label></div>
@@ -174,15 +175,15 @@
         </section>
 
         <section class="view" data-screen="verify" aria-labelledby="verify-title">
-          <div class="page-head"><div><p class="eyebrow">COMMUNITY CHECK</p><h1 id="verify-title">Does this route sound right?</h1><p>Independent local reviews help everyone know what to trust.</p></div><span class="state-pill" id="claim-count">1 route to check</span></div>
+          <div class="page-head"><div><p class="eyebrow">PROTOTYPE COMMUNITY CHECK</p><h1 id="verify-title">Does this route sound right?</h1><p>This demo review is saved only on this device and is not live community verification.</p></div><span class="state-pill" id="claim-count">1 route to check</span></div>
           <div class="verify-layout">
-            <article class="card claim-card" id="claim-card"><div class="claim-top"><span class="status unverified">Unverified</span><span id="claim-author">Shared by a neighbour</span></div><h2 id="claim-title">Hall Gate to Katra Ahluwalia</h2><p id="claim-steps">Enter through Hall Gate, continue along Hall Bazaar and follow the public lane towards Katra Ahluwalia.</p><div class="evidence"><span>⌖ Public landmarks</span><span>◌ Walking claim</span></div><label class="check-row"><input type="checkbox" id="walked-it"><span><strong>I walked this route</strong><small>This counts as a field-based review.</small></span></label><label>Optional local note<textarea id="review-note" rows="3" placeholder="What should another walker know?"></textarea></label><div class="vote-row"><button data-vote="no" class="btn danger">Nahi</button><button data-vote="unknown" class="btn secondary">Pata nahi</button><button data-vote="yes" class="btn primary">Haan</button></div></article>
+            <article class="card claim-card" id="claim-card"><div class="claim-top"><span class="status unverified">Prototype · Unverified</span><span id="claim-author">Demo route claim</span></div><h2 id="claim-title">Hall Gate to Katra Ahluwalia</h2><p id="claim-steps">Enter through Hall Gate, continue along Hall Bazaar and follow the public lane towards Katra Ahluwalia.</p><div class="evidence"><span>⌖ Public landmarks</span><span>◌ Walking claim</span></div><label class="check-row"><input type="checkbox" id="walked-it"><span><strong>I walked this route</strong><small>This records prototype feedback on this device only.</small></span></label><label>Optional local note<textarea id="review-note" rows="3" placeholder="What should another walker know?"></textarea></label><div class="vote-row"><button data-vote="no" class="btn danger">Nahi</button><button data-vote="unknown" class="btn secondary">Pata nahi</button><button data-vote="yes" class="btn primary">Haan</button></div></article>
             <aside class="card trust-card"><p class="eyebrow">HOW TRUST GROWS</p><h2>Community Verified needs</h2><ul><li><strong>2</strong> independent positive reviews</li><li><strong>1</strong> review from someone who walked it</li><li><strong>0</strong> serious unresolved disputes</li></ul><p>Route authors cannot verify their own route, and each person gets one review.</p></aside>
           </div>
         </section>
 
         <section class="view" data-screen="memory" aria-labelledby="memory-title">
-          <div class="page-head memory-head"><div><p class="eyebrow">LANDMARK MEMORY</p><h1 id="memory-title">Old names still find today’s places</h1><p>Community knowledge connects remembered names to current mapped places.</p></div><label class="search-box"><span>⌕</span><input id="memory-search" placeholder="Search Darbar Sahib, Hall Gate…"></label></div>
+          <div class="page-head memory-head"><div><p class="eyebrow">PROTOTYPE LANDMARK MEMORY</p><h1 id="memory-title">Old names still find today’s places</h1><p>Seeded demo knowledge connects remembered names to current mapped places.</p></div><label class="search-box"><span>⌕</span><input id="memory-search" placeholder="Search Darbar Sahib, Hall Gate…"></label></div>
           <div class="memory-grid" id="memory-grid"></div>
         </section>
       </main>

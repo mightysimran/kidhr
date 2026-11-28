@@ -36,6 +36,18 @@ const memory = [
   { type: "NEARBY REFERENCE", was: "Jallianwala wala bagh", now: "Jallianwala Bagh", note: "Colloquial phrasing connected to the current mapped memorial." }
 ];
 
+const prototypeKnowledgeRecords = [
+  {
+    id: "prototype-flagship-hathi-gate",
+    type: "landmark_instruction",
+    routeRef: "Amritsar Railway Station → Harmandir Sahib",
+    content: "Hathi Gate may be used as a landmark only when the returned mapped route passes the mapped OSM feature.",
+    provenance: "Local prototype seed referencing OpenStreetMap way 1482232511; not live community evidence.",
+    verificationStatus: "approved",
+    timestamp: "2026-11-28T00:00:00.000Z"
+  }
+];
+
 const routeSteps = [];
 const flagshipRoute = {
   origin: "Amritsar Railway Station",
@@ -167,6 +179,7 @@ localStorage.setItem("kidhr-user", state.deviceUser);
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const escapeHtml = value => String(value).replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
 
 function toast(message) {
   const element = $("#toast");
@@ -246,12 +259,22 @@ function renderStaticData() {
   $("#prompt-grid").innerHTML = prompts.map(prompt => `<button class="prompt-chip">“${prompt}”</button>`).join("");
   $("#preview-steps").innerHTML = routeSteps.map(step => `<li><span><strong>${step.title}</strong><small>${step.detail}</small></span></li>`).join("");
   renderMemory(memory);
+  $("#community-count").textContent = `${memory.length} places remembered`;
 }
 
-function renderMemory(items) {
+function renderMemory(items, unknownPhrase = "") {
   $("#memory-grid").innerHTML = items.length
-    ? items.map(item => `<article class="memory-card"><span class="memory-type">${item.type}</span><h2>${item.was}</h2><span>was / is known as</span><div class="now"><span>⌖</span><strong>${item.now}</strong></div><p>${item.note}</p></article>`).join("")
-    : '<article class="memory-card"><span class="memory-type">NO MATCH YET</span><h2>Try another local name</h2><p>Your search is still in the box. You can also teach this place from the Teach screen.</p><button class="btn primary" data-view="contribute">Add this place</button></article>';
+    ? items.map(item => `<article class="memory-card"><span class="memory-type">PROTOTYPE MEMORY · ${item.type}</span><h2>${item.was}</h2><span>was / is known as</span><div class="now"><span>⌖</span><strong>${item.now}</strong></div><p>${item.note}</p></article>`).join("")
+    : `<article class="memory-card"><span class="memory-type">NO MATCH YET</span><h2>Try another local name</h2><p>Your search is still in the box. You can also teach this place from the Teach screen.</p><button class="btn primary" data-view="contribute" data-unknown-phrase="${escapeHtml(unknownPhrase)}">Add this place</button></article>`;
+}
+
+function renderPrototypeKnowledge(curated) {
+  const record = prototypeKnowledgeRecords.find(item => item.verificationStatus === "approved");
+  const container = $("#prototype-community-note");
+  container.hidden = !curated || !record;
+  if (!curated || !record) return;
+  $("#prototype-community-content").textContent = record.content;
+  $("#prototype-community-meta").textContent = `${record.type.replaceAll("_", " ")} · ${record.routeRef} · ${record.provenance} · Approved ${new Date(record.timestamp).toISOString().slice(0, 10)}`;
 }
 
 function requestReadback() {
@@ -672,6 +695,7 @@ async function loadMappedRoute() {
   $("#route-note").hidden = true;
   $("#route-warning").hidden = true;
   $("#route-endpoint-note").hidden = true;
+  renderPrototypeKnowledge(false);
   $("#route-title").textContent = `${endpointLabel(origin, "origin")} to ${endpointLabel(destination, "destination")}`;
   $("#route-description").textContent = "Pedestrian route and turn instructions from mapped OpenStreetMap streets.";
   $("#route-key-start").textContent = endpointLabel(origin, "origin");
@@ -680,6 +704,7 @@ async function loadMappedRoute() {
     $("#route-description").textContent = `Mapped walking route to the landmark anchors. Request context: ${[state.originContext, state.destinationContext].filter(Boolean).join(" → ")}.`;
   }
   const curated = origin.name === flagshipRoute.origin && destination.name === flagshipRoute.destination;
+  renderPrototypeKnowledge(curated);
   $("#route-badge").textContent = curated ? "◆ Curated route" : "OpenStreetMap walking route";
   $("#route-badge").className = curated ? "verified-badge" : "state-pill";
   const request = {
@@ -1132,14 +1157,14 @@ function completeNavigation() {
 
 function getClaims() {
   const saved = JSON.parse(localStorage.getItem("kidhr-claims") || "[]");
-  return saved.length ? saved : [{ id: "seed-hall-katra", author: "amritsar-neighbour", origin: "Hall Gate", destination: "Katra Ahluwalia", steps: "Enter through Hall Gate, continue along Hall Bazaar and follow the public lane towards Katra Ahluwalia." }];
+  return saved.length ? saved : [{ id: "seed-hall-katra", prototype: true, author: "prototype-seed", origin: "Hall Gate", destination: "Katra Ahluwalia", steps: "Enter through Hall Gate, continue along Hall Bazaar and follow the public lane towards Katra Ahluwalia." }];
 }
 
 function renderClaim() {
   const claim = getClaims()[0];
   $("#claim-title").textContent = `${claim.origin} to ${claim.destination}`;
   $("#claim-steps").textContent = claim.steps;
-  $("#claim-author").textContent = claim.author === state.deviceUser ? "Shared by you" : "Shared by a neighbour";
+  $("#claim-author").textContent = claim.prototype ? "Prototype demo claim" : claim.author === state.deviceUser ? "Shared by you" : "Saved on this device";
   $("#claim-card").dataset.claimId = claim.id;
   $("#claim-card").dataset.author = claim.author;
   $("#claim-count").textContent = `${getClaims().length} route${getClaims().length === 1 ? "" : "s"} to check`;
@@ -1443,8 +1468,13 @@ function bindEvents() {
       toast("Sharing is unavailable in this browser. The route is still open here.");
     }
   });
-  $("#memory-search").addEventListener("input", event => { const query = event.target.value.toLowerCase(); renderMemory(memory.filter(item => `${item.was} ${item.now} ${item.note}`.toLowerCase().includes(query))); });
-  $("#memory-grid").addEventListener("click", event => { const button = event.target.closest("[data-view]"); if (button) showView(button.dataset.view); });
+  $("#memory-search").addEventListener("input", event => { const phrase = event.target.value.trim(); const query = phrase.toLowerCase(); renderMemory(memory.filter(item => `${item.was} ${item.now} ${item.note}`.toLowerCase().includes(query)), phrase); });
+  $("#memory-grid").addEventListener("click", event => {
+    const button = event.target.closest("[data-view]");
+    if (!button) return;
+    if (button.dataset.unknownPhrase) $("#contrib-destination").value = button.dataset.unknownPhrase;
+    showView(button.dataset.view);
+  });
   $("#language-select").addEventListener("change", event => { state.lang = event.target.value; updateLanguage(); });
   $$('[data-script]').forEach(button => button.addEventListener("click", () => {
     state.script = button.dataset.script;
