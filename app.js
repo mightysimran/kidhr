@@ -44,6 +44,7 @@ const routeSteps = [
   { title: "Arrive near Darbar Sahib", detail: "Use the signed public entrance shown on the live map." }
 ];
 const GEOCODER_SEARCH_ENDPOINT = "https://nominatim.openstreetmap.org/search";
+const PAUSED_NAVIGATION_KEY = "kidhr-paused-navigation";
 
 const copy = {
   en: { confirm: "Railway Station to Darbar Sahib on foot. Is that right?", found: "I found the route. Shall we start?", saved: "Thank you. Local people can now verify it.", review: "Your review is saved.", listen: "Listening. Release when you finish." },
@@ -71,12 +72,13 @@ const state = {
   originNeedsConfirmation: false,
   destinationNeedsConfirmation: false,
   activeRouteSteps: [],
+  navigationSteps: [],
   routeInstructionLanguage: "en-US",
   geocodeCache: new Map(),
   lastGeocodeAt: 0,
   maps: {},
   navStep: 0,
-  navigationComplete: false,
+  navigationStatus: "idle",
   requestMode: "curated",
   editingEndpoint: null,
   deferredInstall: null,
@@ -104,12 +106,16 @@ function speak(message, language = state.lang === "pa" ? "pa-IN" : state.lang ==
 }
 
 function showView(name, updateHash = true) {
+  if (name !== "navigate" && state.navigationStatus === "arrived") state.navigationStatus = "idle";
   $$(".view").forEach(view => view.classList.toggle("active", view.dataset.screen === name));
   $$('[data-view]').forEach(button => button.classList.toggle("active", button.dataset.view === name));
   if (updateHash) history.replaceState(null, "", `#${name}`);
   window.scrollTo({ top: 0, behavior: "smooth" });
   if (name === "route") setTimeout(() => initMap("route-map"), 40);
-  if (name === "navigate") setTimeout(() => initMap("nav-map"), 40);
+  if (name === "navigate") {
+    renderNavigation();
+    if (state.navigationStatus === "active") setTimeout(() => initMap("nav-map"), 40);
+  }
 }
 
 function renderStaticData() {
@@ -701,36 +707,72 @@ function updateLanguage(announce = true) {
 }
 
 function updateNavigation() {
-  const steps = state.activeRouteSteps;
+  if (state.navigationStatus !== "active") return;
+  const steps = state.navigationSteps;
   const step = steps[state.navStep];
-  if (!step) return;
-  state.navigationComplete = false;
-  $(".nav-instruction .eyebrow").textContent = "NEXT LANDMARK";
-  $(".turn-icon").textContent = "↑";
+  if (!step) {
+    clearNavigationSession();
+    renderNavigation();
+    return;
+  }
   $("#navigate-title").textContent = step.title;
   $("#nav-detail").textContent = step.detail;
   $("#step-count").textContent = `Step ${state.navStep + 1} of ${steps.length}`;
   $("#progress-fill").style.width = `${((state.navStep + 1) / steps.length) * 100}%`;
   $("#remaining").textContent = state.navStep === steps.length - 1 ? "Destination ahead" : `${steps.length - state.navStep - 1} steps remaining`;
-  $("#next-step span").textContent = "Next";
-  ["#repeat-step", "#wrong-way", "#stop-nav"].forEach(selector => { $(selector).disabled = false; });
+  $("#next-step span").textContent = state.navStep === steps.length - 1 ? "Finish" : "Next";
   speak(`${step.title}. ${step.detail}`, state.routeInstructionLanguage);
 }
 
+function readPausedNavigation() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PAUSED_NAVIGATION_KEY));
+    if (!saved || !Array.isArray(saved.steps) || !saved.steps.length || !Number.isInteger(saved.step) || saved.step < 0 || saved.step >= saved.steps.length) {
+      localStorage.removeItem(PAUSED_NAVIGATION_KEY);
+      return null;
+    }
+    return saved;
+  } catch (_) {
+    localStorage.removeItem(PAUSED_NAVIGATION_KEY);
+    return null;
+  }
+}
+
+function announceNavigation(message, language = state.routeInstructionLanguage) {
+  const liveRegion = $("#navigation-announcement");
+  liveRegion.textContent = "";
+  requestAnimationFrame(() => { liveRegion.textContent = message; });
+  speak(message, language);
+}
+
+function clearNavigationSession({ clearPaused = true } = {}) {
+  state.navigationStatus = "idle";
+  state.navStep = 0;
+  state.navigationSteps = [];
+  if (clearPaused) localStorage.removeItem(PAUSED_NAVIGATION_KEY);
+}
+
+function renderNavigation() {
+  const active = state.navigationStatus === "active" && state.navigationSteps[state.navStep];
+  if (state.navigationStatus === "active" && !active) clearNavigationSession();
+  $("#active-navigation").hidden = !active;
+  $("#navigation-arrival").hidden = state.navigationStatus !== "arrived";
+  $("#navigation-empty").hidden = active || state.navigationStatus === "arrived";
+  $("#nav-map").hidden = !active;
+  $("#resume-navigation").hidden = !readPausedNavigation();
+  if (active) updateNavigation();
+}
+
 function completeNavigation() {
-  state.navigationComplete = true;
-  $(".nav-instruction .eyebrow").textContent = "JOURNEY COMPLETE";
-  $(".turn-icon").textContent = "✓";
-  $("#navigate-title").textContent = "You have arrived at your destination.";
-  $("#nav-detail").textContent = `${endpointLabel(state.routeDestination, "destination")} is your destination.`;
-  $("#step-count").textContent = "Journey complete";
-  $("#progress-fill").style.width = "100%";
-  $("#remaining").textContent = "Arrived";
-  $("#next-step span").textContent = "Done";
-  ["#repeat-step", "#wrong-way", "#stop-nav"].forEach(selector => { $(selector).disabled = true; });
-  const message = "You have arrived at your destination.";
+  const destination = endpointLabel(state.routeDestination, "destination");
+  const language = state.routeInstructionLanguage;
+  clearNavigationSession();
+  state.navigationStatus = "arrived";
+  $("#arrival-detail").textContent = `${destination} is your destination.`;
+  renderNavigation();
+  const message = `You have arrived at ${destination}. Navigation is complete.`;
   toast(message);
-  speak(message, state.routeInstructionLanguage);
+  announceNavigation(message, language);
 }
 
 function getClaims() {
@@ -906,14 +948,17 @@ function bindEvents() {
       loadMappedRoute();
     }
   });
-  $("#start-navigation").addEventListener("click", () => { state.navStep = 0; state.navigationComplete = false; showView("navigate"); updateNavigation(); });
+  $("#start-navigation").addEventListener("click", () => {
+    localStorage.removeItem(PAUSED_NAVIGATION_KEY);
+    state.navStep = 0;
+    state.navigationSteps = state.activeRouteSteps.map(step => ({ ...step }));
+    state.navigationStatus = "active";
+    showView("navigate");
+  });
   $("#repeat-step").addEventListener("click", updateNavigation);
   $("#next-step").addEventListener("click", () => {
-    if (state.navigationComplete) {
-      showView("route");
-      return;
-    }
-    if (state.navStep < state.activeRouteSteps.length - 1) {
+    if (state.navigationStatus !== "active") return;
+    if (state.navStep < state.navigationSteps.length - 1) {
       state.navStep += 1;
       updateNavigation();
       return;
@@ -921,7 +966,49 @@ function bindEvents() {
     completeNavigation();
   });
   $("#wrong-way").addEventListener("click", () => { const message = "This step is flagged for review. A new route will appear only when a mapped alternative is available."; toast(message); speak(message); });
-  $("#stop-nav").addEventListener("click", () => { showView("route"); toast("Navigation stopped. Your route is still here."); });
+  $("#pause-nav").addEventListener("click", () => {
+    if (state.navigationStatus !== "active") return;
+    localStorage.setItem(PAUSED_NAVIGATION_KEY, JSON.stringify({
+      steps: state.navigationSteps,
+      step: state.navStep,
+      language: state.routeInstructionLanguage,
+      origin: state.routeOrigin,
+      destination: state.routeDestination,
+      geometry: state.routeGeometry
+    }));
+    clearNavigationSession({ clearPaused: false });
+    renderNavigation();
+    const message = "Navigation paused. You can resume it from Navigate.";
+    toast(message);
+    announceNavigation(message);
+  });
+  $("#stop-nav").addEventListener("click", () => {
+    clearNavigationSession();
+    renderNavigation();
+    const message = "Navigation stopped. No route is active.";
+    toast(message);
+    announceNavigation(message);
+  });
+  $("#resume-navigation").addEventListener("click", () => {
+    const paused = readPausedNavigation();
+    if (!paused) {
+      renderNavigation();
+      return;
+    }
+    localStorage.removeItem(PAUSED_NAVIGATION_KEY);
+    state.navigationSteps = paused.steps;
+    state.navStep = paused.step;
+    state.routeInstructionLanguage = paused.language || "en-US";
+    state.routeOrigin = paused.origin || null;
+    state.routeDestination = paused.destination || null;
+    state.routeGeometry = Array.isArray(paused.geometry) ? paused.geometry : null;
+    state.navigationStatus = "active";
+    renderNavigation();
+  });
+  $("#arrival-done").addEventListener("click", () => {
+    clearNavigationSession();
+    renderNavigation();
+  });
   $("#share-route").addEventListener("click", async () => { const text = `kidhr route: ${state.routeOrigin?.name || "Unknown start"} to ${state.routeDestination?.name || "Unknown destination"}${state.routeGeometry ? " · mapped walking route" : " · no mapped route available"}`; if (navigator.share) { try { await navigator.share({ title: "kidhr route", text, url: location.href }); return; } catch (_) {} } window.open(`https://wa.me/?text=${encodeURIComponent(`${text} ${location.href}`)}`, "_blank", "noopener"); });
   $("#memory-search").addEventListener("input", event => { const query = event.target.value.toLowerCase(); renderMemory(memory.filter(item => `${item.was} ${item.now} ${item.note}`.toLowerCase().includes(query))); });
   $("#memory-grid").addEventListener("click", event => { const button = event.target.closest("[data-view]"); if (button) showView(button.dataset.view); });
