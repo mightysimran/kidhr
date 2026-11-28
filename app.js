@@ -36,26 +36,6 @@ const memory = [
   { type: "NEARBY REFERENCE", was: "Jallianwala wala bagh", now: "Jallianwala Bagh", note: "Colloquial phrasing connected to the current mapped memorial." }
 ];
 
-const prototypeKnowledgeRecords = [
-  {
-    id: "prototype-flagship-hathi-gate",
-    type: "landmark_instruction",
-    routeRef: "Amritsar Railway Station → Harmandir Sahib",
-    content: "Hathi Gate may be used as a landmark only when the returned mapped route passes the mapped OSM feature.",
-    provenance: "Local prototype seed referencing OpenStreetMap way 1482232511; not live community evidence.",
-    verificationStatus: "approved",
-    timestamp: "2026-11-28T00:00:00.000Z"
-  }
-];
-
-const routeSteps = [];
-const flagshipRoute = {
-  origin: "Amritsar Railway Station",
-  destination: "Harmandir Sahib",
-  landmarks: [
-    { name: "Hathi Gate", lat: 31.6280343, lng: 74.8704049, osmType: "way", osmId: 1482232511, maxDistanceMetres: 80 }
-  ]
-};
 const GEOCODER_SEARCH_ENDPOINT = "https://nominatim.openstreetmap.org/search";
 const PAUSED_NAVIGATION_KEY = "kidhr-paused-navigation";
 const travelModes = {
@@ -136,8 +116,7 @@ const flowCopy = {
     next: "Next", finish: "Mark route finished", wrong: "Wrong route", pause: "Pause", stop: "Stop", step: ({ current, total }) => `Step ${current} of ${total}`,
     wrongFeedback: "This step is flagged for review. A new route will appear only when a mapped alternative is available.", paused: "Navigation paused. You can resume it from Navigate.", stopped: "Navigation stopped. No route is active.",
     arrival: ({ destination }) => `You marked the route to ${destination} finished.`, arrivalDetail: ({ destination }) => `You marked the route to ${destination} finished. Location was not used to detect arrival.`,
-    languageChanged: ({ language }) => `Reply language changed to ${language}.`, scriptChanged: ({ script }) => `${script} selected. Place names remain unchanged.`,
-    curatedSteps: routeSteps
+    languageChanged: ({ language }) => `Reply language changed to ${language}.`, scriptChanged: ({ script }) => `${script} selected. Place names remain unchanged.`
   },
   hi: {
     native: {
@@ -145,33 +124,21 @@ const flowCopy = {
       searchMap: "नक्शे पर रास्ता खोजें", searchingMap: "नक्शे पर दोनों जगहें खोजी जा रही हैं।", findingRoute: "आपका पैदल रास्ता खोजा जा रहा है", findingDetail: "जगहों के नाम खोजकर चुने हुए नक्शा पिनों के बीच रास्ता बनाया जा रहा है।", checking: "नक्शे की पैदल सड़कें जाँची जा रही हैं…", mappedLoaded: "OpenStreetMap डेटा से पैदल रास्ता मिल गया।", englishFallback: "पैदल रास्ता मिल गया। भरोसेमंद अनुवाद उपलब्ध न होने के कारण मोड़ के निर्देश मूल अंग्रेज़ी में दिखाए गए हैं।", routeUnavailable: "रास्ता उपलब्ध नहीं है। कोई पैदल रास्ता नहीं दिखाया गया। दोबारा कोशिश करें या दूसरी मंज़िल चुनें।", networkRoute: "रूटिंग सेवा से संपर्क नहीं हो सका। नेटवर्क जाँचकर फिर कोशिश करें; कोई रास्ता नहीं दिखाया गया।", retryRoute: "रास्ता फिर खोजें",
       repeat: "दोहराएँ", repeating: "यह निर्देश फिर से सुनाया जा रहा है…", repeated: "निर्देश फिर से सुना दिया गया।", audioUnavailable: "ऑडियो उपलब्ध नहीं है। ऊपर लिखा निर्देश पढ़कर आगे बढ़ें।", next: "अगला", finish: "रास्ता पूरा चिह्नित करें", wrong: "गलत रास्ता", pause: "रोकें", stop: "बंद करें", step: ({ current, total }) => `चरण ${current}, कुल ${total}`,
       wrongFeedback: "इस चरण को जाँच के लिए चिह्नित किया गया है। नक्शे पर दूसरा रास्ता मिलने पर ही नया रास्ता दिखेगा।", paused: "नेविगेशन रोका गया है। Navigate से इसे फिर शुरू कर सकते हैं।", stopped: "नेविगेशन बंद हो गया। कोई रास्ता सक्रिय नहीं है।", arrival: ({ destination }) => `${destination} का रास्ता पूरा चिह्नित किया गया।`, arrivalDetail: ({ destination }) => `${destination} का रास्ता आपने पूरा चिह्नित किया। पहुँच की पहचान के लिए लोकेशन का उपयोग नहीं हुआ।`, languageChanged: ({ language }) => `जवाब की भाषा ${language} कर दी गई है।`, scriptChanged: ({ script }) => `${script} चुनी गई। जगहों के नाम नहीं बदले हैं।`,
-      curatedSteps: [
-        { title: "हॉल गेट की ओर चलें", detail: "नक्शे पर दिखाए पैदल रास्ते पर लगभग 450 मीटर चलें।" }, { title: "हॉल गेट से गुजरें", detail: "पुराने शहर में प्रवेश करके हॉल बाज़ार की ओर बढ़ें।" }, { title: "हॉल बाज़ार पर आगे बढ़ें", detail: "बाज़ार के बीच पैदल रास्ते पर बने रहें।" }, { title: "हेरिटेज स्ट्रीट के संकेतों का पालन करें", detail: "जलियांवाला बाग और पैदल प्लाज़ा की ओर बढ़ें।" }, { title: "दरबार साहिब के पास पहुँचें", detail: "नक्शे के रास्ते पर दिखाए सार्वजनिक प्रवेश के संकेतों का पालन करें।" }
-      ]
     },
     roman: {
-      findRequired: "Aage badhne ke liye koi jagah ya raasta likhein.", transcriptRequired: "Pushti se pehle koi jagah ya raasta likhein.", placesMatched: "Jagah mil gayi", placesMatchedDetail: "Dono jagah map par mil gayi hain. Ab in pins ke beech paidal raasta dhoondha jayega.", confirm: "Haan, yahi hai", ready: "Pushti ke liye taiyaar", searchMap: "Map par raasta dhoondhein", searchingMap: "Map par dono jagah dhoondhi ja rahi hain.", findingRoute: "Aapka paidal raasta dhoondha ja raha hai", findingDetail: "Jagah ke naam dhoondhkar chune hue map pins ke beech raasta banaya ja raha hai.", checking: "Map ki paidal sadkein jaanchi ja rahi hain…", mappedLoaded: "OpenStreetMap data se paidal raasta mil gaya.", englishFallback: "Paidal raasta mil gaya. Bharosemand tarjuma na milne par mod ke nirdesh asli English mein dikh rahe hain.", routeUnavailable: "Raasta uplabdh nahin hai. Koi paidal raasta nahin dikhaya gaya. Dobara koshish karein ya doosri manzil chunein.", networkRoute: "Routing service se sampark nahin ho saka. Network jaanchkar phir koshish karein; koi raasta nahin dikhaya gaya.", retryRoute: "Raasta phir dhoondhein", repeat: "Dohrayein", repeating: "Yeh nirdesh phir sunaya ja raha hai…", repeated: "Nirdesh phir suna diya gaya.", audioUnavailable: "Audio uplabdh nahin hai. Upar likha nirdesh padhkar aage badhein.", next: "Agla", finish: "Raasta poora mark karein", wrong: "Galat raasta", pause: "Rokein", stop: "Band karein", step: ({ current, total }) => `Kadam ${current}, kul ${total}`, wrongFeedback: "Is kadam ko jaanch ke liye mark kiya gaya hai. Map par doosra raasta milne par hi naya raasta dikhega.", paused: "Navigation roka gaya hai. Navigate se ise phir shuru kar sakte hain.", stopped: "Navigation band ho gaya. Koi raasta active nahin hai.", arrival: ({ destination }) => `${destination} ka raasta poora mark kiya gaya.`, arrivalDetail: ({ destination }) => `${destination} ka raasta aapne poora mark kiya. Pahunch jaanne ke liye location ka istemal nahin hua.`, languageChanged: ({ language }) => `Jawaab ki bhasha ${language} kar di gayi hai.`, scriptChanged: ({ script }) => `${script} chuni gayi. Jagah ke naam nahin badle hain.`, curatedSteps: []
+      findRequired: "Aage badhne ke liye koi jagah ya raasta likhein.", transcriptRequired: "Pushti se pehle koi jagah ya raasta likhein.", placesMatched: "Jagah mil gayi", placesMatchedDetail: "Dono jagah map par mil gayi hain. Ab in pins ke beech paidal raasta dhoondha jayega.", confirm: "Haan, yahi hai", ready: "Pushti ke liye taiyaar", searchMap: "Map par raasta dhoondhein", searchingMap: "Map par dono jagah dhoondhi ja rahi hain.", findingRoute: "Aapka paidal raasta dhoondha ja raha hai", findingDetail: "Jagah ke naam dhoondhkar chune hue map pins ke beech raasta banaya ja raha hai.", checking: "Map ki paidal sadkein jaanchi ja rahi hain…", mappedLoaded: "OpenStreetMap data se paidal raasta mil gaya.", englishFallback: "Paidal raasta mil gaya. Bharosemand tarjuma na milne par mod ke nirdesh asli English mein dikh rahe hain.", routeUnavailable: "Raasta uplabdh nahin hai. Koi paidal raasta nahin dikhaya gaya. Dobara koshish karein ya doosri manzil chunein.", networkRoute: "Routing service se sampark nahin ho saka. Network jaanchkar phir koshish karein; koi raasta nahin dikhaya gaya.", retryRoute: "Raasta phir dhoondhein", repeat: "Dohrayein", repeating: "Yeh nirdesh phir sunaya ja raha hai…", repeated: "Nirdesh phir suna diya gaya.", audioUnavailable: "Audio uplabdh nahin hai. Upar likha nirdesh padhkar aage badhein.", next: "Agla", finish: "Raasta poora mark karein", wrong: "Galat raasta", pause: "Rokein", stop: "Band karein", step: ({ current, total }) => `Kadam ${current}, kul ${total}`, wrongFeedback: "Is kadam ko jaanch ke liye mark kiya gaya hai. Map par doosra raasta milne par hi naya raasta dikhega.", paused: "Navigation roka gaya hai. Navigate se ise phir shuru kar sakte hain.", stopped: "Navigation band ho gaya. Koi raasta active nahin hai.", arrival: ({ destination }) => `${destination} ka raasta poora mark kiya gaya.`, arrivalDetail: ({ destination }) => `${destination} ka raasta aapne poora mark kiya. Pahunch jaanne ke liye location ka istemal nahin hua.`, languageChanged: ({ language }) => `Jawaab ki bhasha ${language} kar di gayi hai.`, scriptChanged: ({ script }) => `${script} chuni gayi. Jagah ke naam nahin badle hain.`,
     }
   },
   pa: {
     native: {
       findRequired: "ਅੱਗੇ ਜਾਣ ਲਈ ਕੋਈ ਥਾਂ ਜਾਂ ਰਸਤਾ ਲਿਖੋ।", transcriptRequired: "ਪੁਸ਼ਟੀ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਕੋਈ ਥਾਂ ਜਾਂ ਰਸਤਾ ਲਿਖੋ।", placesMatched: "ਥਾਵਾਂ ਮਿਲ ਗਈਆਂ", placesMatchedDetail: "ਦੋਵੇਂ ਥਾਵਾਂ ਨਕਸ਼ੇ ਉੱਤੇ ਮਿਲ ਗਈਆਂ। ਹੁਣ ਇਨ੍ਹਾਂ ਪਿੰਨਾਂ ਵਿਚਕਾਰ ਪੈਦਲ ਰਸਤਾ ਲੱਭਿਆ ਜਾਵੇਗਾ।", confirm: "ਹਾਂ, ਇਹੀ ਹੈ", ready: "ਪੁਸ਼ਟੀ ਲਈ ਤਿਆਰ", searchMap: "ਨਕਸ਼ੇ ਉੱਤੇ ਰਸਤਾ ਲੱਭੋ", searchingMap: "ਨਕਸ਼ੇ ਉੱਤੇ ਦੋਵੇਂ ਥਾਵਾਂ ਲੱਭੀਆਂ ਜਾ ਰਹੀਆਂ ਹਨ।", findingRoute: "ਤੁਹਾਡਾ ਪੈਦਲ ਰਸਤਾ ਲੱਭਿਆ ਜਾ ਰਿਹਾ ਹੈ", findingDetail: "ਥਾਵਾਂ ਦੇ ਨਾਂ ਲੱਭ ਕੇ ਚੁਣੇ ਹੋਏ ਨਕਸ਼ਾ ਪਿੰਨਾਂ ਵਿਚਕਾਰ ਰਸਤਾ ਬਣਾਇਆ ਜਾ ਰਿਹਾ ਹੈ।", checking: "ਨਕਸ਼ੇ ਦੀਆਂ ਪੈਦਲ ਸੜਕਾਂ ਜਾਂਚੀਆਂ ਜਾ ਰਹੀਆਂ ਹਨ…", mappedLoaded: "OpenStreetMap ਡਾਟੇ ਤੋਂ ਪੈਦਲ ਰਸਤਾ ਮਿਲ ਗਿਆ।", englishFallback: "ਪੈਦਲ ਰਸਤਾ ਮਿਲ ਗਿਆ। ਭਰੋਸੇਯੋਗ ਅਨੁਵਾਦ ਨਾ ਮਿਲਣ ਕਰਕੇ ਮੋੜਾਂ ਦੇ ਨਿਰਦੇਸ਼ ਅਸਲ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਦਿਖਾਏ ਗਏ ਹਨ।", routeUnavailable: "ਰਸਤਾ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਕੋਈ ਪੈਦਲ ਰਸਤਾ ਨਹੀਂ ਦਿਖਾਇਆ ਗਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜਾਂ ਹੋਰ ਮੰਜ਼ਿਲ ਚੁਣੋ।", networkRoute: "ਰੂਟਿੰਗ ਸੇਵਾ ਨਾਲ ਸੰਪਰਕ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਨੈੱਟਵਰਕ ਜਾਂਚ ਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ; ਕੋਈ ਰਸਤਾ ਨਹੀਂ ਦਿਖਾਇਆ ਗਿਆ।", retryRoute: "ਰਸਤਾ ਫਿਰ ਲੱਭੋ", repeat: "ਦੁਹਰਾਓ", repeating: "ਇਹ ਨਿਰਦੇਸ਼ ਫਿਰ ਸੁਣਾਇਆ ਜਾ ਰਿਹਾ ਹੈ…", repeated: "ਨਿਰਦੇਸ਼ ਫਿਰ ਸੁਣਾ ਦਿੱਤਾ ਗਿਆ।", audioUnavailable: "ਆਡੀਓ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਉੱਪਰ ਲਿਖਿਆ ਨਿਰਦੇਸ਼ ਪੜ੍ਹ ਕੇ ਅੱਗੇ ਵਧੋ।", next: "ਅਗਲਾ", finish: "ਰਸਤਾ ਪੂਰਾ ਦਰਜ ਕਰੋ", wrong: "ਗਲਤ ਰਸਤਾ", pause: "ਰੋਕੋ", stop: "ਬੰਦ ਕਰੋ", step: ({ current, total }) => `ਕਦਮ ${current}, ਕੁੱਲ ${total}`, wrongFeedback: "ਇਸ ਕਦਮ ਨੂੰ ਜਾਂਚ ਲਈ ਦਰਜ ਕੀਤਾ ਗਿਆ ਹੈ। ਨਕਸ਼ੇ ਉੱਤੇ ਹੋਰ ਰਸਤਾ ਮਿਲਣ ਉੱਤੇ ਹੀ ਨਵਾਂ ਰਸਤਾ ਦਿਖੇਗਾ।", paused: "ਨੇਵੀਗੇਸ਼ਨ ਰੋਕਿਆ ਗਿਆ ਹੈ। Navigate ਤੋਂ ਇਸਨੂੰ ਫਿਰ ਸ਼ੁਰੂ ਕਰ ਸਕਦੇ ਹੋ।", stopped: "ਨੇਵੀਗੇਸ਼ਨ ਬੰਦ ਹੋ ਗਿਆ। ਕੋਈ ਰਸਤਾ ਚਾਲੂ ਨਹੀਂ ਹੈ।", arrival: ({ destination }) => `${destination} ਦਾ ਰਸਤਾ ਪੂਰਾ ਦਰਜ ਕੀਤਾ ਗਿਆ।`, arrivalDetail: ({ destination }) => `${destination} ਦਾ ਰਸਤਾ ਤੁਸੀਂ ਪੂਰਾ ਦਰਜ ਕੀਤਾ। ਪਹੁੰਚ ਪਛਾਣਨ ਲਈ ਲੋਕੇਸ਼ਨ ਨਹੀਂ ਵਰਤੀ ਗਈ।`, languageChanged: ({ language }) => `ਜਵਾਬ ਦੀ ਭਾਸ਼ਾ ${language} ਕਰ ਦਿੱਤੀ ਗਈ ਹੈ।`, scriptChanged: ({ script }) => `${script} ਚੁਣੀ ਗਈ। ਥਾਵਾਂ ਦੇ ਨਾਂ ਨਹੀਂ ਬਦਲੇ ਹਨ।`,
-      curatedSteps: [
-        { title: "ਹਾਲ ਗੇਟ ਵੱਲ ਤੁਰੋ", detail: "ਨਕਸ਼ੇ ਉੱਤੇ ਦਿਖਾਏ ਪੈਦਲ ਰਸਤੇ ਉੱਤੇ ਲਗਭਗ 450 ਮੀਟਰ ਤੁਰੋ।" }, { title: "ਹਾਲ ਗੇਟ ਵਿੱਚੋਂ ਲੰਘੋ", detail: "ਪੁਰਾਣੇ ਸ਼ਹਿਰ ਵਿੱਚ ਦਾਖ਼ਲ ਹੋ ਕੇ ਹਾਲ ਬਾਜ਼ਾਰ ਵੱਲ ਵਧੋ।" }, { title: "ਹਾਲ ਬਾਜ਼ਾਰ ਉੱਤੇ ਅੱਗੇ ਵਧੋ", detail: "ਬਾਜ਼ਾਰ ਵਿੱਚ ਪੈਦਲ ਰਸਤੇ ਉੱਤੇ ਬਣੇ ਰਹੋ।" }, { title: "ਹੈਰੀਟੇਜ ਸਟ੍ਰੀਟ ਦੇ ਸੰਕੇਤਾਂ ਦੀ ਪਾਲਣਾ ਕਰੋ", detail: "ਜਲ੍ਹਿਆਂਵਾਲਾ ਬਾਗ ਅਤੇ ਪੈਦਲ ਪਲਾਜ਼ਾ ਵੱਲ ਵਧੋ।" }, { title: "ਦਰਬਾਰ ਸਾਹਿਬ ਦੇ ਨੇੜੇ ਪਹੁੰਚੋ", detail: "ਨਕਸ਼ੇ ਦੇ ਰਸਤੇ ਉੱਤੇ ਦਿਖਾਏ ਜਨਤਕ ਦਾਖ਼ਲੇ ਦੇ ਸੰਕੇਤਾਂ ਦੀ ਪਾਲਣਾ ਕਰੋ।" }
-      ]
     },
     roman: {
-      findRequired: "Agge jaan layi koi thaan jaan raah likho.", transcriptRequired: "Pushti ton pehlan koi thaan jaan raah likho.", placesMatched: "Thaavan mil gayian", placesMatchedDetail: "Dovein thaavan map utte mil gayian. Hun inhan pins vichkar paidal raah labhega.", confirm: "Haan, ehi hai", ready: "Pushti layi taiyaar", searchMap: "Map utte raah labho", searchingMap: "Map utte dovein thaavan labhian ja rahi han.", findingRoute: "Tuhada paidal raah labhia ja riha hai", findingDetail: "Thaavan de naa labh ke chune hoye map pins vichkar raah banaya ja riha hai.", checking: "Map dian paidal sadkan jaanchian ja rahian han…", mappedLoaded: "OpenStreetMap data ton paidal raah mil gaya.", englishFallback: "Paidal raah mil gaya. Bharoseyog tarjuma na milan karke moran de nirdesh asli English vich dikhaye gaye han.", routeUnavailable: "Raah uplabdh nahin hai. Koi paidal raah nahin dikhaya gaya. Dubara koshish karo jaan hor manzil chuno.", networkRoute: "Routing seva naal sampark nahin ho sakya. Network jaanch ke dubara koshish karo; koi raah nahin dikhaya gaya.", retryRoute: "Raah phir labho", repeat: "Duhrao", repeating: "Eh nirdesh phir sunaya ja riha hai…", repeated: "Nirdesh phir suna ditta gaya.", audioUnavailable: "Audio uplabdh nahin hai. Utte likhia nirdesh parh ke agge vadho.", next: "Agla", finish: "Raah poora darj karo", wrong: "Galat raah", pause: "Roko", stop: "Band karo", step: ({ current, total }) => `Kadam ${current}, kull ${total}`, wrongFeedback: "Is kadam nu jaanch layi darj kita gaya hai. Map utte hor raah milan te hi nava raah dikhega.", paused: "Navigation rokia gaya hai. Navigate ton isnu phir shuru kar sakde ho.", stopped: "Navigation band ho gaya. Koi raah chalu nahin hai.", arrival: ({ destination }) => `${destination} da raah poora darj kita gaya.`, arrivalDetail: ({ destination }) => `${destination} da raah tusi poora darj kita. Pahunch pachhanan layi location nahin varti gayi.`, languageChanged: ({ language }) => `Jawaab di bhasha ${language} kar ditti gayi hai.`, scriptChanged: ({ script }) => `${script} chuni gayi. Thaavan de naa nahin badle han.`, curatedSteps: []
+      findRequired: "Agge jaan layi koi thaan jaan raah likho.", transcriptRequired: "Pushti ton pehlan koi thaan jaan raah likho.", placesMatched: "Thaavan mil gayian", placesMatchedDetail: "Dovein thaavan map utte mil gayian. Hun inhan pins vichkar paidal raah labhega.", confirm: "Haan, ehi hai", ready: "Pushti layi taiyaar", searchMap: "Map utte raah labho", searchingMap: "Map utte dovein thaavan labhian ja rahi han.", findingRoute: "Tuhada paidal raah labhia ja riha hai", findingDetail: "Thaavan de naa labh ke chune hoye map pins vichkar raah banaya ja riha hai.", checking: "Map dian paidal sadkan jaanchian ja rahian han…", mappedLoaded: "OpenStreetMap data ton paidal raah mil gaya.", englishFallback: "Paidal raah mil gaya. Bharoseyog tarjuma na milan karke moran de nirdesh asli English vich dikhaye gaye han.", routeUnavailable: "Raah uplabdh nahin hai. Koi paidal raah nahin dikhaya gaya. Dubara koshish karo jaan hor manzil chuno.", networkRoute: "Routing seva naal sampark nahin ho sakya. Network jaanch ke dubara koshish karo; koi raah nahin dikhaya gaya.", retryRoute: "Raah phir labho", repeat: "Duhrao", repeating: "Eh nirdesh phir sunaya ja riha hai…", repeated: "Nirdesh phir suna ditta gaya.", audioUnavailable: "Audio uplabdh nahin hai. Utte likhia nirdesh parh ke agge vadho.", next: "Agla", finish: "Raah poora darj karo", wrong: "Galat raah", pause: "Roko", stop: "Band karo", step: ({ current, total }) => `Kadam ${current}, kull ${total}`, wrongFeedback: "Is kadam nu jaanch layi darj kita gaya hai. Map utte hor raah milan te hi nava raah dikhega.", paused: "Navigation rokia gaya hai. Navigate ton isnu phir shuru kar sakde ho.", stopped: "Navigation band ho gaya. Koi raah chalu nahin hai.", arrival: ({ destination }) => `${destination} da raah poora darj kita gaya.`, arrivalDetail: ({ destination }) => `${destination} da raah tusi poora darj kita. Pahunch pachhanan layi location nahin varti gayi.`, languageChanged: ({ language }) => `Jawaab di bhasha ${language} kar ditti gayi hai.`, scriptChanged: ({ script }) => `${script} chuni gayi. Thaavan de naa nahin badle han.`,
     }
   }
 };
 
-flowCopy.hi.roman.curatedSteps = [
-  { title: "Hall Gate ki or chalein", detail: "Map par dikhaye paidal raaste par lagbhag 450 metre chalein." }, { title: "Hall Gate se guzrein", detail: "Purane shehar mein jaakar Hall Bazaar ki or badhein." }, { title: "Hall Bazaar par aage badhein", detail: "Bazaar ke beech paidal raaste par bane rahein." }, { title: "Heritage Street ke sanketon par chalein", detail: "Jallianwala Bagh aur paidal plaza ki or badhein." }, { title: "Darbar Sahib ke paas pahunchein", detail: "Map ke raaste par dikhaye sarvajanik pravesh ke sanketon par chalein." }
-];
-flowCopy.pa.roman.curatedSteps = [
-  { title: "Hall Gate vall turo", detail: "Map utte dikhaye paidal raah utte lagbhag 450 metre turo." }, { title: "Hall Gate vichon langho", detail: "Purane shehar vich daakhal ho ke Hall Bazaar vall vadho." }, { title: "Hall Bazaar utte agge vadho", detail: "Bazaar vich paidal raah utte bane raho." }, { title: "Heritage Street de sanketan di paalna karo", detail: "Jallianwala Bagh ate paidal plaza vall vadho." }, { title: "Darbar Sahib de nere pahucho", detail: "Map de raah utte dikhaye janatak daakhle de sanketan di paalna karo." }
-];
 Object.assign(flowCopy.en, {
   placeNotFound: ({ place }) => `I couldn’t find “${place}” in the Amritsar map results. Edit the name or add a public landmark.`,
   confirmPins: "Confirm the map match for each highlighted endpoint before routing.", samePlace: "The start and destination resolved to the same map pin. Edit one endpoint and try again.",
@@ -231,6 +198,58 @@ Object.assign(flowCopy.pa.roman, {
   travelModeRequired: "Raah di pushti ton pehlan safar da dhang chuno."
 });
 
+const onboardingCopy = {
+  en: {
+    welcomeEyebrow: "WELCOME TO KIDHR", welcomeTitle: "Tell us where. We’ll find the way.", languageDescription: "Choose the language kidhr should listen and reply in.", continue: "Continue",
+    choiceTitle: "How would you like to start?", choiceDescription: "Take a short optional tour or go straight to planning a route.", takeTour: "Take a quick tour", planRoute: "Plan a route", changeLanguage: "Change language",
+    guideEyebrow: "QUICK TOUR", guideTitle: "How kidhr finds your route", guideDescription: "Learn the steps from a familiar place name to directions you can review.",
+    searchTitle: "Say or type places naturally", searchCopy: "Use local names and landmarks. Check the places kidhr understood before continuing.",
+    modeTitle: "Choose how you travel", modeCopy: "Select walking, bicycle, motorcycle, scooter, car or auto-rickshaw, or bus road directions.",
+    routeTitle: "Review, then start", routeCopy: "Confirm your request to load mapped directions. Start the route when it is ready.",
+    exampleLabel: "OPTIONAL EXAMPLE", exampleCopy: "This fills a sample request. Choose a mode and confirm it like any other trip.", closeGuide: "Close guide", tryExample: "Try this example", openGuide: "How to use kidhr"
+  },
+  hi: {
+    native: {
+      welcomeEyebrow: "किद्धर में आपका स्वागत है", welcomeTitle: "आप जगह बताइए। रास्ता हम ढूँढेंगे।", languageDescription: "चुनें कि किद्धर किस भाषा में सुने और जवाब दे।", continue: "आगे बढ़ें",
+      choiceTitle: "आप कैसे शुरू करना चाहेंगे?", choiceDescription: "छोटी-सी वैकल्पिक जानकारी लें या सीधे रास्ता खोजें।", takeTour: "ऐप का तरीका जानें", planRoute: "रास्ता खोजें", changeLanguage: "भाषा बदलें",
+      guideEyebrow: "छोटी जानकारी", guideTitle: "किद्धर आपका रास्ता कैसे खोजता है", guideDescription: "जानी-पहचानी जगह का नाम देने से लेकर निर्देश देखने तक के चरण जानें।",
+      searchTitle: "जगह का नाम बोलें या लिखें", searchCopy: "स्थानीय नाम और पहचान वाली जगहें बताएँ। आगे बढ़ने से पहले देखें कि किद्धर ने कौन-सी जगहें समझीं।",
+      modeTitle: "यात्रा का तरीका चुनें", modeCopy: "पैदल, साइकिल, मोटरसाइकिल, स्कूटर, कार या ऑटो-रिक्शा, या बस का सड़क मार्ग चुनें।",
+      routeTitle: "रास्ता देखें, फिर शुरू करें", routeCopy: "नक्शे के निर्देश लाने के लिए अनुरोध की पुष्टि करें। रास्ता तैयार हो तो चलना शुरू करें।",
+      exampleLabel: "वैकल्पिक उदाहरण", exampleCopy: "यह नमूना अनुरोध भरेगा। किसी भी यात्रा की तरह तरीका चुनें और पुष्टि करें।", closeGuide: "जानकारी बंद करें", tryExample: "यह उदाहरण आज़माएँ", openGuide: "किद्धर का उपयोग कैसे करें"
+    },
+    roman: {
+      welcomeEyebrow: "Kidhr mein aapka swagat hai", welcomeTitle: "Aap jagah batayein. Raasta hum dhoondhenge.", languageDescription: "Chunein ki Kidhr kis bhasha mein sune aur jawab de.", continue: "Aage badhein",
+      choiceTitle: "Aap kaise shuru karna chahenge?", choiceDescription: "Chhoti si vaikalpik jankari lein ya seedha raasta dhoondhein.", takeTour: "App ka tareeka jaaniye", planRoute: "Raasta dhoondhein", changeLanguage: "Bhasha badlein",
+      guideEyebrow: "Chhoti jankari", guideTitle: "Kidhr aapka raasta kaise dhoondhta hai", guideDescription: "Jaani-pehchaani jagah ka naam dene se lekar nirdesh dekhne tak ke kadam jaaniye.",
+      searchTitle: "Jagah ka naam boliye ya likhiye", searchCopy: "Sthaniya naam aur pehchaan wali jagah batayein. Aage badhne se pehle dekhein ki Kidhr ne kaunsi jagah samjhi.",
+      modeTitle: "Safar ka tareeka chunein", modeCopy: "Paidal, cycle, motorcycle, scooter, car ya auto-rickshaw, ya bus ka sadak raasta chunein.",
+      routeTitle: "Raasta dekhein, phir shuru karein", routeCopy: "Map ke nirdesh paane ke liye request ki pushti karein. Raasta taiyaar ho to chalna shuru karein.",
+      exampleLabel: "Vaikalpik misaal", exampleCopy: "Yeh misaal wali request bharega. Kisi bhi safar ki tarah tareeka chunein aur pushti karein.", closeGuide: "Jankari band karein", tryExample: "Yeh misaal dekhein", openGuide: "Kidhr kaise istemal karein"
+    }
+  },
+  pa: {
+    native: {
+      welcomeEyebrow: "ਕਿੱਧਰ ਵਿੱਚ ਤੁਹਾਡਾ ਸੁਆਗਤ ਹੈ", welcomeTitle: "ਤੁਸੀਂ ਥਾਂ ਦੱਸੋ। ਰਸਤਾ ਅਸੀਂ ਲੱਭਾਂਗੇ।", languageDescription: "ਚੁਣੋ ਕਿ ਕਿੱਧਰ ਕਿਹੜੀ ਭਾਸ਼ਾ ਵਿੱਚ ਸੁਣੇ ਅਤੇ ਜਵਾਬ ਦੇਵੇ।", continue: "ਅੱਗੇ ਜਾਓ",
+      choiceTitle: "ਤੁਸੀਂ ਕਿਵੇਂ ਸ਼ੁਰੂ ਕਰਨਾ ਚਾਹੋਗੇ?", choiceDescription: "ਛੋਟੀ ਜਿਹੀ ਜਾਣਕਾਰੀ ਲਵੋ ਜਾਂ ਸਿੱਧਾ ਰਸਤਾ ਲੱਭੋ।", takeTour: "ਐਪ ਬਾਰੇ ਜਾਣੋ", planRoute: "ਰਸਤਾ ਲੱਭੋ", changeLanguage: "ਭਾਸ਼ਾ ਬਦਲੋ",
+      guideEyebrow: "ਛੋਟੀ ਜਿਹੀ ਜਾਣਕਾਰੀ", guideTitle: "ਕਿੱਧਰ ਤੁਹਾਡਾ ਰਸਤਾ ਕਿਵੇਂ ਲੱਭਦਾ ਹੈ", guideDescription: "ਜਾਣੀ-ਪਛਾਣੀ ਥਾਂ ਦਾ ਨਾਂ ਦੱਸਣ ਤੋਂ ਲੈ ਕੇ ਨਿਰਦੇਸ਼ ਵੇਖਣ ਤੱਕ ਦੇ ਕਦਮ ਜਾਣੋ।",
+      searchTitle: "ਥਾਵਾਂ ਦੇ ਨਾਂ ਬੋਲੋ ਜਾਂ ਲਿਖੋ", searchCopy: "ਸਥਾਨਕ ਨਾਂ ਅਤੇ ਪਛਾਣ ਵਾਲੀਆਂ ਥਾਵਾਂ ਦੱਸੋ। ਅੱਗੇ ਜਾਣ ਤੋਂ ਪਹਿਲਾਂ ਵੇਖੋ ਕਿ ਕਿੱਧਰ ਨੇ ਕਿਹੜੀਆਂ ਥਾਵਾਂ ਸਮਝੀਆਂ।",
+      modeTitle: "ਸਫ਼ਰ ਦਾ ਢੰਗ ਚੁਣੋ", modeCopy: "ਪੈਦਲ, ਸਾਈਕਲ, ਮੋਟਰਸਾਈਕਲ, ਸਕੂਟਰ, ਕਾਰ ਜਾਂ ਆਟੋ-ਰਿਕਸ਼ਾ, ਜਾਂ ਬੱਸ ਦਾ ਸੜਕ ਰਸਤਾ ਚੁਣੋ।",
+      routeTitle: "ਰਸਤਾ ਵੇਖੋ, ਫਿਰ ਸ਼ੁਰੂ ਕਰੋ", routeCopy: "ਨਕਸ਼ੇ ਦੇ ਨਿਰਦੇਸ਼ ਲੈਣ ਲਈ ਬੇਨਤੀ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ। ਰਸਤਾ ਤਿਆਰ ਹੋਵੇ ਤਾਂ ਸ਼ੁਰੂ ਕਰੋ।",
+      exampleLabel: "ਵਿਕਲਪਕ ਉਦਾਹਰਨ", exampleCopy: "ਇਹ ਨਮੂਨੇ ਵਾਲੀ ਬੇਨਤੀ ਭਰੇਗਾ। ਕਿਸੇ ਵੀ ਸਫ਼ਰ ਵਾਂਗ ਢੰਗ ਚੁਣੋ ਅਤੇ ਪੁਸ਼ਟੀ ਕਰੋ।", closeGuide: "ਜਾਣਕਾਰੀ ਬੰਦ ਕਰੋ", tryExample: "ਇਹ ਉਦਾਹਰਨ ਅਜ਼ਮਾਓ", openGuide: "ਕਿੱਧਰ ਕਿਵੇਂ ਵਰਤਣਾ ਹੈ"
+    },
+    roman: {
+      welcomeEyebrow: "Kidhr vich tuhada swagat hai", welcomeTitle: "Tusi thaan dasso. Raah asi labhange.", languageDescription: "Chuno ki Kidhr kehri bhasha vich sune ate jawab deve.", continue: "Agge jao",
+      choiceTitle: "Tusi kiven shuru karna chahoge?", choiceDescription: "Chhoti jihi jaankari lao jaan sidha raah labho.", takeTour: "App bare jaano", planRoute: "Raah labho", changeLanguage: "Bhasha badlo",
+      guideEyebrow: "Chhoti jihi jaankari", guideTitle: "Kidhr tuhada raah kiven labhda hai", guideDescription: "Jaani-pachhaani thaan da naa dassan ton lai ke nirdesh vekhan tak de kadam jaano.",
+      searchTitle: "Thavan de naa bolo jaan likho", searchCopy: "Sthaanik naa ate pachhaan valian thavan dasso. Agge jaan ton pehlan vekho ki Kidhr ne kihdian thavan samjhian.",
+      modeTitle: "Safar da dhang chuno", modeCopy: "Paidal, cycle, motorcycle, scooter, car jaan auto-rickshaw, jaan bus da sadak raah chuno.",
+      routeTitle: "Raah vekho, phir shuru karo", routeCopy: "Map de nirdesh lain layi benati di pushti karo. Raah tiyaar hove tan shuru karo.",
+      exampleLabel: "Vikalpik misaal", exampleCopy: "Eh namoone vali benati bharega. Kise vi safar vang dhang chuno ate pushti karo.", closeGuide: "Jaankari band karo", tryExample: "Eh misaal azmao", openGuide: "Kidhr kiven vartna hai"
+    }
+  }
+};
+
 function flowText(key, values = {}) {
   const selected = state.lang === "en" ? flowCopy.en : flowCopy[state.lang][state.script];
   const value = selected[key] ?? flowCopy.en[key];
@@ -244,6 +263,8 @@ function preferredSpeechLanguage() {
 const state = {
   lang: localStorage.getItem("kidhr-lang") || "en",
   script: localStorage.getItem("kidhr-script") || "roman",
+  welcomeStage: "language",
+  guideReturnFocus: null,
   travelMode: initialTravelMode,
   routeGeometry: null,
   routeOrigin: null,
@@ -273,7 +294,7 @@ const state = {
   recoveryOpen: false,
   navigationMapFocus: false,
   navigationLocation: null,
-  requestMode: "curated",
+  requestMode: "unknown",
   editingEndpoint: null,
   deferredInstall: null,
   deviceUser: localStorage.getItem("kidhr-user") || crypto.randomUUID()
@@ -283,6 +304,73 @@ localStorage.setItem("kidhr-user", state.deviceUser);
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const escapeHtml = value => String(value).replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
+
+function currentOnboardingCopy() {
+  if (state.lang === "en") return onboardingCopy.en;
+  return onboardingCopy[state.lang]?.[state.script] || onboardingCopy[state.lang]?.roman || onboardingCopy.en;
+}
+
+function updateOnboardingCopy() {
+  const copy = currentOnboardingCopy();
+  $("#welcome-eyebrow").textContent = copy.welcomeEyebrow;
+  $("#welcome-title").textContent = state.welcomeStage === "language" ? copy.welcomeTitle : copy.choiceTitle;
+  $("#welcome-description").textContent = state.welcomeStage === "language" ? copy.languageDescription : copy.choiceDescription;
+  $("#begin-btn").textContent = copy.continue;
+  $("#welcome-tour-button").textContent = copy.takeTour;
+  $("#welcome-plan-button").textContent = copy.planRoute;
+  $("#welcome-back-button").textContent = copy.changeLanguage;
+  $("#guide-eyebrow").textContent = copy.guideEyebrow;
+  $("#guide-title").textContent = copy.guideTitle;
+  $("#guide-description").textContent = copy.guideDescription;
+  $("#guide-step-search-title").textContent = copy.searchTitle;
+  $("#guide-step-search-copy").textContent = copy.searchCopy;
+  $("#guide-step-mode-title").textContent = copy.modeTitle;
+  $("#guide-step-mode-copy").textContent = copy.modeCopy;
+  $("#guide-step-route-title").textContent = copy.routeTitle;
+  $("#guide-step-route-copy").textContent = copy.routeCopy;
+  $("#guide-example-label").textContent = copy.exampleLabel;
+  $("#guide-example-copy").textContent = copy.exampleCopy;
+  $("#guide-close").textContent = copy.closeGuide;
+  $("#guide-sample").textContent = copy.tryExample;
+  $("#open-guide").textContent = copy.openGuide;
+}
+
+function setWelcomeStage(stage) {
+  state.welcomeStage = stage;
+  $("#welcome-language-step").hidden = stage !== "language";
+  $("#welcome-choice-step").hidden = stage !== "choice";
+  updateOnboardingCopy();
+  (stage === "language" ? $('[data-welcome-lang].selected') : $("#welcome-tour-button"))?.focus();
+}
+
+function openProductTour(returnFocus = $("#find-input")) {
+  state.guideReturnFocus = returnFocus;
+  $(".app-shell").inert = true;
+  $("#product-tour").hidden = false;
+  requestAnimationFrame(() => $(".guide-card").focus());
+}
+
+function closeProductTour({ restoreFocus = true } = {}) {
+  $("#product-tour").hidden = true;
+  $(".app-shell").inert = false;
+  if (restoreFocus) (state.guideReturnFocus?.isConnected ? state.guideReturnFocus : $("#find-input")).focus();
+  state.guideReturnFocus = null;
+}
+
+function finishFirstRun() {
+  $("#welcome").hidden = true;
+  $(".app-shell").inert = false;
+  localStorage.setItem("kidhr-welcomed", "yes");
+  updateLanguage(false);
+}
+
+function startGuideExample() {
+  const sampleRequest = "Railway station ton Darbar Sahib";
+  closeProductTour({ restoreFocus: false });
+  $("#find-input").value = sampleRequest;
+  parseRequest(sampleRequest);
+  $("#travel-mode-select").focus();
+}
 
 function toast(message) {
   const element = $("#toast");
@@ -388,7 +476,6 @@ function showView(name, updateHash = true) {
 function renderStaticData() {
   $("#nearby-list").innerHTML = places.slice(0, 4).map(place => `<button class="place-item" data-place="${place.name}"><span class="place-icon">${place.icon}</span><span><strong>${place.name}</strong><small>${place.alias}</small></span><span>›</span></button>`).join("");
   $("#prompt-grid").innerHTML = prompts.map((prompt, index) => `<button class="prompt-chip${index >= 4 ? " extra-example" : ""}"${index >= 4 ? " hidden" : ""}>“${prompt}”</button>`).join("");
-  $("#preview-steps").innerHTML = routeSteps.map(step => `<li><span><strong>${step.title}</strong><small>${step.detail}</small></span></li>`).join("");
   renderMemory(memory);
   $("#community-count").textContent = `${memory.length} places remembered`;
 }
@@ -397,15 +484,6 @@ function renderMemory(items, unknownPhrase = "") {
   $("#memory-grid").innerHTML = items.length
     ? items.map(item => `<article class="memory-card"><span class="memory-type">PROTOTYPE MEMORY · ${item.type}</span><h2>${item.was}</h2><span>was / is known as</span><div class="now"><span>⌖</span><strong>${item.now}</strong></div><p>${item.note}</p></article>`).join("")
     : `<article class="memory-card"><span class="memory-type">NO MATCH YET</span><h2>Try another local name</h2><p>Your search is still in the box. You can also teach this place from the Teach screen.</p><button class="btn primary" data-view="contribute" data-unknown-phrase="${escapeHtml(unknownPhrase)}">Add this place</button></article>`;
-}
-
-function renderPrototypeKnowledge(curated) {
-  const record = prototypeKnowledgeRecords.find(item => item.verificationStatus === "approved");
-  const container = $("#prototype-community-note");
-  container.hidden = !curated || !record;
-  if (!curated || !record) return;
-  $("#prototype-community-content").textContent = record.content;
-  $("#prototype-community-meta").textContent = `${record.type.replaceAll("_", " ")} · ${record.routeRef} · ${record.provenance} · Approved ${new Date(record.timestamp).toISOString().slice(0, 10)}`;
 }
 
 function requestReadback() {
@@ -647,47 +725,13 @@ function renderRouteSteps(steps) {
   $("#route-summary-cues").textContent = `${steps.length}`;
 }
 
-function distanceMetres([lat1, lng1], [lat2, lng2]) {
-  const radians = value => value * Math.PI / 180;
-  const dLat = radians(lat2 - lat1);
-  const dLng = radians(lng2 - lng1);
-  const a = Math.sin(dLat / 2) ** 2 + Math.cos(radians(lat1)) * Math.cos(radians(lat2)) * Math.sin(dLng / 2) ** 2;
-  return 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
-function enrichFlagshipSteps(maneuvers, coordinates) {
-  const steps = maneuvers.map(maneuver => ({
-    title: maneuver.instruction || "Continue along the mapped route",
-    detail: maneuver.length > 0 ? `For ${(maneuver.length * 1000 < 100 ? `${Math.round(maneuver.length * 1000)} m` : `${maneuver.length.toFixed(1)} km`)}.` : "",
-    source: "Mapped route data"
-  }));
-  flagshipRoute.landmarks.forEach(landmark => {
-    let nearest = { index: -1, distance: Infinity };
-    coordinates.forEach((coordinate, index) => {
-      const distance = distanceMetres(coordinate, [landmark.lat, landmark.lng]);
-      if (distance < nearest.distance) nearest = { index, distance };
-    });
-    if (nearest.distance > landmark.maxDistanceMetres) return;
-    const maneuverIndex = maneuvers.findIndex(maneuver => maneuver.begin_shape_index <= nearest.index && maneuver.end_shape_index >= nearest.index);
-    if (maneuverIndex < 0 || !steps[maneuverIndex]) return;
-    const mappedFallback = steps[maneuverIndex].title;
-    steps[maneuverIndex] = {
-      title: `Walk toward ${landmark.name}`,
-      detail: `Prototype landmark knowledge (OSM ${landmark.osmType} ${landmark.osmId}). Mapped fallback: ${mappedFallback}${steps[maneuverIndex].detail ? ` ${steps[maneuverIndex].detail}` : ""}`,
-      source: "Prototype landmark knowledge + mapped fallback"
-    };
-  });
-  return steps;
-}
-
-function renderRouteDisclosure({ curated, maneuvers = [] }) {
+function renderRouteDisclosure(maneuvers = []) {
   const canUseStairs = ["pedestrian", "bicycle"].includes(state.travelMode);
   const stairManeuvers = canUseStairs ? maneuvers.filter(maneuver => maneuver.type === 40 || /\bstairs?\b/i.test(maneuver.instruction || "")) : [];
   $("#route-warning").hidden = stairManeuvers.length === 0;
   $("#route-warning-text").textContent = stairManeuvers.length
     ? `This mapped route includes ${stairManeuvers.length} stair ${stairManeuvers.length === 1 ? "segment" : "segments"}. No accessible alternative has been returned.`
     : "";
-  $("#route-endpoint-note").hidden = !curated;
 }
 
 function decodeRouteShape(encoded) {
@@ -833,10 +877,7 @@ async function loadMappedRoute() {
   $("#route-status").textContent = flowText("checking");
   setRouteActions({ reason: `Checking mapped ${localizedTravelModeText(state.travelMode, "routeName").toLowerCase()} routes before enabling route actions.` });
   $("#preview-steps-disclosure").hidden = true;
-  $("#route-note").hidden = true;
   $("#route-warning").hidden = true;
-  $("#route-endpoint-note").hidden = true;
-  renderPrototypeKnowledge(false);
   $("#route-title").textContent = `${endpointLabel(origin, "origin")} to ${endpointLabel(destination, "destination")}`;
   $("#route-description").textContent = `${localizedTravelModeText(state.travelMode, "routeName")} route and turn instructions from mapped OpenStreetMap roads and paths.`;
   $("#route-key-start").textContent = endpointLabel(origin, "origin");
@@ -844,10 +885,8 @@ async function loadMappedRoute() {
   if (state.originContext || state.destinationContext) {
     $("#route-description").textContent = `Mapped ${localizedTravelModeText(state.travelMode, "routeName").toLowerCase()} route to the landmark anchors. Request context: ${[state.originContext, state.destinationContext].filter(Boolean).join(" → ")}.`;
   }
-  const curated = state.travelMode === "pedestrian" && origin.name === flagshipRoute.origin && destination.name === flagshipRoute.destination;
-  renderPrototypeKnowledge(curated);
-  $("#route-badge").textContent = curated ? "◆ Curated walking route" : `${localizedTravelModeText(state.travelMode, "routeName")} route`;
-  $("#route-badge").className = curated ? "verified-badge" : "state-pill";
+  $("#route-badge").textContent = `${localizedTravelModeText(state.travelMode, "routeName")} route`;
+  $("#route-badge").className = "state-pill";
   const request = {
     locations: [{ lat: origin.lat, lon: origin.lng }, { lat: destination.lat, lon: destination.lng }],
     costing: mode.costing,
@@ -880,8 +919,8 @@ async function loadMappedRoute() {
           detail: maneuver.length > 0 ? `For ${(maneuver.length * 1000 < 100 ? `${Math.round(maneuver.length * 1000)} m` : `${maneuver.length.toFixed(1)} km`)}.` : "",
           source: "Mapped route data"
         }));
-    state.activeRouteSteps = maneuverSteps.length ? (curated ? enrichFlagshipSteps(maneuvers, coordinates) : maneuverSteps) : [];
-    renderRouteDisclosure({ curated, maneuvers });
+    state.activeRouteSteps = maneuverSteps;
+    renderRouteDisclosure(maneuvers);
     renderRouteSteps(state.activeRouteSteps);
     $("#route-distance").textContent = `${summary.length.toFixed(1)} km`;
     $("#route-time").textContent = `${Math.max(1, Math.round(summary.time / 60))} min`;
@@ -889,7 +928,6 @@ async function loadMappedRoute() {
       ? flowText("englishFallback")
       : flowText("mappedLoaded");
     setRouteActions({ canStart: Boolean(state.activeRouteSteps.length), canShare: true });
-    $("#route-note").hidden = !curated;
     if (!state.activeRouteSteps.length) {
       $("#route-status").textContent = "The mapped route is available, but turn-by-turn instructions were not returned. You can view and share the route.";
       setRouteActions({ canShare: true });
@@ -898,23 +936,10 @@ async function loadMappedRoute() {
   } catch (error) {
     if (requestId !== state.routeRequestId) return;
     const networkFailure = error instanceof TypeError;
-    if (curated) {
-      state.activeRouteSteps = [];
-      state.routeInstructionLanguage = preferredSpeechLanguage();
-      renderRouteSteps(state.activeRouteSteps);
-      $("#route-status").textContent = networkFailure
-        ? "The routing service could not connect. No route line or navigation steps are shown."
-        : "Live routing is unavailable. No route line or navigation steps are shown.";
-      $("#route-badge").textContent = "Mapped route unavailable";
-      $("#route-note").hidden = false;
-      renderRouteDisclosure({ curated });
-      setRouteActions({ reason: "No mapped route loaded, so navigation and sharing are disabled." });
-    } else {
-      $("#route-status").textContent = networkFailure ? flowText("networkRoute") : flowText("routeUnavailable");
-      $("#route-badge").textContent = networkFailure ? "Network failure" : "Routing unavailable";
-      $("#route-badge").className = "state-pill";
-      setRouteActions({ reason: "Routing failed, so there is no route to start or share." });
-    }
+    $("#route-status").textContent = networkFailure ? flowText("networkRoute") : flowText("routeUnavailable");
+    $("#route-badge").textContent = networkFailure ? "Network failure" : "Routing unavailable";
+    $("#route-badge").className = "state-pill";
+    setRouteActions({ reason: "Routing failed, so there is no route to start or share." });
     addRouteAction(flowText("retryRoute"), loadMappedRoute);
   }
 }
@@ -1174,6 +1199,7 @@ function updateLanguage(announce = true) {
   localStorage.setItem("kidhr-lang", state.lang);
   document.documentElement.lang = state.lang;
   $("#language-select").value = state.lang;
+  updateOnboardingCopy();
   syncTranscriptEdit();
   parseRequest(state.requestText || $("#transcript").value, { announce: false, navigate: false, preserveRoutePreview: true });
   updateNavigationControls();
@@ -1448,7 +1474,6 @@ function bindEvents() {
     $("#place-choices").replaceChildren();
     $("#route-summary-cues").textContent = "—";
     $("#preview-steps-disclosure").hidden = true;
-    $("#route-note").hidden = true;
     if (state.requestMode === "lookup" || state.requestMode === "current") {
       setRouteActions({ reason: "Searching for map locations before route actions are available." });
       $("#route-distance").textContent = "—";
@@ -1476,7 +1501,6 @@ function bindEvents() {
       $("#route-distance").textContent = "—";
       $("#route-time").textContent = "—";
       $("#preview-steps-disclosure").hidden = true;
-      $("#route-note").hidden = true;
       setRouteActions({ reason: "Both mapped endpoints are required before route actions are available." });
       Object.values(state.maps).forEach(syncRouteMap);
       const message = "This prototype has no checked route for that request. No route has been drawn.";
@@ -1658,6 +1682,7 @@ function bindEvents() {
     });
     parseRequest(state.requestText || $("#transcript").value, { announce: false, navigate: false, preserveRoutePreview: true });
     updateNavigationControls();
+    updateOnboardingCopy();
     refreshReadback(true);
     toast(flowText("scriptChanged", { script: button.textContent }));
   }));
@@ -1712,12 +1737,21 @@ function bindEvents() {
     ["contrib-origin", "contrib-destination", "contrib-mode", "contrib-steps", "public-place"].forEach(id => setFieldError(document.getElementById(id), document.getElementById(`${id}-error`)));
   });
   $$("[data-vote]").forEach(button => button.addEventListener("click", () => reviewClaim(button.dataset.vote)));
-  $("#begin-btn").addEventListener("click", () => {
-    $("#welcome").hidden = true;
-    $(".app-shell").inert = false;
-    localStorage.setItem("kidhr-welcomed", "yes");
-    updateLanguage(false);
+  $("#begin-btn").addEventListener("click", () => setWelcomeStage("choice"));
+  $("#welcome-back-button").addEventListener("click", () => setWelcomeStage("language"));
+  $("#welcome-plan-button").addEventListener("click", () => {
+    finishFirstRun();
     $("#find-input").focus();
+  });
+  $("#welcome-tour-button").addEventListener("click", () => {
+    finishFirstRun();
+    openProductTour($("#find-input"));
+  });
+  $("#open-guide").addEventListener("click", event => openProductTour(event.currentTarget));
+  $("#guide-close").addEventListener("click", () => closeProductTour());
+  $("#guide-sample").addEventListener("click", startGuideExample);
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !$("#product-tour").hidden) closeProductTour();
   });
   $$('[data-welcome-lang]').forEach(button => button.addEventListener("click", () => {
     $$('[data-welcome-lang]').forEach(item => {
@@ -1726,6 +1760,8 @@ function bindEvents() {
       item.setAttribute("aria-pressed", String(selected));
     });
     state.lang = button.dataset.welcomeLang;
+    document.documentElement.lang = state.lang;
+    updateOnboardingCopy();
   }));
   $("#install-btn").addEventListener("click", async () => {
     if (!state.deferredInstall) return;
@@ -1756,12 +1792,20 @@ function init() {
     button.setAttribute("aria-pressed", String(selected));
   });
   updateNavigationControls();
+  updateOnboardingCopy();
   parseRequest($("#transcript").value, { announce: false, navigate: false });
   const largeText = localStorage.getItem("kidhr-large-text") === "true";
   document.body.classList.toggle("large-text", largeText);
   $("#large-text-btn").setAttribute("aria-pressed", String(largeText));
-  $$('[data-welcome-lang]').forEach(button => button.setAttribute("aria-pressed", String(button.dataset.welcomeLang === state.lang)));
+  $$('[data-welcome-lang]').forEach(button => {
+    const selected = button.dataset.welcomeLang === state.lang;
+    button.classList.toggle("selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
   if (!localStorage.getItem("kidhr-welcomed")) {
+    state.welcomeStage = "language";
+    $("#welcome-language-step").hidden = false;
+    $("#welcome-choice-step").hidden = true;
     $("#welcome").hidden = false;
     $(".app-shell").inert = true;
     requestAnimationFrame(() => $(".modal-card").focus());

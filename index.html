@@ -16,15 +16,39 @@
   <div id="welcome" class="modal-backdrop" hidden>
     <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="welcome-title" aria-describedby="welcome-description" tabindex="-1">
       <span class="brand-mark">ਕਿੱਧਰ?</span>
-      <p class="eyebrow">WELCOME TO KIDHR</p>
+      <p class="eyebrow" id="welcome-eyebrow">WELCOME TO KIDHR</p>
       <h1 id="welcome-title">Tusi keh ke daso. <br>Raasta assi labhange.</h1>
       <p id="welcome-description">Choose the language kidhr should listen and reply in.</p>
-      <div class="language-grid">
-        <button class="language-card" data-welcome-lang="pa"><strong>ਪੰਜਾਬੀ</strong><span>Punjabi</span></button>
-        <button class="language-card" data-welcome-lang="hi"><strong>हिन्दी</strong><span>Hindi</span></button>
-        <button class="language-card selected" data-welcome-lang="en"><strong>English</strong><span>English</span></button>
+      <div id="welcome-language-step">
+        <div class="language-grid">
+          <button class="language-card" data-welcome-lang="pa"><strong>ਪੰਜਾਬੀ</strong><span>Punjabi</span></button>
+          <button class="language-card" data-welcome-lang="hi"><strong>हिन्दी</strong><span>Hindi</span></button>
+          <button class="language-card selected" data-welcome-lang="en"><strong>English</strong><span>English</span></button>
+        </div>
+        <button class="btn primary full" id="begin-btn">Continue</button>
       </div>
-      <button class="btn primary full" id="begin-btn">Start finding places</button>
+      <div id="welcome-choice-step" hidden>
+        <div class="welcome-actions">
+          <button class="btn primary full" id="welcome-tour-button">Take a quick tour</button>
+          <button class="btn secondary full" id="welcome-plan-button">Plan a route</button>
+        </div>
+        <button class="text-btn" id="welcome-back-button" type="button">Change language</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="product-tour" class="modal-backdrop" hidden>
+    <section class="modal-card guide-card" role="dialog" aria-modal="true" aria-labelledby="guide-title" aria-describedby="guide-description" tabindex="-1">
+      <p class="eyebrow" id="guide-eyebrow">QUICK TOUR</p>
+      <h1 id="guide-title">How kidhr finds your route</h1>
+      <p id="guide-description">Three steps take you from a familiar place name to a route you can review.</p>
+      <ol class="guide-steps">
+        <li><span>1</span><div><strong id="guide-step-search-title">Say or type places naturally</strong><p id="guide-step-search-copy">Use local names and landmarks. Check the places kidhr understood before continuing.</p></div></li>
+        <li><span>2</span><div><strong id="guide-step-mode-title">Choose how you travel</strong><p id="guide-step-mode-copy">Pick walking, bicycle, motorcycle, scooter, car or auto-rickshaw, or bus road directions.</p></div></li>
+        <li><span>3</span><div><strong id="guide-step-route-title">Review, then start</strong><p id="guide-step-route-copy">Confirm your request to load mapped directions. Start the route when it is ready.</p></div></li>
+      </ol>
+      <aside class="guide-example"><span class="eyebrow" id="guide-example-label">OPTIONAL EXAMPLE</span><strong>Railway Station → Darbar Sahib</strong><p id="guide-example-copy">This fills a sample request; choose a travel mode and confirm it like any other trip.</p></aside>
+      <div class="button-row guide-actions"><button class="btn secondary" id="guide-close" type="button">Close guide</button><button class="btn primary" id="guide-sample" type="button">Try this example</button></div>
     </section>
   </div>
 
@@ -70,6 +94,7 @@
               <button class="voice-button" id="home-mic" type="button" aria-describedby="home-voice-status"><span class="mic-disc">●</span><span><strong>Tap to speak</strong><small id="mic-help">Tap again when you finish</small></span></button>
               <p class="voice-status" id="home-voice-status" role="status" aria-live="polite">Voice is idle. You can also type your request above.</p>
               <div class="privacy-line"><span>◌</span> kidhr does not save raw audio. Speech recognition is handled by your browser.</div>
+              <button class="text-btn home-guide-link" id="open-guide" type="button">How to use kidhr</button>
             </div>
             <aside class="nearby-panel">
               <div class="section-heading"><div><p class="eyebrow">POPULAR IN AMRITSAR</p><h2>Places people ask for</h2></div><button class="text-btn" data-view="memory">See memory</button></div>
@@ -141,11 +166,8 @@
               <div class="button-row route-actions"><button class="btn secondary" id="share-route" aria-describedby="route-action-help" disabled>Share</button><button class="btn primary" id="start-navigation" aria-describedby="route-action-help" disabled>Start route</button></div>
               <p class="action-help" id="route-action-help">A mapped route must load before these actions are available.</p>
               <div class="route-warning" id="route-warning" role="alert" hidden><strong>Stairs before you start</strong><p id="route-warning-text"></p></div>
-              <div class="route-note" id="route-endpoint-note" hidden><strong>Endpoint precision</strong><p>OSM identifies the station and shrine, but this prototype has not verified a named station exit or a specific pedestrian entrance. Follow the mapped route only to the mapped place pins.</p></div>
-              <div class="route-note" id="prototype-community-note" hidden><strong>Prototype community note</strong><p id="prototype-community-content"></p><small id="prototype-community-meta"></small></div>
               <div id="place-choices" class="place-choices" aria-live="polite"></div>
               <details id="preview-steps-disclosure" hidden><summary>Show complete step list</summary><ol id="preview-steps" class="steps"></ol></details>
-              <div class="route-note" id="route-note" hidden><strong>Guidance sources</strong><p>Turn geometry and fallback instructions come from the mapped pedestrian route. Hathi Gate guidance appears only when that returned geometry passes the mapped OSM landmark. No verified crowd or accessibility note is available.</p></div>
               <p class="map-attribution">Place search and route data © OpenStreetMap contributors.</p>
             </aside>
           </div>
