@@ -206,9 +206,9 @@ const onboardingCopy = {
     searchTitle: "Start with your voice", searchCopy: "Tap the microphone and describe places naturally. Review the transcript and matched places before continuing.",
     modeTitle: "Choose how you travel", modeCopy: "Select walking, bicycle, motorcycle, scooter, car or auto-rickshaw, or bus road directions.",
     routeTitle: "Review, then start", routeCopy: "Confirm your request to load mapped directions. Start the route when it is ready.",
-    exampleLabel: "VOICE EXAMPLE", exampleCopy: "Try this familiar request by voice, then choose a travel mode and confirm it like any other trip.", exampleVoiceHint: "Say: ‘Railway station ton Darbar Sahib.’ The sample is also in the text field below.", exampleTypedHint: "Voice input is unavailable here. The sample is in the text field below.", closeGuide: "Close guide", tryExample: "Try the voice example", planFromGuide: "Plan a route", openGuide: "How to use kidhr",
+    exampleLabel: "VOICE EXAMPLE", exampleCopy: "Try this familiar request by voice, then choose a travel mode and confirm it like any other trip.", exampleVoiceHint: "Try saying: ‘Railway station to Darbar Sahib.’", exampleTypedHint: "Voice input is unavailable here. Type a request below; the example is above.", idleVoiceStatus: "Voice is idle. Tap the microphone to speak, or type your request below.", transcriptExampleHint: "Need an example? Try saying: ‘Railway station to Darbar Sahib.’", contributeExampleHint: "Try describing a step, for example: ‘Turn left at the crossing.’", closeGuide: "Close guide", tryExample: "Try the voice example", planFromGuide: "Plan a route", openGuide: "How to use kidhr",
     walkthroughAriaLabel: "Guided walkthrough", walkthroughProgressLabel: "Walkthrough progress", walkthroughStepLabel: step => `STEP ${step} OF 3`, walkthroughExit: "Exit walkthrough", walkthroughFinish: "Finish walkthrough",
-    walkthroughHomeTitle: "Start with your voice", walkthroughHomeCopy: "Tap the microphone and say: ‘Railway station ton Darbar Sahib.’ If voice is unavailable, type the request below.", walkthroughTypedCopy: "Voice input is unavailable here, so the sample is filled in below. Submit it to continue.", walkthroughVoiceTitle: "Review and choose how to travel", walkthroughVoiceCopy: "Check the transcript and matched places, choose a travel mode, then confirm.", walkthroughRouteTitle: "Review your route", walkthroughRouteCopy: "Review the map and directions. Finish the walkthrough when you’re ready."
+    walkthroughHomeTitle: "Start with your voice", walkthroughHomeCopy: "Tap the microphone and say: ‘Railway station to Darbar Sahib.’ If voice is unavailable, type the request below.", walkthroughTypedCopy: "Voice input is unavailable here. Type the example shown above to continue.", walkthroughVoiceTitle: "Review and choose how to travel", walkthroughVoiceCopy: "Check the transcript and matched places, choose a travel mode, then confirm.", walkthroughRouteTitle: "Review your route", walkthroughRouteCopy: "Review the map and directions. Finish the walkthrough when you’re ready."
   },
   hi: {
     native: {
@@ -218,9 +218,9 @@ const onboardingCopy = {
       searchTitle: "बोलकर शुरुआत करें", searchCopy: "माइक दबाकर जगहों के नाम स्वाभाविक रूप से बोलें। आगे बढ़ने से पहले लिखे हुए शब्द और मिली हुई जगहें जाँचें।",
       modeTitle: "यात्रा का तरीका चुनें", modeCopy: "पैदल, साइकिल, मोटरसाइकिल, स्कूटर, कार या ऑटो-रिक्शा, या बस का सड़क मार्ग चुनें।",
       routeTitle: "रास्ता देखें, फिर शुरू करें", routeCopy: "नक्शे के निर्देश लाने के लिए अनुरोध की पुष्टि करें। रास्ता तैयार हो तो चलना शुरू करें।",
-      exampleLabel: "आवाज़ वाला उदाहरण", exampleCopy: "इस जानी-पहचानी जगह का नाम बोलकर आज़माएँ, फिर यात्रा का तरीका चुनकर पुष्टि करें।", exampleVoiceHint: "बोलें: ‘Railway station ton Darbar Sahib।’ नमूना नीचे लिखने के लिए भी भरा है।", exampleTypedHint: "यहाँ आवाज़ से इनपुट उपलब्ध नहीं है। नमूना नीचे लिखा है।", closeGuide: "जानकारी बंद करें", tryExample: "आवाज़ वाला उदाहरण आज़माएँ", planFromGuide: "सीधे रास्ता खोजें", openGuide: "किद्धर का उपयोग कैसे करें",
+      exampleLabel: "आवाज़ वाला उदाहरण", exampleCopy: "इस जानी-पहचानी जगह का नाम बोलकर आज़माएँ, फिर यात्रा का तरीका चुनकर पुष्टि करें।", exampleVoiceHint: "ऐसे बोलकर देखें: ‘Railway station to Darbar Sahib।’", exampleTypedHint: "यहाँ आवाज़ उपलब्ध नहीं है। नीचे अनुरोध लिखें; उदाहरण ऊपर है।", idleVoiceStatus: "आवाज़ तैयार है। बोलने के लिए माइक दबाएँ या नीचे अनुरोध लिखें।", transcriptExampleHint: "उदाहरण चाहिए? बोलकर देखें: ‘Railway station to Darbar Sahib।’", contributeExampleHint: "एक मोड़ बताकर देखें: ‘चौराहे पर बाएँ मुड़ें।’", closeGuide: "जानकारी बंद करें", tryExample: "आवाज़ वाला उदाहरण आज़माएँ", planFromGuide: "सीधे रास्ता खोजें", openGuide: "किद्धर का उपयोग कैसे करें",
       walkthroughAriaLabel: "निर्देशित वॉकथ्रू", walkthroughProgressLabel: "जानकारी की प्रगति", walkthroughStepLabel: step => `चरण ${step} / 3`, walkthroughExit: "जानकारी से बाहर जाएँ", walkthroughFinish: "जानकारी पूरी करें",
-      walkthroughHomeTitle: "बोलकर शुरुआत करें", walkthroughHomeCopy: "माइक दबाकर बोलें: ‘Railway station ton Darbar Sahib।’ आवाज़ उपलब्ध न हो तो नीचे लिखें।", walkthroughTypedCopy: "यहाँ आवाज़ उपलब्ध नहीं है, इसलिए नमूना नीचे भरा है। आगे बढ़ने के लिए उसे जमा करें।", walkthroughVoiceTitle: "जाँचें और यात्रा का तरीका चुनें", walkthroughVoiceCopy: "लिखे हुए शब्द और मिली जगहें जाँचें, यात्रा का तरीका चुनें, फिर पुष्टि करें।", walkthroughRouteTitle: "अपना रास्ता देखें", walkthroughRouteCopy: "नक्शा और निर्देश देखें। तैयार होने पर जानकारी पूरी करें।"
+      walkthroughHomeTitle: "बोलकर शुरुआत करें", walkthroughHomeCopy: "माइक दबाकर बोलें: ‘Railway station to Darbar Sahib।’ आवाज़ उपलब्ध न हो तो नीचे लिखें।", walkthroughTypedCopy: "यहाँ आवाज़ उपलब्ध नहीं है। ऊपर दिए उदाहरण को लिखकर आगे बढ़ें।", walkthroughVoiceTitle: "जाँचें और यात्रा का तरीका चुनें", walkthroughVoiceCopy: "लिखे हुए शब्द और मिली जगहें जाँचें, यात्रा का तरीका चुनें, फिर पुष्टि करें।", walkthroughRouteTitle: "अपना रास्ता देखें", walkthroughRouteCopy: "नक्शा और निर्देश देखें। तैयार होने पर जानकारी पूरी करें।"
     },
     roman: {
       welcomeEyebrow: "Kidhr mein aapka swagat hai", welcomeTitle: "Aap jagah batayein. Raasta hum dhoondhenge.", languageDescription: "Chunein ki Kidhr kis bhasha mein sune aur jawab de.", continue: "Aage badhein",
@@ -229,9 +229,9 @@ const onboardingCopy = {
       searchTitle: "Awaaz se shuru karein", searchCopy: "Mic dabakar jagahon ke naam apne tareeke se boliye. Aage badhne se pehle likhe shabd aur mili jagah dekhein.",
       modeTitle: "Safar ka tareeka chunein", modeCopy: "Paidal, cycle, motorcycle, scooter, car ya auto-rickshaw, ya bus ka sadak raasta chunein.",
       routeTitle: "Raasta dekhein, phir shuru karein", routeCopy: "Map ke nirdesh paane ke liye request ki pushti karein. Raasta taiyaar ho to chalna shuru karein.",
-      exampleLabel: "Awaaz vali misaal", exampleCopy: "Is jaani-pehchaani jagah de naa nu bolkar azmao, phir safar da dhang chuno ate pushti karo.", exampleVoiceHint: "Bolein: ‘Railway station ton Darbar Sahib.’ Misaal neeche type karne ke liye bhi bhari hai.", exampleTypedHint: "Yahan voice input uplabdh nahin hai. Misaal neeche bhari hui hai.", closeGuide: "Jankari band karein", tryExample: "Awaaz vali misaal azmao", planFromGuide: "Seedha raasta dhoondhein", openGuide: "Kidhr kaise istemal karein",
+      exampleLabel: "Awaaz vali misaal", exampleCopy: "Is jaani-pehchaani jagah de naa nu bolkar azmao, phir safar da dhang chuno ate pushti karo.", exampleVoiceHint: "Aise bolkar dekhein: ‘Railway station to Darbar Sahib.’", exampleTypedHint: "Yahan voice uplabdh nahin hai. Neeche request likhein; misaal upar hai.", idleVoiceStatus: "Awaaz taiyaar hai. Bolne layi mic dabao, jaan hethaan request likho.", transcriptExampleHint: "Misaal chahidi hai? Bolo: ‘Railway station to Darbar Sahib.’", contributeExampleHint: "Kadam dass ke dekho: ‘Chauraha te khabbe muro.’", closeGuide: "Jankari band karein", tryExample: "Awaaz vali misaal azmao", planFromGuide: "Seedha raasta dhoondhein", openGuide: "Kidhr kaise istemal karein",
       walkthroughAriaLabel: "Guided walkthrough", walkthroughProgressLabel: "Walkthrough progress", walkthroughStepLabel: step => `KADAM ${step} / 3`, walkthroughExit: "Walkthrough se bahar niklein", walkthroughFinish: "Walkthrough poora karein",
-      walkthroughHomeTitle: "Awaaz se shuru karein", walkthroughHomeCopy: "Mic dabakar bolein: ‘Railway station ton Darbar Sahib.’ Awaaz na chale to neeche likhein.", walkthroughTypedCopy: "Yahan voice uplabdh nahin hai, isliye misaal neeche bhari hai. Aage badhne ke liye ise submit karein.", walkthroughVoiceTitle: "Jaanchein aur safar ka dhang chunein", walkthroughVoiceCopy: "Likhe shabd aur mili jagah dekhein, safar ka dhang chunein, phir pushti karein.", walkthroughRouteTitle: "Apna raasta dekhein", walkthroughRouteCopy: "Map aur nirdesh dekhein. Taiyaar hon to walkthrough poora karein."
+      walkthroughHomeTitle: "Awaaz se shuru karein", walkthroughHomeCopy: "Mic dabakar bolein: ‘Railway station to Darbar Sahib.’ Awaaz na chale to neeche likhein.", walkthroughTypedCopy: "Yahan voice uplabdh nahin hai. Upar di misaal likh kar agge vadho.", walkthroughVoiceTitle: "Jaanchein aur safar ka dhang chunein", walkthroughVoiceCopy: "Likhe shabd aur mili jagah dekhein, safar ka dhang chunein, phir pushti karein.", walkthroughRouteTitle: "Apna raasta dekhein", walkthroughRouteCopy: "Map aur nirdesh dekhein. Taiyaar hon to walkthrough poora karein."
     }
   },
   pa: {
@@ -242,9 +242,9 @@ const onboardingCopy = {
       searchTitle: "ਆਵਾਜ਼ ਨਾਲ ਸ਼ੁਰੂ ਕਰੋ", searchCopy: "ਮਾਈਕ ਦਬਾ ਕੇ ਥਾਵਾਂ ਦੇ ਨਾਂ ਕੁਦਰਤੀ ਤਰੀਕੇ ਨਾਲ ਬੋਲੋ। ਅੱਗੇ ਜਾਣ ਤੋਂ ਪਹਿਲਾਂ ਲਿਖੇ ਸ਼ਬਦ ਅਤੇ ਮਿਲੀਆਂ ਥਾਵਾਂ ਵੇਖੋ।",
       modeTitle: "ਸਫ਼ਰ ਦਾ ਢੰਗ ਚੁਣੋ", modeCopy: "ਪੈਦਲ, ਸਾਈਕਲ, ਮੋਟਰਸਾਈਕਲ, ਸਕੂਟਰ, ਕਾਰ ਜਾਂ ਆਟੋ-ਰਿਕਸ਼ਾ, ਜਾਂ ਬੱਸ ਦਾ ਸੜਕ ਰਸਤਾ ਚੁਣੋ।",
       routeTitle: "ਰਸਤਾ ਵੇਖੋ, ਫਿਰ ਸ਼ੁਰੂ ਕਰੋ", routeCopy: "ਨਕਸ਼ੇ ਦੇ ਨਿਰਦੇਸ਼ ਲੈਣ ਲਈ ਬੇਨਤੀ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ। ਰਸਤਾ ਤਿਆਰ ਹੋਵੇ ਤਾਂ ਸ਼ੁਰੂ ਕਰੋ।",
-      exampleLabel: "ਆਵਾਜ਼ ਵਾਲੀ ਉਦਾਹਰਨ", exampleCopy: "ਇਸ ਜਾਣੀ-ਪਛਾਣੀ ਥਾਂ ਦਾ ਨਾਂ ਬੋਲ ਕੇ ਅਜ਼ਮਾਓ, ਫਿਰ ਸਫ਼ਰ ਦਾ ਢੰਗ ਚੁਣ ਕੇ ਪੁਸ਼ਟੀ ਕਰੋ।", exampleVoiceHint: "ਬੋਲੋ: ‘Railway station ton Darbar Sahib।’ ਨਮੂਨਾ ਹੇਠਾਂ ਲਿਖਣ ਲਈ ਵੀ ਭਰਿਆ ਹੈ।", exampleTypedHint: "ਇੱਥੇ ਆਵਾਜ਼ ਰਾਹੀਂ ਲਿਖਣਾ ਉਪਲਬਧ ਨਹੀਂ। ਨਮੂਨਾ ਹੇਠਾਂ ਭਰਿਆ ਹੈ।", closeGuide: "ਜਾਣਕਾਰੀ ਬੰਦ ਕਰੋ", tryExample: "ਆਵਾਜ਼ ਵਾਲੀ ਉਦਾਹਰਨ ਅਜ਼ਮਾਓ", planFromGuide: "ਸਿੱਧਾ ਰਸਤਾ ਲੱਭੋ", openGuide: "ਕਿੱਧਰ ਕਿਵੇਂ ਵਰਤਣਾ ਹੈ",
+      exampleLabel: "ਆਵਾਜ਼ ਵਾਲੀ ਉਦਾਹਰਨ", exampleCopy: "ਇਸ ਜਾਣੀ-ਪਛਾਣੀ ਥਾਂ ਦਾ ਨਾਂ ਬੋਲ ਕੇ ਅਜ਼ਮਾਓ, ਫਿਰ ਸਫ਼ਰ ਦਾ ਢੰਗ ਚੁਣ ਕੇ ਪੁਸ਼ਟੀ ਕਰੋ।", exampleVoiceHint: "ਇਸ ਤਰ੍ਹਾਂ ਬੋਲ ਕੇ ਵੇਖੋ: ‘Railway station to Darbar Sahib।’", exampleTypedHint: "ਇੱਥੇ ਆਵਾਜ਼ ਉਪਲਬਧ ਨਹੀਂ। ਹੇਠਾਂ ਬੇਨਤੀ ਲਿਖੋ; ਉਦਾਹਰਨ ਉੱਪਰ ਹੈ।", idleVoiceStatus: "ਆਵਾਜ਼ ਤਿਆਰ ਹੈ। ਬੋਲਣ ਲਈ ਮਾਈਕ ਦਬਾਓ ਜਾਂ ਹੇਠਾਂ ਬੇਨਤੀ ਲਿਖੋ।", transcriptExampleHint: "ਉਦਾਹਰਨ ਚਾਹੀਦੀ ਹੈ? ਬੋਲੋ: ‘Railway station to Darbar Sahib।’", contributeExampleHint: "ਇੱਕ ਮੋੜ ਦੱਸ ਕੇ ਵੇਖੋ: ‘ਚੌਰਾਹੇ ਉੱਤੇ ਖੱਬੇ ਮੁੜੋ।’", closeGuide: "ਜਾਣਕਾਰੀ ਬੰਦ ਕਰੋ", tryExample: "ਆਵਾਜ਼ ਵਾਲੀ ਉਦਾਹਰਨ ਅਜ਼ਮਾਓ", planFromGuide: "ਸਿੱਧਾ ਰਸਤਾ ਲੱਭੋ", openGuide: "ਕਿੱਧਰ ਕਿਵੇਂ ਵਰਤਣਾ ਹੈ",
       walkthroughAriaLabel: "ਨਿਰਦੇਸ਼ਿਤ ਵਾਕਥਰੂ", walkthroughProgressLabel: "ਜਾਣਕਾਰੀ ਦੀ ਤਰੱਕੀ", walkthroughStepLabel: step => `ਕਦਮ ${step} / 3`, walkthroughExit: "ਵਾਕਥਰੂ ਤੋਂ ਬਾਹਰ ਜਾਓ", walkthroughFinish: "ਵਾਕਥਰੂ ਪੂਰਾ ਕਰੋ",
-      walkthroughHomeTitle: "ਆਵਾਜ਼ ਨਾਲ ਸ਼ੁਰੂ ਕਰੋ", walkthroughHomeCopy: "ਮਾਈਕ ਦਬਾ ਕੇ ਬੋਲੋ: ‘Railway station ton Darbar Sahib।’ ਆਵਾਜ਼ ਨਾ ਚੱਲੇ ਤਾਂ ਹੇਠਾਂ ਲਿਖੋ।", walkthroughTypedCopy: "ਇੱਥੇ ਆਵਾਜ਼ ਉਪਲਬਧ ਨਹੀਂ, ਇਸ ਲਈ ਨਮੂਨਾ ਹੇਠਾਂ ਭਰਿਆ ਹੈ। ਅੱਗੇ ਜਾਣ ਲਈ ਇਸਨੂੰ ਜਮ੍ਹਾਂ ਕਰੋ।", walkthroughVoiceTitle: "ਜਾਂਚੋ ਅਤੇ ਸਫ਼ਰ ਦਾ ਢੰਗ ਚੁਣੋ", walkthroughVoiceCopy: "ਲਿਖੇ ਸ਼ਬਦ ਅਤੇ ਮਿਲੀਆਂ ਥਾਵਾਂ ਵੇਖੋ, ਸਫ਼ਰ ਦਾ ਢੰਗ ਚੁਣੋ, ਫਿਰ ਪੁਸ਼ਟੀ ਕਰੋ।", walkthroughRouteTitle: "ਆਪਣਾ ਰਸਤਾ ਵੇਖੋ", walkthroughRouteCopy: "ਨਕਸ਼ਾ ਅਤੇ ਨਿਰਦੇਸ਼ ਵੇਖੋ। ਤਿਆਰ ਹੋਣ 'ਤੇ ਜਾਣਕਾਰੀ ਪੂਰੀ ਕਰੋ।"
+      walkthroughHomeTitle: "ਆਵਾਜ਼ ਨਾਲ ਸ਼ੁਰੂ ਕਰੋ", walkthroughHomeCopy: "ਮਾਈਕ ਦਬਾ ਕੇ ਬੋਲੋ: ‘Railway station to Darbar Sahib।’ ਆਵਾਜ਼ ਨਾ ਚੱਲੇ ਤਾਂ ਹੇਠਾਂ ਲਿਖੋ।", walkthroughTypedCopy: "ਇੱਥੇ ਆਵਾਜ਼ ਉਪਲਬਧ ਨਹੀਂ। ਉੱਪਰ ਦਿੱਤੀ ਉਦਾਹਰਨ ਲਿਖ ਕੇ ਅੱਗੇ ਵਧੋ।", walkthroughVoiceTitle: "ਜਾਂਚੋ ਅਤੇ ਸਫ਼ਰ ਦਾ ਢੰਗ ਚੁਣੋ", walkthroughVoiceCopy: "ਲਿਖੇ ਸ਼ਬਦ ਅਤੇ ਮਿਲੀਆਂ ਥਾਵਾਂ ਵੇਖੋ, ਸਫ਼ਰ ਦਾ ਢੰਗ ਚੁਣੋ, ਫਿਰ ਪੁਸ਼ਟੀ ਕਰੋ।", walkthroughRouteTitle: "ਆਪਣਾ ਰਸਤਾ ਵੇਖੋ", walkthroughRouteCopy: "ਨਕਸ਼ਾ ਅਤੇ ਨਿਰਦੇਸ਼ ਵੇਖੋ। ਤਿਆਰ ਹੋਣ 'ਤੇ ਜਾਣਕਾਰੀ ਪੂਰੀ ਕਰੋ।"
     },
     roman: {
       welcomeEyebrow: "Kidhr vich tuhada swagat hai", welcomeTitle: "Tusi thaan dasso. Raah asi labhange.", languageDescription: "Chuno ki Kidhr kehri bhasha vich sune ate jawab deve.", continue: "Agge jao",
@@ -253,9 +253,9 @@ const onboardingCopy = {
       searchTitle: "Awaaz naal shuru karo", searchCopy: "Mic daba ke thavan de naa kudrati tareeke naal bolo. Agge jaan ton pehlan likhe shabd ate miliyan thavan vekho.",
       modeTitle: "Safar da dhang chuno", modeCopy: "Paidal, cycle, motorcycle, scooter, car jaan auto-rickshaw, jaan bus da sadak raah chuno.",
       routeTitle: "Raah vekho, phir shuru karo", routeCopy: "Map de nirdesh lain layi benati di pushti karo. Raah tiyaar hove tan shuru karo.",
-      exampleLabel: "Awaaz vali misaal", exampleCopy: "Is jaani-pachhaani thaan da naa bol ke azmao, phir safar da dhang chuno ate pushti karo.", exampleVoiceHint: "Bolo: ‘Railway station ton Darbar Sahib.’ Misaal hethaan likhan layi vi bhari hai.", exampleTypedHint: "Ithe awaaz raahi likhna uplabdh nahin. Misaal hethaan bhari hai.", closeGuide: "Jaankari band karo", tryExample: "Awaaz vali misaal azmao", planFromGuide: "Sidha raah labho", openGuide: "Kidhr kiven vartna hai",
+      exampleLabel: "Awaaz vali misaal", exampleCopy: "Is jaani-pachhaani thaan da naa bol ke azmao, phir safar da dhang chuno ate pushti karo.", exampleVoiceHint: "Is tarah bol ke vekho: ‘Railway station to Darbar Sahib.’", exampleTypedHint: "Ithe awaaz uplabdh nahin. Hethaan benati likho; misaal utte hai.", idleVoiceStatus: "Awaaz taiyaar hai. Bolo tan mic dabao, jaan hethaan benati likho.", transcriptExampleHint: "Misaal chahidi hai? Bolo: ‘Railway station to Darbar Sahib.’", contributeExampleHint: "Mod dass ke vekho: ‘Hall Gate te khabbe muro, phir agle chauraha tak jao.’", closeGuide: "Jaankari band karo", tryExample: "Awaaz vali misaal azmao", planFromGuide: "Sidha raah labho", openGuide: "Kidhr kiven vartna hai",
       walkthroughAriaLabel: "Guided walkthrough", walkthroughProgressLabel: "Walkthrough progress", walkthroughStepLabel: step => `KADAM ${step} / 3`, walkthroughExit: "Walkthrough ton bahar niklo", walkthroughFinish: "Walkthrough poora karo",
-      walkthroughHomeTitle: "Awaaz naal shuru karo", walkthroughHomeCopy: "Mic daba ke bolo: ‘Railway station ton Darbar Sahib.’ Awaaz na chale tan hethaan likho.", walkthroughTypedCopy: "Ithe awaaz uplabdh nahin, is karke misaal hethaan bhari hai. Agge jaan layi isnu submit karo.", walkthroughVoiceTitle: "Jaancho ate safar da dhang chuno", walkthroughVoiceCopy: "Likhe shabd ate miliyan thavan vekho, safar da dhang chuno, phir pushti karo.", walkthroughRouteTitle: "Apna raah vekho", walkthroughRouteCopy: "Map ate nirdesh vekho. Tiyaar hon te jaankari poori karo."
+      walkthroughHomeTitle: "Awaaz naal shuru karo", walkthroughHomeCopy: "Mic daba ke bolo: ‘Railway station to Darbar Sahib.’ Awaaz na chale tan hethaan likho.", walkthroughTypedCopy: "Ithe awaaz uplabdh nahin. Utte ditti misaal likh ke agge vadho.", walkthroughVoiceTitle: "Jaancho ate safar da dhang chuno", walkthroughVoiceCopy: "Likhe shabd ate miliyan thavan vekho, safar da dhang chuno, phir pushti karo.", walkthroughRouteTitle: "Apna raah vekho", walkthroughRouteCopy: "Map ate nirdesh vekho. Tiyaar hon te jaankari poori karo."
     }
   }
 };
@@ -343,6 +343,16 @@ function updateOnboardingCopy() {
   $("#guide-step-route-copy").textContent = copy.routeCopy;
   $("#guide-example-label").textContent = copy.exampleLabel;
   $("#guide-example-copy").textContent = copy.exampleCopy;
+  $("#home-voice-example").textContent = copy.exampleVoiceHint;
+  $("#transcript-voice-example").textContent = copy.transcriptExampleHint;
+  $("#contribute-voice-example").textContent = copy.contributeExampleHint;
+  const homeVoiceStatus = $("#home-voice-status");
+  if (!["listening", "processing", "ready", "denied", "error"].includes(homeVoiceStatus.dataset.state)) {
+    const voiceAvailable = !$("#home-mic").disabled;
+    homeVoiceStatus.textContent = voiceAvailable ? copy.idleVoiceStatus : copy.exampleTypedHint;
+    homeVoiceStatus.classList.toggle("error", !voiceAvailable);
+    homeVoiceStatus.dataset.state = voiceAvailable ? "idle" : "unsupported";
+  }
   $("#guide-close").textContent = copy.closeGuide;
   $("#guide-sample").textContent = copy.tryExample;
   $("#guide-plan").textContent = copy.planFromGuide;
@@ -421,24 +431,29 @@ function endGuidedWalkthrough({ restoreFocus = true } = {}) {
 }
 
 function startGuidedWalkthrough() {
-  const sampleRequest = "Railway station ton Darbar Sahib";
-  state.walkthroughActive = true;
-  $("#find-input").value = sampleRequest;
-  showView("home");
-  const copy = currentOnboardingCopy();
-  const voiceAvailable = !$("#home-mic").disabled;
-  $("#home-voice-status").textContent = voiceAvailable ? copy.exampleVoiceHint : copy.exampleTypedHint;
-  (voiceAvailable ? $("#home-mic") : $("#find-input")).focus();
+  prepareVoiceHandoff({ guided: true });
 }
 
 function startGuideExample() {
-  const sampleRequest = "Railway station ton Darbar Sahib";
   closeProductTour({ restoreFocus: false });
-  $("#find-input").value = sampleRequest;
+  prepareVoiceHandoff();
+}
+
+function prepareVoiceHandoff({ guided = false } = {}) {
+  state.walkthroughActive = guided;
+  state.walkthroughStep = guided ? 1 : 0;
+  $("#walkthrough-coach").hidden = !guided;
+  const input = $("#find-input");
+  input.value = "";
+  setFieldError(input, $("#find-error"));
+  parseRequest("", { announce: false, navigate: false });
   showView("home");
   const copy = currentOnboardingCopy();
   const voiceAvailable = !$("#home-mic").disabled;
-  $("#home-voice-status").textContent = voiceAvailable ? copy.exampleVoiceHint : copy.exampleTypedHint;
+  const status = $("#home-voice-status");
+  status.textContent = voiceAvailable ? copy.idleVoiceStatus : copy.exampleTypedHint;
+  status.classList.toggle("error", !voiceAvailable);
+  status.dataset.state = voiceAvailable ? "idle" : "unsupported";
   (voiceAvailable ? $("#home-mic") : $("#find-input")).focus();
 }
 
@@ -1812,8 +1827,7 @@ function bindEvents() {
   $("#welcome-back-button").addEventListener("click", () => setWelcomeStage("language"));
   $("#welcome-plan-button").addEventListener("click", () => {
     finishFirstRun();
-    showView("home");
-    $("#home-mic").focus();
+    prepareVoiceHandoff();
   });
   $("#welcome-tour-button").addEventListener("click", () => {
     finishFirstRun();
@@ -1828,8 +1842,7 @@ function bindEvents() {
   $("#guide-sample").addEventListener("click", startGuideExample);
   $("#guide-plan").addEventListener("click", () => {
     closeProductTour({ restoreFocus: false });
-    showView("home");
-    $("#home-mic").focus();
+    prepareVoiceHandoff();
   });
   $("#walkthrough-exit").addEventListener("click", () => endGuidedWalkthrough());
   $("#walkthrough-finish").addEventListener("click", () => endGuidedWalkthrough());
