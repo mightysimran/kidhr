@@ -15,7 +15,7 @@ This repository contains the first interactive PWA prototype. It demonstrates th
 | Amritsar product experience | Interactive prototype |
 | Responsive layouts | Implemented for phone, tablet, and desktop |
 | Voice input and spoken replies | Implemented through browser speech APIs |
-| Railway Station to Darbar Sahib journey | Demonstrable end to end |
+| Optional first-run guide and sample request | Implemented |
 | Live route geometry | Loaded from a public OSM-based router for the selected mode when available |
 | Contributions and reviews | Browser-local prototype |
 | Shared community database | Planned |
@@ -26,7 +26,7 @@ This repository contains the first interactive PWA prototype. It demonstrates th
 
 - [Why kidhr exists](#why-kidhr-exists)
 - [How the experience works](#how-the-experience-works)
-- [Try the complete demo](#try-the-complete-demo)
+- [First-run guide and sample request](#first-run-guide-and-sample-request)
 - [What the first build includes](#what-the-first-build-includes)
 - [Technology and architecture](#technology-and-architecture)
 - [Project structure](#project-structure)
@@ -68,16 +68,29 @@ flowchart LR
 
 The route preview and navigation flow only draw geometry returned by the routing service for the selected mode. When routing is unavailable, the app keeps the written cues and reports the limitation instead of drawing a guessed line. Bus mode requests road directions, not timetable-based transit.
 
-## Try the complete demo
+## First-run guide and sample request
 
-The strongest first-build path starts with this mixed Punjabi-English request:
+On first use, choose a reply language, then choose how to learn:
+
+- **Walk me through an example** starts a hands-on, voice-first walkthrough. A small progress coach stays visible as you speak, review the transcript and places, choose a travel mode, and inspect the route preview. Exit at any time or finish from the route preview.
+- **Read quick instructions** opens a self-paced guide. Its closing actions let you try the voice example or plan a route on your own.
+- **Plan a route instead** skips onboarding and opens Home directly.
+
+The self-paced instructions are available later from **How to use kidhr** on Home.
+
+There are two ways to request a route by voice or text:
+
+- **Name one destination**, such as `Darbar Sahib`. Kidhr treats that place as where you want to go and uses your current location as the starting point. Review the interpretation, choose how you are travelling, and confirm. Kidhr asks for location access only after confirmation. If access is denied or unavailable, your destination stays in the request and you can enter a starting landmark instead.
+- **Name both places**, such as `Railway Station to Darbar Sahib` or `from Railway Station to Darbar Sahib`. Kidhr reads the start and destination from the request. Review both, choose how you are travelling, and confirm. Any place not already matched is searched after confirmation.
+
+The guided and self-paced paths can use this two-place example request:
 
 ```text
-Railway station ton Darbar Sahib
+Railway station to Darbar Sahib
 ```
 
-1. Open Home and submit the request by typing it or holding the microphone control.
-2. Review the editable transcript and recognized landmarks.
+1. Home leaves the request field blank, shows an example for either form, and focuses the microphone. Tap it and say `Darbar Sahib` to use your current location as the start, or say `Railway station to Darbar Sahib` to name both places. You can also type either form. If you read the instructions first, choose **Try the voice example** to reach Home without guided prompts.
+2. Review the editable transcript and how kidhr interpreted the request. For one place, it is the destination; for two, check the starting place and destination.
 3. Notice that `Darbar Sahib` resolves to the mapped Harmandir Sahib place.
 4. Choose a travel mode and confirm the request to open Route Preview.
 5. Wait for matching route geometry or read the visible fallback status.
@@ -86,7 +99,7 @@ Railway station ton Darbar Sahib
 8. Open Verify to see why route authors cannot approve their own claims.
 9. Search Landmark Memory for `Golden Temple`, `Town Hall`, or `Gandhi Gate`.
 
-This journey demonstrates the product idea without requiring an account, API key, or database setup.
+Speaking either request opens transcript review only after voice recognition, keeping voice as the first interaction. Example prompts also appear beside the transcript re-record and route-contribution microphones. Both request forms use the same mode selection and live routing flow as any other trip; the sample has no saved route geometry or special instructions.
 
 ## Product principles represented in the prototype
 
@@ -107,7 +120,7 @@ This journey demonstrates the product idea without requiring an account, API key
 - Editable transcripts and alternative recognized phrases
 - Spoken and visible feedback for voice actions
 - Alias resolution for names such as `Darbar Sahib` and `Golden Temple`
-- A curated Railway Station to Harmandir Sahib demonstration journey
+- An optional first-run guide with a sample request shortcut
 - Mode-specific routing for walking, bicycle, motorcycle, scooter, car/auto-rickshaw, and bus road routes
 - Step-by-step landmark navigation with repeat, next/finish, pause, stop, and wrong-route controls
 - Route sharing through the Web Share API or WhatsApp
@@ -303,7 +316,7 @@ The first build stores pilot state in browser `localStorage`.
 | `kidhr-lang` | Selected reply language |
 | `kidhr-script` | Selected writing system |
 | `kidhr-user` | Random local browser identifier |
-| `kidhr-welcomed` | First-use completion |
+| `kidhr-welcomed` | First-run guide choice completed |
 | `kidhr-large-text` | Large-text preference |
 | `kidhr-claims` | Locally contributed route claims |
 | `kidhr-reviews` | Reviews submitted from the browser |
@@ -322,9 +335,9 @@ When voice recognition is unsupported or permission is denied, the interface kee
 
 ## Maps and routing behavior
 
-Known landmarks use their seeded map coordinates. Other typed origin and destination names are searched in OpenStreetMap within the Amritsar area. When a search returns multiple matches, the user chooses the correct pins before routing. The traveler selects Walk, Bicycle, Motorcycle, Scooter/moped, Car/auto-rickshaw, or Bus (road route); the selected Valhalla costing profile (`pedestrian`, `bicycle`, `motorcycle`, `motor_scooter`, `auto`, or `bus`) is used for geometry and turn instructions. Bus mode does not include public-transit schedules. The Railway Station to Harmandir Sahib journey remains a curated walking demo route.
+Known landmarks use their seeded map coordinates. Other typed origin and destination names are searched in OpenStreetMap within the Amritsar area. When a search returns multiple matches, the user chooses the correct pins before routing. The traveler selects Walk, Bicycle, Motorcycle, Scooter/moped, Car/auto-rickshaw, or Bus (road route); the selected Valhalla costing profile (`pedestrian`, `bicycle`, `motorcycle`, `motor_scooter`, `auto`, or `bus`) is used for geometry and turn instructions. Bus mode does not include public-transit schedules. Every trip, including the sample request in the optional guide, uses the same live routing flow for the confirmed endpoints and selected mode.
 
-The application draws a path only after the routing service returns mapped geometry. If live routing fails, it clearly reports that no path was drawn; the curated demo can still show its stored text directions. If place search fails or returns no match, the request stays visible so the user can edit it or contribute the place. The app does not invent entrances or route geometry.
+The application draws a path only after the routing service returns mapped geometry. If live routing fails, it clearly reports that no path was drawn and offers a retry. If place search fails or returns no match, the request stays visible so the user can edit it or contribute the place. The app does not invent entrances or route geometry.
 
 Public routing and tile services can be unavailable or rate-limited. A production deployment should use a supported routing provider or a maintained Amritsar routing service with appropriate capacity and usage terms. Vehicle restrictions and route suitability depend on the selected profile and the available OpenStreetMap access data.
 
@@ -361,7 +374,7 @@ The following capabilities are outside the current first build.
 - Real independent multi-user verification
 - GPS progress tracking and off-route detection
 - Background navigation and reliable wake-lock handling
-- A full Amritsar landmark and curated-route dataset
+- Field-validated Amritsar landmarks and route cues
 - Production monitoring and analytics
 
 The interface demonstrates contribution and verification behavior locally. It does not claim that a local vote makes a route Community Verified.
@@ -390,7 +403,7 @@ The roadmap below describes a practical path from this interaction prototype to 
 - Replace hard-coded request matching with a tested structured intent parser.
 - Add focused ambiguity choices for places with similar names.
 - Expand verified Amritsar landmarks and multilingual aliases from traceable map sources.
-- Add more curated journeys only after checking geometry for each supported travel mode and confirming its landmark cues.
+- Add field-verified landmark cues through a shared data model that works across supported routes and modes.
 - Add automated interaction and responsive-layout tests.
 - Move CDN assets into a controlled build or approved hosting setup where appropriate.
 
@@ -470,7 +483,7 @@ Confirm the app is running through a local HTTP server and that `styles.css` ret
 
 ### The route line does not appear
 
-The public Valhalla endpoint may be unavailable, rate-limited, or unable to return a route for the selected mode. The curated walking demo keeps its stored text directions visible, while other requests offer a route retry. Do not replace missing geometry with a hand-drawn path.
+The public Valhalla endpoint may be unavailable, rate-limited, or unable to return a route for the selected mode. All requests show the same retry path when routing fails. Do not replace missing geometry with a hand-drawn path.
 
 ### A contribution disappeared
 
