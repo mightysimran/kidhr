@@ -47,4 +47,11 @@ for (const recoveryAction of ["Repeat current instruction", "Go back to previous
 if (!html.includes("Automatic rerouting is not available in this prototype")) throw new Error("Missing honest rerouting limitation.");
 if (!app.includes('state.navStep === 0') || !app.includes('state.navStep -= 1')) throw new Error("Recovery must handle first and later route steps.");
 if (!app.includes("Location permission was denied") || !app.includes("Location is unavailable right now")) throw new Error("Recovery location failures must preserve other actions.");
+for (const field of ["type", "routeRef", "content", "provenance", "verificationStatus", "timestamp"]) {
+  if (!app.includes(`${field}:`)) throw new Error(`Prototype knowledge record is missing ${field}.`);
+}
+if (!html.includes("Prototype community note") || !app.includes('verificationStatus === "approved"')) throw new Error("Approved prototype knowledge must appear on the flagship route.");
+if (!html.includes("PROTOTYPE COMMUNITY CHECK") || !html.includes("PROTOTYPE LANDMARK MEMORY") || !app.includes("PROTOTYPE MEMORY")) throw new Error("Seeded community content must be labelled as prototype data.");
+if (!app.includes('`${memory.length} places remembered`')) throw new Error("Remembered-place count must derive from the rendered memory source.");
+if (!app.includes("data-unknown-phrase") || !app.includes('dataset.unknownPhrase')) throw new Error("Unknown Memory searches must carry their phrase into Teach.");
 console.log("PASS: JavaScript syntax and all seven reachable screens verified.");
