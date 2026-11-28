@@ -117,9 +117,11 @@
             <aside class="route-panel card">
               <div class="route-summary"><div><strong id="route-distance">—</strong><span>Distance</span></div><div><strong id="route-time">—</strong><span>Walking</span></div><div><strong id="route-summary-cues">—</strong><span>Route steps</span></div></div>
               <p class="route-status" id="route-status">Checking mapped walking streets…</p>
+              <div class="route-warning" id="route-warning" role="alert" hidden><strong>Stairs before you start</strong><p id="route-warning-text"></p></div>
+              <div class="route-note" id="route-endpoint-note" hidden><strong>Endpoint precision</strong><p>OSM identifies the station and shrine, but this prototype has not verified a named station exit or a specific pedestrian entrance. Follow the mapped route only to the mapped place pins.</p></div>
               <div id="place-choices" class="place-choices" aria-live="polite"></div>
               <ol id="preview-steps" class="steps" hidden></ol>
-              <div class="route-note" id="route-note" hidden><strong>Local note</strong><p>Hall Bazaar can be crowded in the evening. Follow pedestrian signs near the heritage street.</p></div>
+              <div class="route-note" id="route-note" hidden><strong>Guidance sources</strong><p>Turn geometry and fallback instructions come from the mapped pedestrian route. Hathi Gate guidance appears only when that returned geometry passes the mapped OSM landmark. No verified crowd or accessibility note is available.</p></div>
               <p class="map-attribution">Place search and route data © OpenStreetMap contributors.</p>
               <div class="button-row"><button class="btn secondary" id="share-route" aria-describedby="route-action-help" disabled>Share</button><button class="btn primary" id="start-navigation" aria-describedby="route-action-help" disabled>Open route steps</button></div>
               <p class="action-help" id="route-action-help">A mapped route must load before these actions are available.</p>

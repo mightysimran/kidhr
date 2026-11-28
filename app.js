@@ -1,8 +1,8 @@
 const places = [
-  { name: "Harmandir Sahib", alias: "Darbar Sahib · Golden Temple · स्वर्ण मंदिर · गोल्डन टेंपल · दरबार साहिब · ਹਰਿਮੰਦਰ ਸਾਹਿਬ · ਦਰਬਾਰ ਸਾਹਿਬ · ਸੁਨਹਿਰੀ ਮੰਦਰ · ਗੋਲਡਨ ਟੈਂਪਲ", icon: "ੴ", lat: 31.6200, lng: 74.8765 },
+  { name: "Harmandir Sahib", alias: "Shri Harmandir Sahib · Darbar Sahib · Golden Temple · स्वर्ण मंदिर · गोल्डन टेंपल · दरबार साहिब · ਹਰਿਮੰਦਰ ਸਾਹਿਬ · ਦਰਬਾਰ ਸਾਹਿਬ · ਸੁਨਹਿਰੀ ਮੰਦਰ · ਗੋਲਡਨ ਟੈਂਪਲ", icon: "ੴ", lat: 31.6199787, lng: 74.8765281, osmType: "way", osmId: 705233057 },
   { name: "Jallianwala Bagh", alias: "Jallianwala wala bagh · जलियांवाला बाग · जालियांवाला बाग · ਜਲ੍ਹਿਆਂਵਾਲਾ ਬਾਗ", icon: "J", lat: 31.6206, lng: 74.8806 },
   { name: "Hall Gate", alias: "Gandhi Gate · हॉल गेट · गांधी गेट · ਹਾਲ ਗੇਟ · ਗਾਂਧੀ ਗੇਟ", icon: "H", lat: 31.6288, lng: 74.8727 },
-  { name: "Amritsar Railway Station", alias: "Railway station · रेलवे स्टेशन · अमृतसर रेलवे स्टेशन · ਰੇਲਵੇ ਸਟੇਸ਼ਨ · ਅੰਮ੍ਰਿਤਸਰ ਰੇਲਵੇ ਸਟੇਸ਼ਨ", icon: "R", lat: 31.6338, lng: 74.8673 },
+  { name: "Amritsar Railway Station", alias: "Amritsar Junction · Railway Station · Station · रेलवे स्टेशन · अमृतसर रेलवे स्टेशन · ਰੇਲਵੇ ਸਟੇਸ਼ਨ · ਅੰਮ੍ਰਿਤਸਰ ਰੇਲਵੇ ਸਟੇਸ਼ਨ", icon: "R", lat: 31.6332129, lng: 74.8671432, osmType: "node", osmId: 2669084974 },
   { name: "Akal Takht", alias: "Sri Akal Takht Sahib · अकाल तख्त · श्री अकाल तख्त साहिब · ਅਕਾਲ ਤਖ਼ਤ · ਸ੍ਰੀ ਅਕਾਲ ਤਖ਼ਤ ਸਾਹਿਬ", icon: "A", lat: 31.6196, lng: 74.8760 },
   { name: "Partition Museum", alias: "Town Hall museum · विभाजन संग्रहालय · टाउन हॉल संग्रहालय · ਵੰਡ ਅਜਾਇਬ ਘਰ · ਟਾਊਨ ਹਾਲ ਅਜਾਇਬ ਘਰ", icon: "P", lat: 31.6254, lng: 74.8794 },
   { name: "Durgiana Temple", alias: "Durgiana Mandir · दुर्गियाना मंदिर · ਦੁਰਗਿਆਣਾ ਮੰਦਰ", icon: "D", lat: 31.6294, lng: 74.8661 }
@@ -32,17 +32,18 @@ const memory = [
   { type: "ALSO CALLED", was: "Golden Temple", now: "Harmandir Sahib", note: "English name commonly used by visitors." },
   { type: "OLD NAME", was: "Gandhi Gate", now: "Hall Gate", note: "The historic gateway is still commonly described with both names." },
   { type: "LOCAL REFERENCE", was: "Town Hall", now: "Partition Museum", note: "The museum is located in Amritsar's historic Town Hall complex." },
-  { type: "LOCAL NAME", was: "Station", now: "Amritsar Junction", note: "Locals often shorten the railway station name in spoken directions." },
+  { type: "ALSO CALLED", was: "Amritsar Junction / Station", now: "Amritsar Railway Station", note: "These names resolve to the same mapped railway station record." },
   { type: "NEARBY REFERENCE", was: "Jallianwala wala bagh", now: "Jallianwala Bagh", note: "Colloquial phrasing connected to the current mapped memorial." }
 ];
 
-const routeSteps = [
-  { title: "Walk towards Hall Gate", detail: "Continue on the mapped walking route for about 450 metres." },
-  { title: "Pass through Hall Gate", detail: "Enter the old city and continue towards Hall Bazaar." },
-  { title: "Continue along Hall Bazaar", detail: "Stay on the pedestrian route through the market." },
-  { title: "Follow signs for Heritage Street", detail: "Continue towards Jallianwala Bagh and the pedestrian plaza." },
-  { title: "Arrive near Darbar Sahib", detail: "Use the signed public entrance shown on the mapped route." }
-];
+const routeSteps = [];
+const flagshipRoute = {
+  origin: "Amritsar Railway Station",
+  destination: "Harmandir Sahib",
+  landmarks: [
+    { name: "Hathi Gate", lat: 31.6280343, lng: 74.8704049, osmType: "way", osmId: 1482232511, maxDistanceMetres: 80 }
+  ]
+};
 const GEOCODER_SEARCH_ENDPOINT = "https://nominatim.openstreetmap.org/search";
 const PAUSED_NAVIGATION_KEY = "kidhr-paused-navigation";
 
@@ -464,14 +465,59 @@ function renderRouteSteps(steps) {
     const content = document.createElement("span");
     const title = document.createElement("strong");
     const detail = document.createElement("small");
+    const source = document.createElement("small");
+    source.className = "step-source";
+    source.textContent = step.source || "Mapped route data";
     title.textContent = step.title;
     detail.textContent = step.detail;
-    content.append(title, detail);
+    content.append(title, detail, source);
     item.append(content);
     list.append(item);
   });
   list.hidden = steps.length === 0;
   $("#route-summary-cues").textContent = `${steps.length}`;
+}
+
+function distanceMetres([lat1, lng1], [lat2, lng2]) {
+  const radians = value => value * Math.PI / 180;
+  const dLat = radians(lat2 - lat1);
+  const dLng = radians(lng2 - lng1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(radians(lat1)) * Math.cos(radians(lat2)) * Math.sin(dLng / 2) ** 2;
+  return 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function enrichFlagshipSteps(maneuvers, coordinates) {
+  const steps = maneuvers.map(maneuver => ({
+    title: maneuver.instruction || "Continue along the mapped route",
+    detail: maneuver.length > 0 ? `For ${(maneuver.length * 1000 < 100 ? `${Math.round(maneuver.length * 1000)} m` : `${maneuver.length.toFixed(1)} km`)}.` : "",
+    source: "Mapped route data"
+  }));
+  flagshipRoute.landmarks.forEach(landmark => {
+    let nearest = { index: -1, distance: Infinity };
+    coordinates.forEach((coordinate, index) => {
+      const distance = distanceMetres(coordinate, [landmark.lat, landmark.lng]);
+      if (distance < nearest.distance) nearest = { index, distance };
+    });
+    if (nearest.distance > landmark.maxDistanceMetres) return;
+    const maneuverIndex = maneuvers.findIndex(maneuver => maneuver.begin_shape_index <= nearest.index && maneuver.end_shape_index >= nearest.index);
+    if (maneuverIndex < 0 || !steps[maneuverIndex]) return;
+    const mappedFallback = steps[maneuverIndex].title;
+    steps[maneuverIndex] = {
+      title: `Walk toward ${landmark.name}`,
+      detail: `Prototype landmark knowledge (OSM ${landmark.osmType} ${landmark.osmId}). Mapped fallback: ${mappedFallback}${steps[maneuverIndex].detail ? ` ${steps[maneuverIndex].detail}` : ""}`,
+      source: "Prototype landmark knowledge + mapped fallback"
+    };
+  });
+  return steps;
+}
+
+function renderRouteDisclosure({ curated, maneuvers = [] }) {
+  const stairManeuvers = maneuvers.filter(maneuver => maneuver.type === 40 || /\bstairs?\b/i.test(maneuver.instruction || ""));
+  $("#route-warning").hidden = stairManeuvers.length === 0;
+  $("#route-warning-text").textContent = stairManeuvers.length
+    ? `This mapped route includes ${stairManeuvers.length} stair ${stairManeuvers.length === 1 ? "segment" : "segments"}. No accessible alternative has been returned.`
+    : "";
+  $("#route-endpoint-note").hidden = !curated;
 }
 
 function decodeRouteShape(encoded) {
@@ -617,6 +663,8 @@ async function loadMappedRoute() {
   setRouteActions({ reason: "Checking mapped walking streets before enabling route actions." });
   $("#preview-steps").hidden = true;
   $("#route-note").hidden = true;
+  $("#route-warning").hidden = true;
+  $("#route-endpoint-note").hidden = true;
   $("#route-title").textContent = `${endpointLabel(origin, "origin")} to ${endpointLabel(destination, "destination")}`;
   $("#route-description").textContent = "Pedestrian route and turn instructions from mapped OpenStreetMap streets.";
   $("#route-key-start").textContent = endpointLabel(origin, "origin");
@@ -624,7 +672,7 @@ async function loadMappedRoute() {
   if (state.originContext || state.destinationContext) {
     $("#route-description").textContent = `Mapped walking route to the landmark anchors. Request context: ${[state.originContext, state.destinationContext].filter(Boolean).join(" → ")}.`;
   }
-  const curated = origin.name === "Amritsar Railway Station" && destination.name === "Harmandir Sahib";
+  const curated = origin.name === flagshipRoute.origin && destination.name === flagshipRoute.destination;
   $("#route-badge").textContent = curated ? "◆ Curated route" : "OpenStreetMap walking route";
   $("#route-badge").className = curated ? "verified-badge" : "state-pill";
   const request = {
@@ -656,9 +704,11 @@ async function loadMappedRoute() {
     state.routeInstructionLanguage = instructionLanguage;
     const maneuverSteps = maneuvers.map(maneuver => ({
           title: maneuver.instruction || "Continue along the mapped route",
-          detail: maneuver.length > 0 ? `For ${(maneuver.length * 1000 < 100 ? `${Math.round(maneuver.length * 1000)} m` : `${maneuver.length.toFixed(1)} km`)}.` : ""
+          detail: maneuver.length > 0 ? `For ${(maneuver.length * 1000 < 100 ? `${Math.round(maneuver.length * 1000)} m` : `${maneuver.length.toFixed(1)} km`)}.` : "",
+          source: "Mapped route data"
         }));
-    state.activeRouteSteps = maneuverSteps.length ? maneuverSteps : curated ? flowText("curatedSteps") : [];
+    state.activeRouteSteps = maneuverSteps.length ? (curated ? enrichFlagshipSteps(maneuvers, coordinates) : maneuverSteps) : [];
+    renderRouteDisclosure({ curated, maneuvers });
     renderRouteSteps(state.activeRouteSteps);
     $("#route-distance").textContent = `${summary.length.toFixed(1)} km`;
     $("#route-time").textContent = `${Math.max(1, Math.round(summary.time / 60))} min`;
@@ -676,15 +726,16 @@ async function loadMappedRoute() {
     if (requestId !== state.routeRequestId) return;
     const networkFailure = error instanceof TypeError;
     if (curated) {
-      state.activeRouteSteps = flowText("curatedSteps");
+      state.activeRouteSteps = [];
       state.routeInstructionLanguage = preferredSpeechLanguage();
       renderRouteSteps(state.activeRouteSteps);
       $("#route-status").textContent = networkFailure
-        ? "The routing service could not connect. Stored text directions are available, but no route line is shown."
-        : "Live routing is unavailable. Stored text directions are available, but no route line is shown.";
-      $("#route-badge").textContent = "Curated text directions";
+        ? "The routing service could not connect. No route line or navigation steps are shown."
+        : "Live routing is unavailable. No route line or navigation steps are shown.";
+      $("#route-badge").textContent = "Mapped route unavailable";
       $("#route-note").hidden = false;
-      setRouteActions({ canStart: true, reason: "Stored curated text steps are available; sharing is disabled because no mapped route loaded." });
+      renderRouteDisclosure({ curated });
+      setRouteActions({ reason: "No mapped route loaded, so navigation and sharing are disabled." });
     } else {
       $("#route-status").textContent = networkFailure ? flowText("networkRoute") : flowText("routeUnavailable");
       $("#route-badge").textContent = networkFailure ? "Network failure" : "Routing unavailable";

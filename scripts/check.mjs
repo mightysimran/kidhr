@@ -24,4 +24,21 @@ for (const requiredFlowCopy of ["नक्शे की पैदल सड़क�
   if (!app.includes(requiredFlowCopy)) throw new Error(`Missing flagship multilingual copy: ${requiredFlowCopy}`);
 }
 if (!app.includes("speechSynthesis.getVoices()")) throw new Error("TTS must prefer a voice matching the selected language.");
+for (const alias of ["Amritsar Junction", "Railway Station", "Darbar Sahib", "Golden Temple"]) {
+  if (!app.includes(alias)) throw new Error(`Missing canonical flagship alias: ${alias}`);
+}
+for (const flagshipRequirement of [
+  "enrichFlagshipSteps(maneuvers, coordinates)",
+  "Prototype landmark knowledge + mapped fallback",
+  "Mapped route data",
+  "maneuver.type === 40",
+  "No accessible alternative has been returned",
+  "state.navigationStatus = \"active\"",
+  "state.navigationStatus = \"arrived\""
+]) {
+  if (!app.includes(flagshipRequirement)) throw new Error(`Missing flagship route behavior: ${flagshipRequirement}`);
+}
+for (const routeDisclosure of ["Stairs before you start", "Endpoint precision", "No verified crowd or accessibility note is available"]) {
+  if (!html.includes(routeDisclosure)) throw new Error(`Missing route disclosure: ${routeDisclosure}`);
+}
 console.log("PASS: JavaScript syntax and all seven reachable screens verified.");
