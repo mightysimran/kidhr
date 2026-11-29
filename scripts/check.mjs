@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
 const css = await readFile(new URL("../styles.css", import.meta.url), "utf8");
-const requiredScreens = ["home", "voice", "route", "navigate", "contribute", "verify", "memory"];
+const requiredScreens = ["home", "places", "voice", "route", "navigate", "contribute", "verify", "memory"];
 const missing = requiredScreens.filter(screen => !html.includes(`data-screen="${screen}"`));
 if (missing.length) throw new Error(`Missing screens: ${missing.join(", ")}`);
 if (html.includes('data-view="voice"')) throw new Error("Voice review must not be a standalone navigation destination.");
@@ -97,10 +97,10 @@ for (const modalRequirement of ['role="dialog"', 'aria-modal="true"', 'aria-desc
 if (!app.includes('$(".app-shell").inert = true') || !app.includes('$(".modal-card").focus()')) throw new Error("Onboarding must isolate the app and receive focus.");
 if (!html.includes('id="large-text-btn" aria-pressed="false"') || !app.includes('setAttribute("aria-pressed", String(enabled))')) throw new Error("Large Text must expose its on/off state.");
 if (!app.includes('setAttribute("aria-current", "page")')) throw new Error("Selected navigation must expose its current-page state.");
-for (const accessibilityCopy of ["Search Landmark Memory", "Start route", "Popular in Amritsar", "More examples", "Install kidhr"]) {
+for (const accessibilityCopy of ["Search Landmark Memory", "Start route", "Prominent local places", "More examples", "Install kidhr"]) {
   if (!html.toLocaleLowerCase().includes(accessibilityCopy.toLocaleLowerCase())) throw new Error(`Missing submission-readiness copy: ${accessibilityCopy}`);
 }
 if (!app.includes("title: markerLabel, alt: markerLabel")) throw new Error("Map endpoint markers must have accessible labels.");
 if (!html.includes('id="preview-steps-disclosure"') || !app.includes("disclosure.open = false")) throw new Error("Complete route steps must be collapsible by default.");
 if (!app.includes('window.addEventListener("beforeinstallprompt"') || !html.includes('id="install-btn" hidden')) throw new Error("Install control must only appear when installation is available.");
-console.log("PASS: JavaScript syntax and all seven reachable screens verified.");
+console.log("PASS: JavaScript syntax and all eight reachable screens verified.");

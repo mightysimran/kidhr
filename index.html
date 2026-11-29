@@ -61,6 +61,7 @@
       <a class="brand" href="#home" data-view-link="home"><span class="brand-pin">k</span><span>kidhr<small>Amritsar pilot</small></span></a>
       <nav class="side-nav" aria-label="Main navigation">
         <button data-view="home" class="active" aria-current="page"><span>⌂</span> Find a place</button>
+        <button data-view="places"><span>⌕</span> Places in Amritsar</button>
         <button data-view="route"><span>⌁</span> Route preview</button>
         <button data-view="navigate"><span>⌖</span> Navigate</button>
         <button data-view="contribute"><span>＋</span> Teach a route</button>
@@ -111,7 +112,7 @@
               <button class="text-btn home-guide-link" id="open-guide" type="button">How to use kidhr</button>
             </div>
             <aside class="nearby-panel">
-              <div class="section-heading"><div><p class="eyebrow">POPULAR IN AMRITSAR</p><h2>Places people ask for</h2></div><button class="text-btn" data-view="memory">See memory</button></div>
+              <div class="section-heading"><div><p class="eyebrow">PROMINENT LOCAL PLACES</p><h2>Places people know</h2></div><button class="text-btn" data-view="places">Browse places</button></div>
               <div id="nearby-list" class="nearby-list"></div>
             </aside>
           </div>
@@ -120,6 +121,19 @@
             <div class="prompt-grid" id="prompt-grid"></div>
             <button class="text-btn more-examples" id="more-examples" type="button" aria-expanded="false" aria-controls="prompt-grid">More examples</button>
           </div>
+        </section>
+
+        <section class="view" data-screen="places" aria-labelledby="places-title">
+          <div class="page-head memory-head">
+            <div><p class="eyebrow">PROMINENT AMRITSAR PLACES</p><h1 id="places-title">Places in Amritsar</h1><p>A curated starter set of major landmarks, campuses, parks, and destinations. Community contributions and verification are planned for a future version.</p><p class="place-directory-sources"><a href="https://amritsar.nic.in/tourist-places/" target="_blank" rel="noopener">District tourist places</a> · <a href="https://amritsar.nic.in/public-utility-category/universities/" target="_blank" rel="noopener">District colleges and universities</a> · <a href="https://online.gndu.ac.in/punjabi/pdf/affcolleges.pdf" target="_blank" rel="noopener">GNDU affiliated colleges</a> · Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></p></div>
+            <label class="search-box"><span aria-hidden="true">⌕</span><span class="sr-only">Search prominent Amritsar places</span><input id="places-search" type="search" aria-controls="places-list" placeholder="Search landmarks, campuses, parks…"></label>
+          </div>
+          <div class="place-directory-summary">
+            <strong id="places-count" role="status" aria-live="polite">43 prominent places</strong>
+            <div class="place-directory-selection"><p id="places-start-status" aria-live="polite">Choose a destination to start from your current location, or set a start first for a from-to route.</p><button class="text-btn" id="clear-catalog-start" type="button" hidden>Clear start</button></div>
+          </div>
+          <div class="place-directory-list" id="places-list" aria-label="Prominent places in Amritsar"></div>
+          <p class="place-directory-empty" id="places-empty" role="status" hidden>No curated places match that search. Try another name or search from Find a place.</p>
         </section>
 
         <section class="view" data-screen="voice" aria-labelledby="voice-title">
@@ -250,12 +264,13 @@
       </main>
 
       <nav class="bottom-nav" aria-label="Mobile navigation">
-        <button data-view="home" class="active" aria-current="page"><span>⌂</span>Find</button><button data-view="route"><span>⌁</span>Route</button><button data-view="contribute"><span>＋</span>Teach</button><button data-view="verify"><span>✓</span>Verify</button><button data-view="memory"><span>◫</span>Memory</button>
+        <button data-view="home" class="active" aria-current="page"><span>⌂</span>Find</button><button data-view="places"><span>⌕</span>Places</button><button data-view="route"><span>⌁</span>Route</button><button data-view="contribute"><span>＋</span>Teach</button><button data-view="verify"><span>✓</span>Verify</button><button data-view="memory"><span>◫</span>Memory</button>
       </nav>
     </div>
   </div>
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/amritsar-places.js" defer></script>
   <script src="/app.js" defer></script>
 </body>
 </html>

@@ -1,12 +1,9 @@
-const places = [
-  { name: "Harmandir Sahib", alias: "Shri Harmandir Sahib · Darbar Sahib · Golden Temple · स्वर्ण मंदिर · गोल्डन टेंपल · दरबार साहिब · ਹਰਿਮੰਦਰ ਸਾਹਿਬ · ਦਰਬਾਰ ਸਾਹਿਬ · ਸੁਨਹਿਰੀ ਮੰਦਰ · ਗੋਲਡਨ ਟੈਂਪਲ", icon: "ੴ", lat: 31.6199787, lng: 74.8765281, osmType: "way", osmId: 705233057 },
-  { name: "Jallianwala Bagh", alias: "Jallianwala wala bagh · जलियांवाला बाग · जालियांवाला बाग · ਜਲ੍ਹਿਆਂਵਾਲਾ ਬਾਗ", icon: "J", lat: 31.6206, lng: 74.8806 },
-  { name: "Hall Gate", alias: "Gandhi Gate · हॉल गेट · गांधी गेट · ਹਾਲ ਗੇਟ · ਗਾਂਧੀ ਗੇਟ", icon: "H", lat: 31.6288, lng: 74.8727 },
-  { name: "Amritsar Railway Station", alias: "Amritsar Junction · Railway Station · Station · रेलवे स्टेशन · अमृतसर रेलवे स्टेशन · ਰੇਲਵੇ ਸਟੇਸ਼ਨ · ਅੰਮ੍ਰਿਤਸਰ ਰੇਲਵੇ ਸਟੇਸ਼ਨ", icon: "R", lat: 31.6332129, lng: 74.8671432, osmType: "node", osmId: 2669084974 },
-  { name: "Akal Takht", alias: "Sri Akal Takht Sahib · अकाल तख्त · श्री अकाल तख्त साहिब · ਅਕਾਲ ਤਖ਼ਤ · ਸ੍ਰੀ ਅਕਾਲ ਤਖ਼ਤ ਸਾਹਿਬ", icon: "A", lat: 31.6196, lng: 74.8760 },
-  { name: "Partition Museum", alias: "Town Hall museum · विभाजन संग्रहालय · टाउन हॉल संग्रहालय · ਵੰਡ ਅਜਾਇਬ ਘਰ · ਟਾਊਨ ਹਾਲ ਅਜਾਇਬ ਘਰ", icon: "P", lat: 31.6254, lng: 74.8794 },
-  { name: "Durgiana Temple", alias: "Durgiana Mandir · दुर्गियाना मंदिर · ਦੁਰਗਿਆਣਾ ਮੰਦਰ", icon: "D", lat: 31.6294, lng: 74.8661 }
-];
+const places = window.KIDHR_AMRITSAR_PLACE_CATALOG?.places || [];
+const normalizePlaceText = input => input.toLocaleLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
+const homePlaceNames = ["Harmandir Sahib", "Jallianwala Bagh", "Amritsar Railway Station", "Attari-Wagah Border Check Post"];
+const placeSearchEntries = places.flatMap(place => [place.name, ...place.alias.split("·").map(alias => alias.trim())]
+  .map(alias => ({ place, key: normalizePlaceText(alias) }))
+  .filter(({ key }) => key));
 
 const prompts = [
   "Railway station ton Darbar Sahib",
@@ -379,6 +376,7 @@ const state = {
   navigationLocation: null,
   requestMode: "unknown",
   editingEndpoint: null,
+  catalogStartPlace: null,
   deferredInstall: null,
   deviceUser: localStorage.getItem("kidhr-user") || crypto.randomUUID()
 };
@@ -499,7 +497,7 @@ function endGuidedWalkthrough({ restoreFocus = true } = {}) {
   $("#walkthrough-coach").hidden = true;
   if (restoreFocus) {
     const activeView = $(".view.active")?.dataset.screen;
-    const target = activeView === "home" ? $("#home-mic") : activeView === "voice" ? $("#confirm-route") : $("#route-title");
+    const target = activeView === "home" ? $("#home-mic") : activeView === "voice" ? $("#confirm-route") : activeView === "places" ? $("#places-search") : $("#route-title");
     target?.focus();
   }
 }
@@ -627,6 +625,7 @@ function showView(name, updateHash = true) {
     renderRoutePreview();
     if (state.routePreviewConfirmed) setTimeout(() => initMap("route-map"), 40);
   }
+  if (name === "places") renderPlaceCatalog();
   if (name === "navigate") {
     renderNavigation();
     if (state.navigationStatus === "active") setTimeout(() => initMap("nav-map"), 40);
@@ -635,10 +634,63 @@ function showView(name, updateHash = true) {
 }
 
 function renderStaticData() {
-  $("#nearby-list").innerHTML = places.slice(0, 4).map(place => `<button class="place-item" data-place="${place.name}"><span class="place-icon">${place.icon}</span><span><strong>${place.name}</strong><small>${place.alias}</small></span><span>›</span></button>`).join("");
+  $("#nearby-list").innerHTML = getHomePlaceEntries().map(({ place, index }) => `<button class="place-item" data-place-index="${index}"><span class="place-icon">${escapeHtml(place.icon || "⌖")}</span><span><strong>${escapeHtml(place.name)}</strong><small>${escapeHtml(place.category || "Prominent Amritsar place")}</small></span><span>›</span></button>`).join("");
   $("#prompt-grid").innerHTML = prompts.map((prompt, index) => `<button class="prompt-chip${index >= 4 ? " extra-example" : ""}"${index >= 4 ? " hidden" : ""}>“${prompt}”</button>`).join("");
   renderMemory(memory);
   $("#community-count").textContent = `${memory.length} places remembered`;
+}
+
+function getHomePlaceEntries() {
+  return homePlaceNames.map(name => {
+    const index = places.findIndex(place => normalizePlaceText(place.name) === normalizePlaceText(name));
+    return index >= 0 ? { place: places[index], index } : null;
+  }).filter(Boolean);
+}
+
+function renderCatalogPlaceCard(place, index, nameCount) {
+  const mapSource = place.osmId ? "OpenStreetMap map point" : (place.coordinateSource || "Curated map point");
+  const detail = [place.category, "Curated starter place", mapSource, nameCount > 1 ? (place.locationHint || `${place.lat.toFixed(4)}, ${place.lng.toFixed(4)}`) : ""]
+    .filter(Boolean).map(escapeHtml).join(" · ");
+  const sourceUrl = place.sourceUrl || (place.osmType && place.osmId ? `https://www.openstreetmap.org/${place.osmType}/${place.osmId}` : "");
+  const sourceLink = sourceUrl ? ` · <a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener">Place source</a>` : "";
+  const aliases = (place.alias || "").split("·").map(alias => alias.trim()).filter(Boolean).slice(0, 2);
+  const selected = state.catalogStartPlace === place;
+  const startLabel = selected ? `Start ${place.name} selected` : `Set ${place.name} as start`;
+  const destinationLabel = `Use ${place.name} as destination`;
+  return `<article class="place-catalog-card" aria-labelledby="catalog-place-${index}"><div class="place-catalog-copy"><h2 id="catalog-place-${index}">${escapeHtml(place.name)}</h2><p>${detail}${sourceLink}</p>${aliases.length ? `<p class="place-catalog-alias">Also known as ${escapeHtml(aliases.join(" · "))}</p>` : ""}</div><div class="place-catalog-actions"><button class="btn secondary${selected ? " selected" : ""}" type="button" data-catalog-action="start" data-place-index="${index}" aria-label="${escapeHtml(startLabel)}" aria-pressed="${selected}">${selected ? "Start selected" : "Set as start"}</button><button class="btn primary" type="button" data-catalog-action="destination" data-place-index="${index}" aria-label="${escapeHtml(destinationLabel)}">Use as destination</button></div></article>`;
+}
+
+function renderPlaceCatalog() {
+  const query = normalizePlaceText($("#places-search").value);
+  const nameCounts = new Map();
+  places.forEach(place => {
+    const key = normalizePlaceText(place.name);
+    nameCounts.set(key, (nameCounts.get(key) || 0) + 1);
+  });
+  const matches = places.map((place, index) => ({ place, index })).filter(({ place }) => {
+    const searchable = normalizePlaceText(`${place.name} ${place.alias || ""} ${place.category || ""} ${place.locationHint || ""}`);
+    return !query || searchable.includes(query);
+  });
+  $("#places-count").textContent = matches.length === places.length
+    ? `${places.length.toLocaleString()} prominent places`
+    : `${matches.length.toLocaleString()} of ${places.length.toLocaleString()} prominent places`;
+  $("#places-start-status").textContent = state.catalogStartPlace
+    ? `Start selected: ${state.catalogStartPlace.name}. Choose a destination to plan both places.`
+    : "Choose a destination to start from your current location, or set a start first for a from-to route.";
+  $("#clear-catalog-start").hidden = !state.catalogStartPlace;
+  $("#places-empty").hidden = matches.length > 0;
+  $("#places-list").innerHTML = matches.map(({ place, index }) => renderCatalogPlaceCard(place, index, nameCounts.get(normalizePlaceText(place.name)))).join("");
+}
+
+function useCatalogPlace(place) {
+  const origin = state.catalogStartPlace;
+  if (origin && origin.lat === place.lat && origin.lng === place.lng) {
+    toast("Choose different start and destination places.");
+    return;
+  }
+  state.catalogStartPlace = null;
+  const request = origin ? `${origin.name} to ${place.name}` : place.name;
+  parseRequest(request, { originPlaceOverride: origin, destinationPlaceOverride: place });
 }
 
 function renderMemory(items, unknownPhrase = "") {
@@ -703,14 +755,13 @@ function endpointLabel(place, side) {
   return `${place.name}${context ? ` · ${context}` : ""}`;
 }
 
-function parseRequest(query, { announce = true, navigate = true, preserveRoutePreview = false } = {}) {
+function parseRequest(query, { announce = true, navigate = true, preserveRoutePreview = false, originPlaceOverride = null, destinationPlaceOverride = null } = {}) {
   state.routePreviewConfirmed = Boolean(preserveRoutePreview && state.routePreviewConfirmed);
   $("#route-empty-description").textContent = "Search for places, choose how you’re travelling, and confirm to see route details.";
   updateTravelModeControl();
   state.routeRequestId += 1;
   $("#place-choices").replaceChildren();
   const text = query.trim();
-  const normalize = input => input.toLocaleLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
   const routeFiller = new Set([
     "i", "m", "my", "your", "am", "are", "was", "and", "want", "need", "go", "get", "take", "me", "you", "find", "show", "visit", "reach", "the", "a", "an", "to", "at", "please", "route", "way", "directions", "direction", "how", "what", "can", "could", "would", "like",
     "sri", "shri", "sahib", "ji", "tak", "paidal", "walking", "walk", "raasta", "rasta", "jana", "jaana", "hai", "kidhar", "where", "is", "it",
@@ -718,29 +769,34 @@ function parseRequest(query, { announce = true, navigate = true, preserveRoutePr
     "तक", "पैदल", "कृपया", "कहाँ", "है", "जी", "साहिब", "श्री", "से", "कार", "ऑटो", "रिक्शा", "मोटरसाइकिल", "स्कूटर", "मोपेड", "बस", "साइकिल", "मुझे", "जाना", "जाओ", "चलो", "चाहिए", "मैं", "चाहता", "चाहती", "हूँ",
     "ਤੱਕ", "ਤਕ", "ਪੈਦਲ", "ਕਿਰਪਾ", "ਕਿੱਥੇ", "ਹੈ", "ਜੀ", "ਸਾਹਿਬ", "ਸ੍ਰੀ", "ਨਾਲ", "ਰਾਹੀਂ", "ਕਾਰ", "ਆਟੋ", "ਰਿਕਸ਼ਾ", "ਮੋਟਰਸਾਈਕਲ", "ਸਕੂਟਰ", "ਮੋਪੇਡ", "ਬੱਸ", "ਸਾਈਕਲ", "ਮੈਨੂੰ", "ਜਾਣਾ", "ਜਾਓ", "ਚੱਲੋ", "ਚਾਹੀਦਾ", "ਮੈਂ", "ਚਾਹੁੰਦਾ", "ਚਾਹੁੰਦੀ", "ਹਾਂ"
   ]);
-  const hasEndpointWords = value => normalize(value).split(" ").some(word => !routeFiller.has(word));
+  const hasEndpointWords = value => normalizePlaceText(value).split(" ").some(word => !routeFiller.has(word));
   const leadingFrom = text.match(/\bfrom\s+(.+?)\s+(?:to|ton)\s+(.+)$/i);
   const fromPhrase = leadingFrom ? null : text.match(/^(.+?)\s+from\s+(.+)$/i);
   const split = leadingFrom || fromPhrase ? null : [...text.matchAll(/\s+(?:ton|to|se|से|ਤੋਂ)\s+/giu)]
     .reverse().find(match => hasEndpointWords(text.slice(0, match.index)) && hasEndpointWords(text.slice(match.index + match[0].length))) || null;
-  const originText = leadingFrom ? leadingFrom[1].trim() : fromPhrase ? fromPhrase[2].trim() : split ? text.slice(0, split.index).trim() : "";
-  const destinationText = leadingFrom ? leadingFrom[2].trim() : fromPhrase ? fromPhrase[1].trim() : split ? text.slice(split.index + split[0].length).trim() : text;
-  const originStart = leadingFrom ? text.indexOf(leadingFrom[1]) : fromPhrase ? text.lastIndexOf(originText) : split ? 0 : -1;
-  const destinationStart = leadingFrom ? text.lastIndexOf(destinationText) : fromPhrase ? 0 : split ? split.index + split[0].length : 0;
+  const hasPlaceOverrides = Boolean(originPlaceOverride || destinationPlaceOverride);
+  const originText = hasPlaceOverrides ? originPlaceOverride?.name || "" : leadingFrom ? leadingFrom[1].trim() : fromPhrase ? fromPhrase[2].trim() : split ? text.slice(0, split.index).trim() : "";
+  const destinationText = hasPlaceOverrides ? destinationPlaceOverride?.name || "" : leadingFrom ? leadingFrom[2].trim() : fromPhrase ? fromPhrase[1].trim() : split ? text.slice(split.index + split[0].length).trim() : text;
+  const originStart = hasPlaceOverrides ? (originText ? text.indexOf(originText) : -1) : leadingFrom ? text.indexOf(leadingFrom[1]) : fromPhrase ? text.lastIndexOf(originText) : split ? 0 : -1;
+  const destinationStart = hasPlaceOverrides ? Math.max(0, text.lastIndexOf(destinationText)) : leadingFrom ? text.lastIndexOf(destinationText) : fromPhrase ? 0 : split ? split.index + split[0].length : 0;
   const matchPlace = value => {
-    const normalized = normalize(value);
-    const matches = places.flatMap(place => [place.name, ...place.alias.split("·").map(alias => alias.trim())]
-      .map(alias => ({ place, alias, key: normalize(alias) })))
-      .filter(({ key }) => key && ` ${normalized} `.includes(` ${key} `));
-    const uniquePlaces = [...new Map(matches.map(match => [match.place.name, match.place])).values()];
-    const longest = matches.sort((a, b) => b.key.length - a.key.length)[0];
+    const normalized = normalizePlaceText(value);
+    const matches = placeSearchEntries.filter(({ key }) => ` ${normalized} `.includes(` ${key} `));
+    const exactMatches = matches.filter(({ key }) => key === normalized);
+    const relevantMatches = exactMatches.length ? exactMatches : matches;
+    const uniquePlaces = [...new Map(relevantMatches.map(match => [`${match.place.osmType || "curated"}/${match.place.osmId || match.place.name}`, match.place])).values()];
+    const longest = relevantMatches.sort((a, b) => b.key.length - a.key.length)[0];
     const context = longest ? ` ${normalized} `.replace(` ${longest.key} `, " ").replace(/\s+/g, " ").trim() : "";
     const meaningfulContext = context.split(" ").filter(word => !routeFiller.has(word)).join(" ").trim();
     if (uniquePlaces.length > 1) return { candidates: uniquePlaces, context: "", needsConfirmation: true };
     return { candidates: meaningfulContext ? [] : uniquePlaces, context: meaningfulContext ? context : "", needsConfirmation: Boolean(meaningfulContext) };
   };
-  const originMatch = originText ? matchPlace(originText) : { candidates: [], context: "", needsConfirmation: false };
-  const destinationMatch = matchPlace(destinationText);
+  const originMatch = originText
+    ? originPlaceOverride ? { candidates: [originPlaceOverride], context: "", needsConfirmation: false } : matchPlace(originText)
+    : { candidates: [], context: "", needsConfirmation: false };
+  const destinationMatch = destinationPlaceOverride
+    ? { candidates: [destinationPlaceOverride], context: "", needsConfirmation: false }
+    : matchPlace(destinationText);
   const originPlace = originMatch.candidates.length === 1 ? originMatch.candidates[0] : null;
   const destinationPlace = destinationMatch.candidates.length === 1 ? destinationMatch.candidates[0] : null;
   const currentLocationRequested = !originText || ["my location", "my current location", "current location", "current position", "here", "where i am", "meri location", "meri jagah", "मेरी लोकेशन", "मेरा वर्तमान स्थान", "मेरी जगह", "मेरी मौजूदा लोकेशन", "मेरी मौजूदा जगह", "ਇੱਥੇ", "ਮੇਰੀ ਲੋਕੇਸ਼ਨ", "ਮੇਰੀ ਮੌਜੂਦਾ ਥਾਂ", "ਮੇਰੀ ਜਗ੍ਹਾ"].includes(originText.toLocaleLowerCase().trim());
@@ -816,7 +872,7 @@ async function geocodeEndpoint(query, requestId) {
     format: "jsonv2",
     limit: "5",
     countrycodes: "in",
-    viewbox: "74.70,31.80,75.02,31.50",
+    viewbox: "74.50,31.80,75.02,31.50",
     bounded: "1"
   });
   $("#route-status").textContent = state.requestMode === "current"
@@ -857,7 +913,10 @@ function renderPlaceChoices() {
       button.className = "place-choice";
       button.dataset.endpoint = item.key;
       button.dataset.candidate = String(index);
-      button.textContent = `${place.name} · ${place.alias}`;
+      const detail = place.osmId
+        ? [place.category, place.positionType === "bbox-center" ? "OSM bounding-box center" : "mapped point"].filter(Boolean).join(" · ")
+        : place.alias;
+      button.textContent = detail ? `${place.name} · ${detail}` : place.name;
       container.append(button);
     });
   });
@@ -1567,6 +1626,24 @@ function reviewClaim(vote) {
 function bindEvents() {
   $$('[data-view]').forEach(button => button.addEventListener("click", () => showView(button.dataset.view)));
   $$('[data-view-link]').forEach(link => link.addEventListener("click", event => { event.preventDefault(); showView(link.dataset.viewLink); }));
+  $("#places-search").addEventListener("input", renderPlaceCatalog);
+  $("#places-list").addEventListener("click", event => {
+    const button = event.target.closest("[data-catalog-action]");
+    if (!button) return;
+    const place = places[Number(button.dataset.placeIndex)];
+    if (!place) return;
+    if (button.dataset.catalogAction === "start") {
+      state.catalogStartPlace = place;
+      renderPlaceCatalog();
+      toast(`Start selected: ${place.name}. Choose a destination.`);
+      return;
+    }
+    useCatalogPlace(place);
+  });
+  $("#clear-catalog-start").addEventListener("click", () => {
+    state.catalogStartPlace = null;
+    renderPlaceCatalog();
+  });
   $("#find-form").addEventListener("submit", event => {
     event.preventDefault();
     const input = $("#find-input");
@@ -1597,7 +1674,15 @@ function bindEvents() {
     if (event.target.value.trim()) setFieldError(event.target, $("#transcript-error"));
   });
   $("#prompt-grid").addEventListener("click", event => { const button = event.target.closest("button"); if (!button) return; $("#find-input").value = button.textContent.replaceAll("“", "").replaceAll("”", ""); parseRequest($("#find-input").value); });
-  $("#nearby-list").addEventListener("click", event => { const button = event.target.closest("button"); if (!button) return; $("#find-input").value = `My location to ${button.dataset.place}`; parseRequest($("#find-input").value); });
+  $("#nearby-list").addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    const place = places[Number(button.dataset.placeIndex)];
+    if (!place) return;
+    const request = `My location to ${place.name}`;
+    $("#find-input").value = request;
+    parseRequest(request, { destinationPlaceOverride: place });
+  });
   $$('[data-alt]').forEach(button => button.addEventListener("click", () => { $("#transcript").value = button.dataset.alt; parseRequest(button.dataset.alt); }));
   $$('[data-edit-detail]').forEach(button => button.addEventListener("click", () => {
     const side = button.dataset.editDetail;
