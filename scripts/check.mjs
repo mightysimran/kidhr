@@ -54,7 +54,7 @@ for (const file of ["styles.css", "locales.js", "app.js", "landmark-memory.js", 
 for (const state of ["idle", "listening", "processing", "ready", "denied", "unsupported", "error"]) {
   if (!`${html}\n${app}`.includes(state)) throw new Error(`Missing voice state: ${state}`);
 }
-for (const requiredVoiceCopy of ["Tap to speak", "Record again", "Type your request instead", "does not save raw audio", "Try saying: “Railway station to Darbar Sahib.”"]) {
+for (const requiredVoiceCopy of ["Tap to speak", "Record again", "Type your request instead", "does not save raw audio", "Say something like “Darbar Sahib jaana hai” to start from your current location, or “Railway Station se Darbar Sahib kaise jaun?” to name both places."]) {
   if (!`${html}\n${app}`.includes(requiredVoiceCopy)) throw new Error(`Missing voice fallback copy: ${requiredVoiceCopy}`);
 }
 if (!app.includes("nextRecognition.continuous = false")) throw new Error("Primary voice flow must not listen continuously.");
@@ -100,7 +100,7 @@ if (["playGooglePunjabiSpeech", "googlePunjabiSpeechUrl", 'client: "tw-ob"', "tr
 const speechService = await readFile(new URL("../speech_service.py", import.meta.url), "utf8");
 if (speechService.includes('"pa":') || !speechService.includes('"hi": "hi-IN-SwaraNeural"') || !speechService.includes('"en": "en-IN-NeerjaNeural"')) throw new Error("The no-key speech endpoint must only map English and Hindi to neural voices.");
 if (!vercel.rewrites?.some(rule => rule.source === "/((?!api/).*)" && rule.destination === "/index.html")) throw new Error("The Vercel SPA rewrite must leave API functions reachable.");
-if (!html.includes("English and Hindi reply text use kidhr's Edge TTS endpoint") || !html.includes("Punjabi speech uses a matching browser or device voice") || !html.includes("Kidhr does not call an online TTS service for Punjabi")) throw new Error("The voice privacy notice must disclose browser/device-based Punjabi speech.");
+if (!html.includes("kidhr does not save raw audio.") || ["English and Hindi reply text use kidhr's Edge TTS endpoint", "Punjabi speech uses a matching browser or device voice", "Kidhr does not call an online TTS service for Punjabi"].some(detail => html.includes(detail))) throw new Error("The voice privacy notice should only say that raw audio is not saved.");
 if (!app.includes('$(".app-shell").hidden = true;') || !app.includes('$(".app-shell").hidden = false;') || !app.includes("function startGuidedWalkthrough() {\n  prepareVoiceHandoff({ guided: true });")) throw new Error("First-run setup must hide the app shell and then enter the existing guided walkthrough flow.");
 for (const alias of ["Amritsar Junction", "Railway Station", "Darbar Sahib", "Golden Temple"]) {
   if (!`${app}\n${catalog}\n${landmarkMemory}`.includes(alias)) throw new Error(`Missing canonical place alias: ${alias}`);
@@ -113,6 +113,7 @@ for (const entry of memoryContext.window.KIDHR_LANDMARK_MEMORY) {
   assert.ok(Array.isArray(entry.sources) && entry.sources.length, `Landmark Memory entry needs at least one source: ${entry.was}`);
   assert.ok(entry.sources.every(source => source.url.startsWith("https://") && source.label), `Landmark Memory sources need HTTPS links and labels: ${entry.was}`);
 }
+if (!html.includes('id="guide-example-copy">Say something like:') || !html.includes('id="guide-example-utterance">“Railway Station se Partition Museum kaise jaun?”')) throw new Error("The quick guide must introduce its natural spoken route example.");
 for (const guideElement of ['id="welcome-choice-step"', 'id="welcome-tour-button"', 'id="welcome-read-button"', 'id="product-tour"', 'id="open-guide"', 'id="guide-sample"', 'id="guide-plan"', 'id="guide-close"', 'id="walkthrough-coach"', 'id="walkthrough-progress"', 'id="walkthrough-exit"', 'id="walkthrough-finish"', 'id="home-mic"', 'id="home-voice-example"', 'id="transcript-voice-example"', 'id="find-form"']) {
   if (!html.includes(guideElement)) throw new Error(`Missing optional first-run guide element: ${guideElement}`);
 }
