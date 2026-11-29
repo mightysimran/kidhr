@@ -125,6 +125,7 @@ Speaking either request opens transcript review only after voice recognition, ke
 - Spoken and visible feedback for voice actions
 - Alias resolution for names such as `Darbar Sahib` and `Golden Temple`
 - An optional first-run guide with a sample request shortcut
+- Searchable curated directory of prominent Amritsar places, from major landmarks and campuses to parks and Attari, with one-place/from-to route actions
 - Mode-specific routing for walking, bicycle, motorcycle, scooter, car/auto-rickshaw, and bus road routes
 - Step-by-step landmark navigation with repeat, next/finish, pause, stop, and wrong-route controls
 - Route sharing through the Web Share API or WhatsApp
@@ -135,15 +136,16 @@ Speaking either request opens transcript review only after voice recognition, ke
 - Responsive mobile, tablet, and expanded desktop layouts
 - Static Vercel deployment configuration
 
-All seven product areas are visibly reachable through the interface.
+All eight product areas are visibly reachable through the interface.
 
 1. Home and Find
-2. Voice and Transcript
-3. Route Preview
-4. Active Navigation
-5. Contribute
-6. Verify
-7. Landmark Memory
+2. Places in Amritsar
+3. Voice and Transcript
+4. Route Preview
+5. Active Navigation
+6. Contribute
+7. Verify
+8. Landmark Memory
 
 ## Technology and architecture
 
@@ -153,7 +155,7 @@ The prototype deliberately uses a small static architecture so teammates can run
 | --- | --- |
 | Interface | HTML, CSS, and browser JavaScript |
 | Mapping | Leaflet with OpenStreetMap tiles |
-| Place search | User-triggered OpenStreetMap Nominatim search within Amritsar |
+| Place search | Curated local seed set of 43 prominent destinations, with user-triggered Nominatim search across Amritsar and Attari for other names |
 | Travel modes | Walk, bicycle, motorcycle, scooter/moped, car/auto-rickshaw, and bus road route |
 | Routing | Public Valhalla OpenStreetMap service using the selected mode profile |
 | Speech input | Browser Web Speech API |
@@ -186,7 +188,7 @@ There is no application server in this version. The browser owns the interaction
 
 ```text
 kidhr/
-├── index.html              Main application markup and seven screens
+├── index.html              Main application markup and eight screens
 ├── styles.css              Responsive layout and visual system
 ├── app.js                  Application state, voice, maps, flows, and storage
 ├── service-worker.js       Application-shell caching
@@ -290,10 +292,10 @@ npm run check
 The expected output includes:
 
 ```text
-PASS: JavaScript syntax and all seven reachable screens verified.
+PASS: JavaScript syntax and all eight reachable screens verified.
 ```
 
-The command checks JavaScript syntax, verifies that all seven screens exist, and confirms that required application files are present. It does not replace browser testing.
+The command checks JavaScript syntax, verifies that all eight screens exist, and confirms that required application files are present. It does not replace browser testing.
 
 ### Manual test checklist
 
@@ -339,7 +341,11 @@ When voice recognition is unsupported or permission is denied, the interface kee
 
 ## Maps and routing behavior
 
-Known landmarks use their seeded map coordinates. Other typed origin and destination names are searched in OpenStreetMap within the Amritsar area. When a search returns multiple matches, the user chooses the correct pins before routing. The traveler selects Walk, Bicycle, Motorcycle, Scooter/moped, Car/auto-rickshaw, or Bus (road route); the selected Valhalla costing profile (`pedestrian`, `bicycle`, `motorcycle`, `motor_scooter`, `auto`, or `bus`) is used for geometry and turn instructions. Bus mode does not include public-transit schedules. Every trip, including the sample request in the optional guide, uses the same live routing flow for the confirmed endpoints and selected mode.
+The **Places in Amritsar** section contains a curated starter set of 43 prominent destinations rather than every named map feature. It spans major religious and heritage landmarks, parks, colleges and universities, transport hubs, Attari-Wagah, and selected services. Selection is informed by the [District Amritsar tourist-place listing](https://amritsar.nic.in/tourist-places/), its [colleges and universities directory](https://amritsar.nic.in/public-utility-category/universities/), [GNDU's affiliated-college list](https://online.gndu.ac.in/punjabi/pdf/affcolleges.pdf), institutional sources, and OpenStreetMap features. This seed list is not a community-verified catalogue; community contributions and verification are planned for a future version.
+
+Every seeded name can be used as a standalone destination from the traveler's current location or as either endpoint in a from-to request. Other typed names are searched on demand through OpenStreetMap Nominatim, including the wider Amritsar-Attari area (31.50–31.80°N, 74.50–75.02°E). When multiple matches are found, the traveler chooses a pin before routing. Existing curated coordinates are retained for legacy landmarks; entries sourced from OSM retain object type and ID. For OSM ways and relations, a mapped center may represent a feature rather than its entrance. Map data is © OpenStreetMap contributors and is available under the ODbL.
+
+The traveler selects Walk, Bicycle, Motorcycle, Scooter/moped, Car/auto-rickshaw, or Bus (road route); the selected Valhalla costing profile (`pedestrian`, `bicycle`, `motorcycle`, `motor_scooter`, `auto`, or `bus`) is used for geometry and turn instructions. Bus mode does not include public-transit schedules. Every trip, including the sample request in the optional guide, uses the same live routing flow for the confirmed endpoints and selected mode.
 
 The application draws a path only after the routing service returns mapped geometry. If live routing fails, it clearly reports that no path was drawn and offers a retry. If place search fails or returns no match, the request stays visible so the user can edit it or contribute the place. The app does not invent entrances or route geometry.
 
@@ -499,6 +505,6 @@ Close all open tabs for the site, reopen it, and reload. During development, bro
 
 ## Attribution
 
-Map data and tiles are provided by OpenStreetMap contributors. Live geometry for the selected travel mode is requested from the public Valhalla OpenStreetMap routing service. Leaflet provides browser map rendering.
+Map data, the place catalogue, and tiles are provided by OpenStreetMap contributors. Live geometry for the selected travel mode is requested from the public Valhalla OpenStreetMap routing service. Leaflet provides browser map rendering.
 
 Historical and colloquial place-name relationships should be reviewed with knowledgeable Amritsar community members before production publication.
