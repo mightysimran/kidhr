@@ -2246,6 +2246,36 @@ function getReviews() {
   return JSON.parse(localStorage.getItem("kidhr-reviews") || "{}");
 }
 
+const reviewStatusLabels = { unverified: "Unverified", incorrect: "Incorrect", maybe: "Maybe", verified: "Verified" };
+const reviewVoteLabels = { incorrect: "Incorrect", maybe: "Maybe", verified: "Verified" };
+
+function normalizeReviewVote(vote) {
+  return ({ no: "incorrect", unknown: "maybe", yes: "verified" })[vote] || vote;
+}
+
+function getClaimReviewSummary(review) {
+  const counts = { incorrect: 0, maybe: 0, verified: 0 };
+  const vote = normalizeReviewVote(review?.vote);
+  if (Object.prototype.hasOwnProperty.call(counts, vote)) counts[vote] += 1;
+  const highestCount = Math.max(...Object.values(counts));
+  const leaders = Object.entries(counts).filter(([, count]) => count === highestCount).map(([category]) => category);
+  return { counts, status: highestCount === 0 || leaders.length !== 1 ? "unverified" : leaders[0] };
+}
+
+function deleteClaim(claimId) {
+  const claims = getClaims().filter(claim => claim.id !== claimId);
+  const reviews = getReviews();
+  if (claims.length) localStorage.setItem("kidhr-claims", JSON.stringify(claims));
+  else localStorage.removeItem("kidhr-claims");
+  delete reviews[claimId];
+  if (Object.keys(reviews).length) localStorage.setItem("kidhr-reviews", JSON.stringify(reviews));
+  else localStorage.removeItem("kidhr-reviews");
+  renderClaims();
+  const message = translateUiText("Route submission and prototype review deleted from this browser.");
+  toast(message);
+  speak(message);
+}
+
 function renderClaims() {
   const claims = getClaims();
   const reviews = getReviews();
@@ -2262,20 +2292,23 @@ function renderClaims() {
 
   list.innerHTML = claims.map(claim => {
     const review = reviews[claim.id];
+    const summary = getClaimReviewSummary(review);
     const reviewStatus = review
-      ? `${translateUiText("Prototype review saved in this browser:")} ${translateUiText({ yes: "Haan", no: "Nahi", unknown: "Pata nahi" }[review.vote] || "Pata nahi")}.`
+      ? `${translateUiText("Prototype review saved in this browser:")} ${translateUiText(reviewVoteLabels[normalizeReviewVote(review.vote)] || "Unverified")}.`
       : translateUiText("No prototype review saved yet.");
     const authorLabel = claim.author === state.deviceUser ? "Submitted in this browser" : "Saved on this device";
     const disabled = review ? "disabled" : "";
+    const reviewCounts = Object.entries(summary.counts).map(([category, count]) => `<span class="review-count">${escapeHtml(translateUiText(reviewStatusLabels[category]))}<strong>${count}</strong></span>`).join("");
     return `<article class="card claim-card" data-claim-card data-claim-id="${escapeHtml(claim.id)}">
-      <div class="claim-top"><span class="status unverified">${escapeHtml(translateUiText("Prototype · Unverified"))}</span><span>${escapeHtml(translateUiText(authorLabel))}</span></div>
+      <div class="claim-top"><span class="status claim-status ${summary.status}">${escapeHtml(translateUiText(reviewStatusLabels[summary.status]))}</span><div class="claim-top-actions"><span class="review-counts" aria-label="${escapeHtml(translateUiText("Prototype review counts"))}">${reviewCounts}</span><button type="button" class="delete-claim" data-delete-claim="${escapeHtml(claim.id)}" aria-label="${escapeHtml(translateUiText("Delete this route submission"))}" title="${escapeHtml(translateUiText("Delete this route submission"))}">×</button></div></div>
+      <p class="claim-author">${escapeHtml(translateUiText(authorLabel))}</p>
       <h2>${escapeHtml(formatRouteTitle(claim.origin, claim.destination))}</h2>
       <p class="claim-steps" data-user-content="true">${escapeHtml(claim.steps)}</p>
       <div class="evidence"><span>⌖ ${escapeHtml(translateUiText("Public landmarks"))}</span><span>◌ ${escapeHtml(formatRouteMode(claim.travelMode || "pedestrian"))}</span></div>
       <p class="prototype-review-status" data-review-status role="status" aria-live="polite">${escapeHtml(reviewStatus)}</p>
       <label class="check-row"><input type="checkbox" data-used-route ${review?.used ? "checked" : ""} ${disabled}><span><strong>${escapeHtml(translateUiText("I have used this route"))}</strong><small>${escapeHtml(translateUiText("This records a prototype review in this browser only."))}</small></span></label>
       <label class="claim-note-label">${escapeHtml(translateUiText("Optional local note"))}<textarea data-review-note rows="3" placeholder="${escapeHtml(translateUiText("Add a review note"))}" ${disabled}>${escapeHtml(review?.note || "")}</textarea></label>
-      <div class="vote-row"><button data-vote="no" data-claim-id="${escapeHtml(claim.id)}" class="btn danger" ${disabled}>${escapeHtml(translateUiText("Nahi"))}</button><button data-vote="unknown" data-claim-id="${escapeHtml(claim.id)}" class="btn secondary" ${disabled}>${escapeHtml(translateUiText("Pata nahi"))}</button><button data-vote="yes" data-claim-id="${escapeHtml(claim.id)}" class="btn primary" ${disabled}>${escapeHtml(translateUiText("Haan"))}</button></div>
+      <div class="vote-row"><button data-vote="incorrect" data-claim-id="${escapeHtml(claim.id)}" class="btn danger" ${disabled}>${escapeHtml(translateUiText("Incorrect"))}</button><button data-vote="maybe" data-claim-id="${escapeHtml(claim.id)}" class="btn secondary" ${disabled}>${escapeHtml(translateUiText("Maybe"))}</button><button data-vote="verified" data-claim-id="${escapeHtml(claim.id)}" class="btn primary" ${disabled}>${escapeHtml(translateUiText("Verify"))}</button></div>
     </article>`;
   }).join("");
   $$("[data-claim-card]", list).forEach(card => {
@@ -2289,14 +2322,12 @@ function renderClaims() {
 
 function reviewClaim(claimId, vote, button) {
   const card = button.closest("[data-claim-card]");
-  if (!card || !getClaims().some(claim => claim.id === claimId)) return;
+  if (!card || !["incorrect", "maybe", "verified"].includes(vote) || !getClaims().some(claim => claim.id === claimId)) return;
   const reviews = getReviews();
   if (reviews[claimId]) return;
   reviews[claimId] = { vote, used: card.querySelector("[data-used-route]").checked, note: card.querySelector("[data-review-note]").value, savedAt: new Date().toISOString() };
   localStorage.setItem("kidhr-reviews", JSON.stringify(reviews));
-  const voteLabel = translateUiText({ yes: "Haan", no: "Nahi", unknown: "Pata nahi" }[vote] || "Pata nahi");
-  card.querySelector("[data-review-status]").textContent = `${translateUiText("Prototype review saved in this browser:")} ${voteLabel}.`;
-  card.querySelectorAll("[data-vote], [data-used-route], [data-review-note]").forEach(control => control.disabled = true);
+  renderClaims();
   toast(translateUiText(copy.en.review, state.textLang));
   speak(copy[state.speechLang].review);
 }
@@ -2696,6 +2727,11 @@ function bindEvents() {
     ["contrib-origin", "contrib-destination", "contrib-mode", "contrib-steps", "public-place"].forEach(id => setFieldError(document.getElementById(id), document.getElementById(`${id}-error`)));
   });
   $("#claims-list").addEventListener("click", event => {
+    const deleteButton = event.target.closest("[data-delete-claim]");
+    if (deleteButton) {
+      deleteClaim(deleteButton.dataset.deleteClaim);
+      return;
+    }
     const button = event.target.closest("[data-vote]");
     if (button) reviewClaim(button.dataset.claimId, button.dataset.vote, button);
     const viewButton = event.target.closest("[data-view]");

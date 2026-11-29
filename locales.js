@@ -136,3 +136,25 @@ Object.assign(window.KIDHR_LOCALES.pa, {
   "This records a prototype review in this browser only.": "ਇਹ ਨਮੂਨਾ ਸਮੀਖਿਆ ਸਿਰਫ਼ ਇਸੇ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਦਰਜ ਕਰਦਾ ਹੈ।",
   "Add a review note": "ਸਮੀਖਿਆ ਟਿੱਪਣੀ ਜੋੜੋ"
 });
+
+Object.assign(window.KIDHR_LOCALES.hi, {
+  "Incorrect": "गलत",
+  "Maybe": "शायद",
+  "Verified": "सत्यापित",
+  "Unverified": "अपुष्ट",
+  "Prototype review counts": "नमूना समीक्षा की संख्या",
+  "Delete this route submission": "इस रास्ते का सबमिशन मिटाएँ",
+  "Route submission and prototype review deleted from this browser.": "रास्ते का सबमिशन और नमूना समीक्षा इस ब्राउज़र से मिटा दी गई।",
+  "The card status follows the leading review count; ties stay unverified.": "कार्ड का दर्जा सबसे ज़्यादा समीक्षाओं के अनुसार होगा; बराबरी पर रास्ता अपुष्ट रहेगा।"
+});
+
+Object.assign(window.KIDHR_LOCALES.pa, {
+  "Incorrect": "ਗਲਤ",
+  "Maybe": "ਸ਼ਾਇਦ",
+  "Verified": "ਜਾਂਚਿਆ",
+  "Unverified": "ਬਿਨਾਂ ਜਾਂਚਿਆ",
+  "Prototype review counts": "ਨਮੂਨਾ ਸਮੀਖਿਆਵਾਂ ਦੀ ਗਿਣਤੀ",
+  "Delete this route submission": "ਇਸ ਰਸਤੇ ਦਾ ਯੋਗਦਾਨ ਮਿਟਾਓ",
+  "Route submission and prototype review deleted from this browser.": "ਰਸਤੇ ਦਾ ਯੋਗਦਾਨ ਅਤੇ ਨਮੂਨਾ ਸਮੀਖਿਆ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਤੋਂ ਮਿਟਾ ਦਿੱਤੀ ਗਈ ਹੈ।",
+  "The card status follows the leading review count; ties stay unverified.": "ਕਾਰਡ ਦਾ ਦਰਜਾ ਸਭ ਤੋਂ ਵੱਧ ਸਮੀਖਿਆਵਾਂ ਮੁਤਾਬਕ ਹੋਵੇਗਾ; ਬਰਾਬਰੀ ਹੋਣ 'ਤੇ ਰਸਤਾ ਬਿਨਾਂ ਜਾਂਚਿਆ ਰਹੇਗਾ।"
+});

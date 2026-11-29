@@ -143,7 +143,28 @@ if (!html.includes("PROTOTYPE COMMUNITY CHECK") || !html.includes("PROTOTYPE LAN
 if (!html.includes('id="claims-list"') || !app.includes("function renderClaims()") || !app.includes("claims.map(claim =>")) throw new Error("Verify must render every saved route contribution.");
 if (!app.includes('return JSON.parse(localStorage.getItem("kidhr-claims") || "[]");') || app.includes("seed-hall-katra")) throw new Error("Verify must start empty and use submitted route contributions only.");
 if (!html.includes("Routes you submit appear in Verify") || !html.includes("Real community reviews need active, signed-in users") || !html.includes("Real verification needs active, independent users with sign-ins")) throw new Error("Teach and Verify must clearly disclose the local prototype review flow and production requirements.");
-if (!html.includes("Prototype review simulation") || !app.includes('card.querySelectorAll("[data-vote], [data-used-route], [data-review-note]")') || app.includes("You cannot verify your own route")) throw new Error("Prototype reviewers must be able to review any saved route and see the local review result.");
+if (!html.includes("Prototype review simulation") || !app.includes("function getClaimReviewSummary(review)") || !app.includes('leaders.length !== 1 ? "unverified" : leaders[0]') || app.includes("You cannot verify your own route")) throw new Error("Prototype reviewers must be able to review any saved route and derive its status from the leading review count.");
+for (const vote of ["incorrect", "maybe", "verified"]) {
+  if (!app.includes(`data-vote="${vote}"`)) throw new Error(`Missing prototype review choice: ${vote}`);
+}
+if (!app.includes("function deleteClaim(claimId)") || !app.includes('localStorage.removeItem("kidhr-claims")') || !app.includes("delete reviews[claimId]") || !app.includes('class="delete-claim"')) throw new Error("Verify cards must delete the local route and its saved review.");
+for (const statusStyle of [".claim-status.unverified{", ".claim-status.incorrect{", ".claim-status.maybe{", ".claim-status.verified{"]) {
+  if (!css.includes(statusStyle)) throw new Error(`Missing prototype review status styling: ${statusStyle}`);
+}
+const reviewSummaryStart = app.indexOf("const reviewStatusLabels =");
+const reviewSummaryEnd = app.indexOf("function deleteClaim(", reviewSummaryStart);
+if (reviewSummaryStart < 0 || reviewSummaryEnd < 0) throw new Error("Missing prototype review summary logic.");
+const reviewContext = { window: {} };
+runInNewContext(`${app.slice(reviewSummaryStart, reviewSummaryEnd)}\nwindow.getClaimReviewSummary = getClaimReviewSummary;`, reviewContext);
+for (const [review, expected] of [
+  [null, { counts: { incorrect: 0, maybe: 0, verified: 0 }, status: "unverified" }],
+  [{ vote: "incorrect" }, { counts: { incorrect: 1, maybe: 0, verified: 0 }, status: "incorrect" }],
+  [{ vote: "maybe" }, { counts: { incorrect: 0, maybe: 1, verified: 0 }, status: "maybe" }],
+  [{ vote: "verified" }, { counts: { incorrect: 0, maybe: 0, verified: 1 }, status: "verified" }],
+  [{ vote: "yes" }, { counts: { incorrect: 0, maybe: 0, verified: 1 }, status: "verified" }]
+]) {
+  assert.equal(JSON.stringify(reviewContext.window.getClaimReviewSummary(review)), JSON.stringify(expected), "Review choice should set the matching count and card status.");
+}
 const contributeScreen = html.slice(html.indexOf('data-screen="contribute"'), html.indexOf('data-screen="verify"'));
 for (const sample of ["e.g. Hall Gate", "e.g. Katra Ahluwalia", "Try describing a turn:", "Hall Gate <span>······</span> Your place"]) {
   if (contributeScreen.includes(sample)) throw new Error("Teach a route must not contain route examples: " + sample);
@@ -162,4 +183,4 @@ for (const accessibilityCopy of ["Search Landmark Memory", "Start route", "Promi
 if (!app.includes("title: markerLabel, alt: markerLabel")) throw new Error("Map endpoint markers must have accessible labels.");
 if (!html.includes('id="preview-steps-disclosure"') || !app.includes("disclosure.open = false")) throw new Error("Complete route steps must be collapsible by default.");
 if (!app.includes('window.addEventListener("beforeinstallprompt"') || !html.includes('id="install-btn" hidden')) throw new Error("Install control must only appear when installation is available.");
-console.log("PASS: JavaScript syntax, place extraction, prototype route review, and all eight reachable screens verified.");
+console.log("PASS: JavaScript syntax, place extraction, prototype review counts and statuses, deletion, and all eight reachable screens verified.");

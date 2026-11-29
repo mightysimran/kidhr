@@ -132,7 +132,9 @@ Speaking either request opens transcript review only after voice recognition, ke
 - Route sharing through the Web Share API or WhatsApp
 - Browser-persisted route contributions, all listed together in Verify
 - Simulated prototype reviewer access, including reviews of routes submitted in the same browser
-- One locally saved prototype review per route; no local vote creates Community Verified status
+- Incorrect, Maybe, and Verify choices with per-route local counts; the leading choice sets the prototype status, while ties remain Unverified
+- Delete controls remove a route contribution and its local review
+- No local review creates Community Verified status
 - Searchable Landmark Memory cards
 - Offline caching for the application shell
 - Responsive mobile, tablet, and expanded desktop layouts
@@ -305,10 +307,10 @@ npm run check
 The expected output includes:
 
 ```text
-PASS: JavaScript syntax, place extraction, prototype route review, and all eight reachable screens verified.
+PASS: JavaScript syntax, place extraction, prototype review counts and statuses, deletion, and all eight reachable screens verified.
 ```
 
-The command checks JavaScript syntax, representative place-extraction behavior, required screens and application files, and the local prototype route-review flow. It does not replace browser testing.
+The command checks JavaScript syntax, representative place-extraction behavior, required screens and application files, and prototype review counts, statuses, and deletion. It does not replace browser testing.
 
 ### Manual test checklist
 
@@ -320,11 +322,13 @@ The command checks JavaScript syntax, representative place-extraction behavior, 
 6. Hold a microphone control, speak, and release it to stop recording.
 7. Deny microphone permission and confirm typed input remains available.
 8. Submit multiple routes and confirm every submission appears in Verify.
-9. Review a route submitted in the same browser, refresh, and confirm its prototype review remains saved.
-10. Confirm the Teach and Verify notices explain that reviews are local simulations and real community verification needs signed-in users and backend work.
-11. Search Landmark Memory using `Darbar Sahib`, `Golden Temple`, and `Town Hall`.
-12. Test widths around 390 px, 768 px, 1024 px, and 1440 px.
-13. Test route sharing and PWA installation on an HTTPS deployment.
+9. Choose Incorrect, Maybe, and Verify on separate routes; check the counts and red, yellow, and green statuses. Unreviewed routes remain grey.
+10. Refresh and confirm each saved choice and status remains visible.
+11. Delete a route and confirm it and its local review disappear from this browser.
+12. Confirm the Teach and Verify notices explain that reviews are local simulations and real community verification needs signed-in users and backend work.
+13. Search Landmark Memory using `Darbar Sahib`, `Golden Temple`, and `Town Hall`.
+14. Test widths around 390 px, 768 px, 1024 px, and 1440 px.
+15. Test route sharing and PWA installation on an HTTPS deployment.
 
 ## How the prototype stores data
 
@@ -339,7 +343,7 @@ The first build stores pilot state in browser `localStorage`.
 | `kidhr-claims` | Locally contributed route claims |
 | `kidhr-reviews` | Reviews submitted from the browser |
 
-This data remains on one browser profile. It is not synchronized between devices or users. Clearing site data removes it. Verify lists all saved route submissions, lets this browser record one prototype review per route, and keeps that review after refresh.
+This data remains on one browser profile. It is not synchronized between devices or users. Clearing site data removes it. Verify lists all saved route submissions and lets this browser record one prototype review per route. Counts show the saved local choice; the leading choice controls a grey Unverified, yellow Maybe, red Incorrect, or green Verified status. Ties and routes without a review stay Unverified. Deleting a route also removes its prototype review.
 
 The local identifier associates contributions with this browser profile so the prototype can label where they were submitted. It is not authentication or a production security boundary. The prototype intentionally allows this browser to review its own submissions to demonstrate the reviewer flow; those votes cannot represent independent community reviewers.
 
