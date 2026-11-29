@@ -205,7 +205,7 @@ kidhr/
 ├── requirements.txt        Python speech dependency
 ├── service-worker.js       Application-shell caching
 ├── manifest.webmanifest    PWA metadata and installation settings
-├── icon.svg                Application icon
+├── favicon.svg             Browser-tab icon
 ├── Dockerfile              Reproducible Nginx container image
 ├── Dockerfile.speech       Local speech service image
 ├── docker-compose.yml      One-command local container startup
@@ -227,7 +227,8 @@ kidhr/
 | Voice, navigation, parsing, or storage | `app.js` | Run syntax check and complete the affected flow |
 | Landmark or alias seed data | `app.js` | Verify names and coordinates against a reliable map source |
 | Offline shell files | `service-worker.js` | Increment the cache name when necessary and retest updates |
-| PWA name, icon, or install behavior | `manifest.webmanifest` and `icon.svg` | Test from an HTTPS deployment |
+| PWA name or install behavior | `manifest.webmanifest` | Test from an HTTPS deployment |
+| Browser-tab icon | `favicon.svg` and `index.html` | Reload the app and confirm the tab icon |
 | Vercel routing or headers | `vercel.json` | Validate JSON and create a preview deployment |
 | Structural verification | `scripts/check.mjs` | Run `npm run check` |
 
@@ -247,7 +248,7 @@ No `npm install` is required because the project has no npm dependencies. The sp
 
 ### Recommended submission setup using Docker
 
-Install Docker Desktop or Docker Engine with the Compose plugin, then run this command from the repository directory:
+Install Docker Desktop or Docker Engine with the Compose plugin. On Windows and macOS, start Docker Desktop and make sure its Linux container engine is running; on Linux, start Docker Engine. Confirm `docker info` shows server details, then run this command from the repository directory:
 
 ```bash
 docker compose up --build
