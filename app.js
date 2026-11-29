@@ -2013,7 +2013,7 @@ function bindTapToTalk(buttonId, targetId, statusId) {
 
   const renderState = (name, message) => {
     button.classList.toggle("listening", name === "listening");
-    button.classList.toggle("starting", name === "processing");
+    button.classList.toggle("starting", name === "processing" && !recognition);
     button.setAttribute("aria-pressed", String(name === "listening"));
     status.classList.toggle("error", ["denied", "unsupported", "error"].includes(name));
     status.dataset.state = name;

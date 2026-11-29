@@ -99,7 +99,7 @@
               <p class="eyebrow">MAPS KNOW COORDINATES. PEOPLE KNOW PLACES.</p>
               <h1 id="home-title">Kidhr jaana hai?</h1>
               <p class="lead">Say it the way you would tell a friend. We understand landmarks, old names and local shortcuts.</p>
-              <button class="voice-button" id="home-mic" type="button" aria-describedby="home-voice-status home-voice-example"><span class="mic-disc">●</span><span><strong>Tap to speak</strong><small id="mic-help">Tap again when you finish</small></span></button>
+              <button class="voice-button" id="home-mic" type="button" aria-describedby="home-voice-status home-voice-example"><span><strong>Tap to speak</strong><small id="mic-help">Tap again when you finish</small></span><span class="voice-waveform" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
               <p class="voice-status" id="home-voice-status" role="status" aria-live="polite">Voice is idle. Tap the microphone to speak, or type your request below.</p>
               <p class="voice-example-hint" id="home-voice-example">Say something like “Darbar Sahib jaana hai” to start from your current location, or “Railway Station se Darbar Sahib kaise jaun?” to name both places.</p>
               <p class="input-alternative">Or type your request</p>
@@ -144,7 +144,7 @@
               <textarea id="transcript" rows="4" aria-describedby="transcript-error" placeholder="Your spoken request will appear here."></textarea>
               <p class="field-error" id="transcript-error" role="alert" hidden></p>
               <div class="alternatives"><span>Other hearing</span><button data-alt="Railway station to Darbar Sahib">Railway station to Darbar Sahib</button><button data-alt="Railway station ton Golden Temple">…ton Golden Temple</button></div>
-              <button class="voice-button compact" id="voice-mic" type="button" aria-describedby="transcript-voice-status transcript-voice-example"><span class="mic-disc">●</span><span><strong>Record again</strong><small>Tap to start, then tap to stop</small></span></button>
+              <button class="voice-button compact" id="voice-mic" type="button" aria-describedby="transcript-voice-status transcript-voice-example"><span><strong>Record again</strong><small>Tap to start, then tap to stop</small></span><span class="voice-waveform" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
               <p class="voice-example-hint" id="transcript-voice-example">Need an example? Try saying: “Railway station to Darbar Sahib.”</p>
               <p class="voice-status" id="transcript-voice-status" role="status" aria-live="polite">Transcript ready. Edit it or record again.</p>
             </article>
@@ -242,7 +242,7 @@
               <div class="field-pair"><label>Start landmark<input id="contrib-origin" aria-describedby="contrib-origin-error" placeholder="Enter the starting landmark"><span class="field-error" id="contrib-origin-error" role="alert" hidden></span></label><label>Destination<input id="contrib-destination" aria-describedby="contrib-destination-error" placeholder="Enter the destination"><span class="field-error" id="contrib-destination-error" role="alert" hidden></span></label></div>
               <label>Travel mode<select id="contrib-mode" aria-describedby="contrib-mode-error" required><option value="">Choose a travel mode</option><option value="pedestrian" data-travel-mode="pedestrian">Walk</option><option value="bicycle" data-travel-mode="bicycle">Bicycle</option><option value="motorcycle" data-travel-mode="motorcycle">Motorcycle</option><option value="motor_scooter" data-travel-mode="motor_scooter">Scooter / moped</option><option value="auto" data-travel-mode="auto">Car / auto-rickshaw</option><option value="bus" data-travel-mode="bus">Bus (road route)</option></select><span class="field-error" id="contrib-mode-error" role="alert" hidden></span></label>
               <label>Landmarks and turns<textarea id="contrib-steps" aria-describedby="contrib-steps-error" rows="6" placeholder="Describe the landmarks and turns in order"></textarea><span class="field-error" id="contrib-steps-error" role="alert" hidden></span></label>
-              <button type="button" class="voice-button compact" id="contribute-mic"><span class="mic-disc">●</span><span><strong>Hold to describe the route</strong><small>You can edit it afterwards</small></span></button>
+              <button type="button" class="voice-button compact" id="contribute-mic"><span><strong>Hold to describe the route</strong><small>You can edit it afterwards</small></span><span class="voice-waveform" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
               <label class="check-row"><input type="checkbox" id="public-place" aria-describedby="public-place-error"><span><strong>These are public landmarks</strong><small>No private personal details are included.</small><span class="field-error" id="public-place-error" role="alert" hidden></span></span></label>
               <div class="button-row"><button type="reset" class="btn secondary">Clear</button><button type="submit" class="btn primary">Send to prototype review</button></div>
             </article>
