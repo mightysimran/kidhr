@@ -52,14 +52,7 @@ const prompts = [
   "ਹਾਲ ਗੇਟ ਤੋਂ ਜਲ੍ਹਿਆਂਵਾਲਾ ਬਾਗ"
 ];
 
-const memory = [
-  { type: "LOCAL NAME", was: "Darbar Sahib", now: "Harmandir Sahib", note: "A widely used local and devotional name for the present mapped place." },
-  { type: "ALSO CALLED", was: "Golden Temple", now: "Harmandir Sahib", note: "English name commonly used by visitors." },
-  { type: "OLD NAME", was: "Gandhi Gate", now: "Hall Gate", note: "The historic gateway is still commonly described with both names." },
-  { type: "LOCAL REFERENCE", was: "Town Hall", now: "Partition Museum", note: "The museum is located in Amritsar's historic Town Hall complex." },
-  { type: "ALSO CALLED", was: "Amritsar Junction / Station", now: "Amritsar Railway Station", note: "These names resolve to the same mapped railway station record." },
-  { type: "NEARBY REFERENCE", was: "Jallianwala wala bagh", now: "Jallianwala Bagh", note: "Colloquial phrasing connected to the current mapped memorial." }
-];
+const memory = window.KIDHR_LANDMARK_MEMORY || [];
 
 const GEOCODER_SEARCH_ENDPOINT = "https://nominatim.openstreetmap.org/search";
 const PAUSED_NAVIGATION_KEY = "kidhr-paused-navigation";
@@ -1165,10 +1158,13 @@ function useCatalogPlace(place) {
 function renderMemory(items, unknownPhrase = "") {
   const grid = $("#memory-grid");
   if (items.length) {
-    grid.innerHTML = items.map(item => `<article class="memory-card"><span class="memory-type">${escapeHtml(translateUiText("PROTOTYPE MEMORY"))} · ${escapeHtml(translateUiText(item.type))}</span><h2>${escapeHtml(item.was)}</h2><span>${escapeHtml(translateUiText("was / is known as"))}</span><div class="now"><span>⌖</span><strong>${escapeHtml(item.now)}</strong></div><p>${escapeHtml(translateUiText(item.note))}</p></article>`).join("");
+    grid.innerHTML = items.map(item => {
+      const sources = (item.sources || []).map(source => `<a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(source.label)}</a>`).join(" · ");
+      return `<article class="memory-card"><span class="memory-type">${escapeHtml(translateUiText("TEAM-MAINTAINED MEMORY"))} · ${escapeHtml(translateUiText(item.relation))}</span><h2>${escapeHtml(item.was)}</h2><div class="now"><span aria-hidden="true">→</span><strong>${escapeHtml(item.now)}</strong></div><p>${escapeHtml(translateUiText(item.note))}</p><p class="memory-sources"><strong>${escapeHtml(translateUiText("SOURCES"))}:</strong> ${sources}</p></article>`;
+    }).join("");
     return;
   }
-  grid.innerHTML = `<article class="memory-card"><span class="memory-type">${escapeHtml(translateUiText("NO MATCH YET"))}</span><h2>${escapeHtml(translateUiText("Try another local name"))}</h2><p>${escapeHtml(translateUiText("Your search is still in the box."))}</p><div id="memory-location-recovery"></div></article>`;
+  grid.innerHTML = `<article class="memory-card"><span class="memory-type">${escapeHtml(translateUiText("NO REVIEWED MEMORY ENTRY"))}</span><h2>${escapeHtml(translateUiText("No reviewed memory entry found"))}</h2><p>${escapeHtml(translateUiText("Landmark Memory is maintained by the Kidhr team from cited sources. Teaching a route does not add or change a Memory entry."))}</p><div id="memory-location-recovery"></div></article>`;
   if (unknownPhrase) renderLocationRecovery($("#memory-location-recovery"), { endpoint: "memory", place: unknownPhrase });
 }
 
@@ -2609,7 +2605,7 @@ function bindEvents() {
       toast("Sharing is unavailable in this browser. The route is still open here.");
     }
   });
-  $("#memory-search").addEventListener("input", event => { const phrase = event.target.value.trim(); const query = phrase.toLowerCase(); renderMemory(memory.filter(item => `${item.was} ${item.now} ${item.note}`.toLowerCase().includes(query)), phrase); });
+  $("#memory-search").addEventListener("input", event => { const phrase = event.target.value.trim(); const query = phrase.toLowerCase(); renderMemory(memory.filter(item => `${item.was} ${item.now} ${item.relation} ${item.note} ${(item.sources || []).map(source => source.label).join(" ")}`.toLowerCase().includes(query)), phrase); });
   $("#memory-grid").addEventListener("click", event => {
     const button = event.target.closest("[data-view]");
     if (!button) return;

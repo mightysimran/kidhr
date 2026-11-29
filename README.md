@@ -198,6 +198,7 @@ kidhr/
 ├── styles.css              Responsive layout and visual system
 ├── app.js                  Application state, voice, maps, flows, and storage
 ├── locales.js              Hindi and Punjabi interface translations
+├── landmark-memory.js      Maintainer-curated, source-linked place-name relationships
 ├── speech_service.py       No-key Edge TTS request handler
 ├── api/speech.py           Vercel speech function entry point
 ├── requirements.txt        Python speech dependency
@@ -360,6 +361,10 @@ The traveler selects Walk, Bicycle, Motorcycle, Scooter/moped, Car/auto-rickshaw
 
 The application draws a path only after the routing service returns mapped geometry. If live routing fails, it clearly reports that no path was drawn and offers a retry. If place search fails or returns no match, the request stays visible so the user can edit it or contribute the place. The app does not invent entrances or route geometry.
 
+### Landmark Memory ownership
+
+Landmark Memory entries live in `landmark-memory.js` and include a relationship type, explanation, and source links. Kidhr maintainers update this file through reviewed code changes. Teach and Verify handle prototype route contributions only; neither feature writes to Landmark Memory. An unknown Memory search can still open Teach Route, and the interface explains that this does not add or change Memory entries. Place-search aliases remain in `amritsar-places.js` and do not automatically become Memory cards.
+
 Public routing and tile services can be unavailable or rate-limited. A production deployment should use a supported routing provider or a maintained Amritsar routing service with appropriate capacity and usage terms. Vehicle restrictions and route suitability depend on the selected profile and the available OpenStreetMap access data.
 
 ## Deploy to Vercel
@@ -517,4 +522,4 @@ Close all open tabs for the site, reopen it, and reload. During development, bro
 
 Map data, the place catalogue, and tiles are provided by OpenStreetMap contributors. Live geometry for the selected travel mode is requested from the public Valhalla OpenStreetMap routing service. Leaflet provides browser map rendering.
 
-Historical and colloquial place-name relationships should be reviewed with knowledgeable Amritsar community members before production publication.
+Historical and colloquial relationships shown in Landmark Memory are maintained by the Kidhr team and linked to their sources. Review those sources before publishing updates; route contributions do not edit the Memory list.
