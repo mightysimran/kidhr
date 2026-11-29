@@ -74,7 +74,7 @@ Object.assign(window.KIDHR_LOCALES.pa, {
 
 Object.assign(window.KIDHR_LOCALES.hi, {
   "TEAM-MAINTAINED PROTOTYPE MEMORY": "टीम द्वारा सँभाली जाने वाली नमूना जगह-स्मृति",
-  "Source-backed names, reviewed by the Kidhr team": "स्रोतों के आधार पर नाम, Kidhr टीम की समीक्षा के साथ",
+  "Source-backed names, reviewed by the team": "स्रोतों के आधार पर नाम, Kidhr टीम की समीक्षा के साथ",
   "Source-backed place-name links are curated by maintainers. Teach and Verify handle route demos only; they do not update this list.": "स्रोतों के आधार पर जगहों के नामों के संबंध टीम सँभालती है। Teach और Verify केवल रास्तों के नमूने सँभालते हैं; वे इस सूची को नहीं बदलते।",
   "TEAM-MAINTAINED MEMORY": "टीम द्वारा सँभाली गई जानकारी",
   "ALSO CALLED": "इस नाम से भी जाना जाता है",
@@ -89,7 +89,7 @@ Object.assign(window.KIDHR_LOCALES.hi, {
   "SOURCES": "स्रोत",
   "NO REVIEWED MEMORY ENTRY": "समीक्षित जानकारी नहीं मिली",
   "No reviewed memory entry found": "समीक्षित जगह-नाम की जानकारी नहीं मिली",
-  "Landmark Memory is maintained by the Kidhr team from cited sources. Teaching a route does not add or change a Memory entry.": "जगहों के नामों की यह सूची Kidhr टीम संदर्भित स्रोतों से सँभालती है। रास्ता सिखाने से इसमें कोई जानकारी नहीं जुड़ती या बदलती।",
+  "Landmark Memory is maintained by the team from cited sources. Teaching a route does not add or change a Memory entry.": "जगहों के नामों की यह सूची Kidhr टीम संदर्भित स्रोतों से सँभालती है। रास्ता सिखाने से इसमें कोई जानकारी नहीं जुड़ती या बदलती।",
   "SGPC describes Sri Harmandir Sahib as also known as Sri Darbar Sahib or Golden Temple.": "SGPC के अनुसार श्री हरिमंदिर साहिब को श्री दरबार साहिब या गोल्डन टेंपल भी कहा जाता है।",
   "The gate was renamed Gandhi Gate after Independence; Hall Gate remains the name people commonly use.": "आज़ादी के बाद इस द्वार का नाम गांधी गेट रखा गया; लोग इसे आम तौर पर हॉल गेट कहते रहे।",
   "The Partition Museum is housed inside the historic Town Hall building; Town Hall is not another name for the museum.": "पार्टिशन म्यूज़ियम ऐतिहासिक टाउन हॉल की इमारत में है; टाउन हॉल म्यूज़ियम का दूसरा नाम नहीं है।",
@@ -105,7 +105,7 @@ Object.assign(window.KIDHR_LOCALES.hi, {
 
 Object.assign(window.KIDHR_LOCALES.pa, {
   "TEAM-MAINTAINED PROTOTYPE MEMORY": "ਟੀਮ ਵੱਲੋਂ ਸੰਭਾਲੀ ਜਾਂਦੀ ਨਮੂਨਾ ਥਾਂ-ਯਾਦ",
-  "Source-backed names, reviewed by the Kidhr team": "ਸਰੋਤਾਂ ਦੇ ਆਧਾਰ ਉੱਤੇ ਨਾਂ, ਕਿੱਧਰ ਟੀਮ ਦੀ ਸਮੀਖਿਆ ਨਾਲ",
+  "Source-backed names, reviewed by the team": "ਸਰੋਤਾਂ ਦੇ ਆਧਾਰ ਉੱਤੇ ਨਾਂ, ਟੀਮ ਦੀ ਸਮੀਖਿਆ ਨਾਲ",
   "Source-backed place-name links are curated by maintainers. Teach and Verify handle route demos only; they do not update this list.": "ਸਰੋਤਾਂ ਦੇ ਆਧਾਰ ਉੱਤੇ ਥਾਵਾਂ ਦੇ ਨਾਂਵਾਂ ਦੇ ਸਬੰਧ ਟੀਮ ਸੰਭਾਲਦੀ ਹੈ। Teach ਅਤੇ Verify ਸਿਰਫ਼ ਰਸਤੇ ਦੇ ਨਮੂਨੇ ਸੰਭਾਲਦੇ ਹਨ; ਇਹ ਇਸ ਸੂਚੀ ਨੂੰ ਨਹੀਂ ਬਦਲਦੇ।",
   "TEAM-MAINTAINED MEMORY": "ਟੀਮ ਵੱਲੋਂ ਸੰਭਾਲੀ ਜਾਣਕਾਰੀ",
   "ALSO CALLED": "ਇਸ ਨਾਂ ਨਾਲ ਵੀ ਜਾਣਿਆ ਜਾਂਦਾ",
@@ -120,7 +120,7 @@ Object.assign(window.KIDHR_LOCALES.pa, {
   "SOURCES": "ਸਰੋਤ",
   "NO REVIEWED MEMORY ENTRY": "ਸਮੀਖਿਆ ਕੀਤੀ ਜਾਣਕਾਰੀ ਨਹੀਂ ਮਿਲੀ",
   "No reviewed memory entry found": "ਸਮੀਖਿਆ ਕੀਤੀ ਥਾਂ-ਨਾਂ ਦੀ ਜਾਣਕਾਰੀ ਨਹੀਂ ਮਿਲੀ",
-  "Landmark Memory is maintained by the Kidhr team from cited sources. Teaching a route does not add or change a Memory entry.": "ਥਾਵਾਂ ਦੇ ਨਾਂਵਾਂ ਦੀ ਇਹ ਸੂਚੀ ਕਿੱਧਰ ਟੀਮ ਹਵਾਲਾ ਦਿੱਤੇ ਸਰੋਤਾਂ ਤੋਂ ਸੰਭਾਲਦੀ ਹੈ। ਰਸਤਾ ਸਿਖਾਉਣ ਨਾਲ ਇਸ ਵਿੱਚ ਕੋਈ ਜਾਣਕਾਰੀ ਨਹੀਂ ਜੁੜਦੀ ਜਾਂ ਬਦਲਦੀ।",
+  "Landmark Memory is maintained by the team from cited sources. Teaching a route does not add or change a Memory entry.": "ਥਾਵਾਂ ਦੇ ਨਾਂਵਾਂ ਦੀ ਇਹ ਸੂਚੀ ਕਿੱਧਰ ਟੀਮ ਹਵਾਲਾ ਦਿੱਤੇ ਸਰੋਤਾਂ ਤੋਂ ਸੰਭਾਲਦੀ ਹੈ। ਰਸਤਾ ਸਿਖਾਉਣ ਨਾਲ ਇਸ ਵਿੱਚ ਕੋਈ ਜਾਣਕਾਰੀ ਨਹੀਂ ਜੁੜਦੀ ਜਾਂ ਬਦਲਦੀ।",
   "SGPC describes Sri Harmandir Sahib as also known as Sri Darbar Sahib or Golden Temple.": "SGPC ਮੁਤਾਬਕ ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਨੂੰ ਸ੍ਰੀ ਦਰਬਾਰ ਸਾਹਿਬ ਜਾਂ ਗੋਲਡਨ ਟੈਂਪਲ ਵੀ ਕਿਹਾ ਜਾਂਦਾ ਹੈ।",
   "The gate was renamed Gandhi Gate after Independence; Hall Gate remains the name people commonly use.": "ਆਜ਼ਾਦੀ ਤੋਂ ਬਾਅਦ ਇਸ ਦਰਵਾਜ਼ੇ ਦਾ ਨਾਂ ਗਾਂਧੀ ਗੇਟ ਰੱਖਿਆ ਗਿਆ; ਲੋਕ ਇਸਨੂੰ ਆਮ ਤੌਰ ਉੱਤੇ ਹਾਲ ਗੇਟ ਹੀ ਕਹਿੰਦੇ ਰਹੇ।",
   "The Partition Museum is housed inside the historic Town Hall building; Town Hall is not another name for the museum.": "ਪਾਰਟੀਸ਼ਨ ਮਿਊਜ਼ੀਅਮ ਇਤਿਹਾਸਕ ਟਾਊਨ ਹਾਲ ਦੀ ਇਮਾਰਤ ਵਿੱਚ ਹੈ; ਟਾਊਨ ਹਾਲ ਮਿਊਜ਼ੀਅਮ ਦਾ ਦੂਜਾ ਨਾਂ ਨਹੀਂ ਹੈ।",

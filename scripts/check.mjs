@@ -85,6 +85,7 @@ for (const mode of ["pedestrian", "bicycle", "motorcycle", "motor_scooter", "aut
   }
 }
 if (!app.includes("costing: mode.costing") || !app.includes('if (!travelModes[state.travelMode])')) throw new Error("Route requests must use a selected travel mode.");
+if (!app.includes('const initialTravelMode = "";') || !app.includes('localStorage.removeItem("kidhr-travel-mode")') || app.includes('localStorage.getItem("kidhr-travel-mode")') || app.includes('localStorage.setItem("kidhr-travel-mode"')) throw new Error("A fresh app visit must start without a persisted travel mode.");
 if (!html.includes('id="route-time-label">Estimated time')) throw new Error("Route duration must be labelled as an estimate.");
 if (!app.includes("function formatManeuverDistance(lengthKm)") || !app.includes("function localizedSpokenDistance(distance, language)") || !app.includes('spokenDetail: distance ? localizedSpokenDistance(distance, state.speechLang) : ""') || !app.includes('function navigationSpeechText(step)') || !app.includes('function expandDistanceUnitsForSpeech(text)')) {
   throw new Error("Navigation speech must spell out maneuver distance units.");

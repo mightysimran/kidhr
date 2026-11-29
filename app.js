@@ -125,8 +125,8 @@ const travelModeUiCopy = {
     roman: { label: "Tusi kis tarah safar karoge?", placeholder: "Safar da dhang chuno", help: "Bus mode sadak da raah dinda hai, schedule wali service nahin." }
   }
 };
-const savedTravelMode = localStorage.getItem("kidhr-travel-mode");
-const initialTravelMode = Object.hasOwn(travelModes, savedTravelMode) ? savedTravelMode : "";
+localStorage.removeItem("kidhr-travel-mode");
+const initialTravelMode = "";
 
 function localizedTravelModeText(mode = state.travelMode, property = "label", language = state.textLang) {
   const value = travelModes[mode]?.[property];
@@ -1204,7 +1204,7 @@ function renderMemory(items, unknownPhrase = "") {
     }).join("");
     return;
   }
-  grid.innerHTML = `<article class="memory-card"><span class="memory-type">${escapeHtml(translateUiText("NO REVIEWED MEMORY ENTRY"))}</span><h2>${escapeHtml(translateUiText("No reviewed memory entry found"))}</h2><p>${escapeHtml(translateUiText("Landmark Memory is maintained by the Kidhr team from cited sources. Teaching a route does not add or change a Memory entry."))}</p><div id="memory-location-recovery"></div></article>`;
+  grid.innerHTML = `<article class="memory-card"><span class="memory-type">${escapeHtml(translateUiText("NO REVIEWED MEMORY ENTRY"))}</span><h2>${escapeHtml(translateUiText("No reviewed memory entry found"))}</h2><p>${escapeHtml(translateUiText("Landmark Memory is maintained by the team from cited sources. Teaching a route does not add or change a Memory entry."))}</p><div id="memory-location-recovery"></div></article>`;
   if (unknownPhrase) renderLocationRecovery($("#memory-location-recovery"), { endpoint: "memory", place: unknownPhrase });
 }
 
@@ -2410,8 +2410,6 @@ function bindEvents() {
       return;
     }
     state.travelMode = Object.hasOwn(travelModes, mode) ? mode : "";
-    if (state.travelMode) localStorage.setItem("kidhr-travel-mode", state.travelMode);
-    else localStorage.removeItem("kidhr-travel-mode");
     setFieldError(event.target, $("#travel-mode-error"));
     refreshReadback();
   });
@@ -2672,7 +2670,6 @@ function bindEvents() {
     state.navStep = paused.step;
     state.routeInstructionLanguage = paused.language || "en-US";
     state.travelMode = travelModes[paused.travelMode] ? paused.travelMode : state.travelMode;
-    if (state.travelMode) localStorage.setItem("kidhr-travel-mode", state.travelMode);
     state.routeOrigin = paused.origin || null;
     state.routeDestination = paused.destination || null;
     state.routeGeometry = Array.isArray(paused.geometry) ? paused.geometry : null;
