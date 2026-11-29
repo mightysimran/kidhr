@@ -8,6 +8,7 @@ const css = await readFile(new URL("../styles.css", import.meta.url), "utf8");
 const locales = await readFile(new URL("../locales.js", import.meta.url), "utf8");
 const vercel = JSON.parse(await readFile(new URL("../vercel.json", import.meta.url), "utf8"));
 const catalog = await readFile(new URL("../amritsar-places.js", import.meta.url), "utf8");
+const landmarkMemory = await readFile(new URL("../landmark-memory.js", import.meta.url), "utf8");
 
 const parserContext = { window: {} };
 const appPrelude = app.slice(0, app.indexOf("\nconst prompts ="));
@@ -47,7 +48,7 @@ if (!app.includes('const requestedView = location.hash.slice(1) || "home";') || 
   throw new Error("Initial navigation must return direct Voice & transcript links to Find a place.");
 }
 if (!app.includes('const navView = name === "voice" ? "home" : name;')) throw new Error("Voice review must remain part of the Find a place flow.");
-for (const file of ["styles.css", "locales.js", "app.js", "manifest.webmanifest", "service-worker.js", "vercel.json", "speech_service.py", "requirements.txt", "Dockerfile.speech", "api/speech.py"]) {
+for (const file of ["styles.css", "locales.js", "app.js", "landmark-memory.js", "manifest.webmanifest", "service-worker.js", "vercel.json", "speech_service.py", "requirements.txt", "Dockerfile.speech", "api/speech.py"]) {
   await readFile(new URL(`../${file}`, import.meta.url));
 }
 for (const state of ["idle", "listening", "processing", "ready", "denied", "unsupported", "error"]) {
@@ -102,7 +103,15 @@ if (!vercel.rewrites?.some(rule => rule.source === "/((?!api/).*)" && rule.desti
 if (!html.includes("English and Hindi reply text use kidhr's Edge TTS endpoint") || !html.includes("Punjabi speech uses a matching browser or device voice") || !html.includes("Kidhr does not call an online TTS service for Punjabi")) throw new Error("The voice privacy notice must disclose browser/device-based Punjabi speech.");
 if (!app.includes('$(".app-shell").hidden = true;') || !app.includes('$(".app-shell").hidden = false;') || !app.includes("function startGuidedWalkthrough() {\n  prepareVoiceHandoff({ guided: true });")) throw new Error("First-run setup must hide the app shell and then enter the existing guided walkthrough flow.");
 for (const alias of ["Amritsar Junction", "Railway Station", "Darbar Sahib", "Golden Temple"]) {
-  if (!app.includes(alias)) throw new Error(`Missing canonical place alias: ${alias}`);
+  if (!`${app}\n${catalog}\n${landmarkMemory}`.includes(alias)) throw new Error(`Missing canonical place alias: ${alias}`);
+}
+const memoryContext = { window: {} };
+runInNewContext(landmarkMemory, memoryContext);
+assert.equal(memoryContext.window.KIDHR_LANDMARK_MEMORY.length, 12, "Landmark Memory should contain the six reviewed existing relationships and six additional entries.");
+for (const entry of memoryContext.window.KIDHR_LANDMARK_MEMORY) {
+  assert.ok(entry.relation && entry.was && entry.now && entry.note, "Every Landmark Memory entry needs a relationship, source name, destination, and explanation.");
+  assert.ok(Array.isArray(entry.sources) && entry.sources.length, `Landmark Memory entry needs at least one source: ${entry.was}`);
+  assert.ok(entry.sources.every(source => source.url.startsWith("https://") && source.label), `Landmark Memory sources need HTTPS links and labels: ${entry.was}`);
 }
 for (const guideElement of ['id="welcome-choice-step"', 'id="welcome-tour-button"', 'id="welcome-read-button"', 'id="product-tour"', 'id="open-guide"', 'id="guide-sample"', 'id="guide-plan"', 'id="guide-close"', 'id="walkthrough-coach"', 'id="walkthrough-progress"', 'id="walkthrough-exit"', 'id="walkthrough-finish"', 'id="home-mic"', 'id="home-voice-example"', 'id="transcript-voice-example"', 'id="find-form"']) {
   if (!html.includes(guideElement)) throw new Error(`Missing optional first-run guide element: ${guideElement}`);
@@ -145,7 +154,7 @@ for (const recoveryAction of ["Repeat current instruction", "Go back to previous
 if (!html.includes("Automatic rerouting is not available in this prototype")) throw new Error("Missing honest rerouting limitation.");
 if (!app.includes('state.navStep === 0') || !app.includes('state.navStep -= 1')) throw new Error("Recovery must handle first and later route steps.");
 if (!app.includes("Location permission was denied") || !app.includes("Location is unavailable right now")) throw new Error("Recovery location failures must preserve other actions.");
-if (!html.includes("PROTOTYPE COMMUNITY CHECK") || !html.includes("PROTOTYPE LANDMARK MEMORY") || !app.includes("PROTOTYPE MEMORY")) throw new Error("Seeded community content must be labelled as prototype data.");
+if (!html.includes("PROTOTYPE COMMUNITY CHECK") || !html.includes("TEAM-MAINTAINED PROTOTYPE MEMORY") || !app.includes("TEAM-MAINTAINED MEMORY") || !landmarkMemory.includes("Maintainer-curated")) throw new Error("Community contributions and maintainer-owned Memory data must be clearly labelled as prototypes and team-curated data.");
 if (!html.includes('id="claims-list"') || !app.includes("function renderClaims()") || !app.includes("claims.map(claim =>")) throw new Error("Verify must render every saved route contribution.");
 if (!app.includes('return JSON.parse(localStorage.getItem("kidhr-claims") || "[]");') || app.includes("seed-hall-katra")) throw new Error("Verify must start empty and use submitted route contributions only.");
 if (!html.includes("Routes you submit appear in Verify") || !html.includes("Real community reviews need active, signed-in users") || !html.includes("Real verification needs active, independent users with sign-ins")) throw new Error("Teach and Verify must clearly disclose the local prototype review flow and production requirements.");
