@@ -62,8 +62,15 @@ if (!app.includes("Audio is unavailable. Keep following the readable instruction
 for (const setting of ['id="speech-language-select"', 'id="text-language-select"', 'id="welcome-speech-language"', 'id="welcome-text-language"']) {
   if (!html.includes(setting)) throw new Error(`Missing independent language setting: ${setting}`);
 }
+for (const setting of ["speech-language-select", "text-language-select", "welcome-speech-language", "welcome-text-language"]) {
+  const settingIndex = html.indexOf(`id="${setting}"`);
+  const selectStart = html.lastIndexOf("<select", settingIndex);
+  const selectEnd = html.indexOf("</select>", settingIndex);
+  const optionOrder = [...html.slice(selectStart, selectEnd).matchAll(/<option value="(en|hi|pa)"/g)].map(match => match[1]).join(",");
+  if (optionOrder !== "en,hi,pa") throw new Error(`${setting} must list English, Hindi, Punjabi in that order.`);
+}
 if (html.includes("Roman script") || html.includes("Native script") || html.includes('data-script=')) throw new Error("The script toggle must be removed.");
-if (!html.includes('aria-label="Spoken language"') || !html.includes('aria-label="App text language"')) throw new Error("Language settings must have distinct accessible names.");
+if (!html.includes('aria-label="App voice language"') || !html.includes('aria-label="App text language"')) throw new Error("Language settings must have distinct accessible names.");
 if (!app.includes('localStorage.setItem("kidhr-text-lang", state.textLang)') || !app.includes('localStorage.setItem("kidhr-speech-lang", state.speechLang)')) throw new Error("Text and speech language preferences must persist independently.");
 if (!app.includes("recognition.lang = preferredSpeechLanguage()") || !app.includes("nextRecognition.lang = preferredSpeechLanguage()")) throw new Error("Microphone recognition must follow the spoken language setting.");
 if (!app.includes("const speechLanguage = state.speechLang") || !app.includes("const translatedMessage = translateUiText(String(message), speechLanguage)") || !app.includes("utterance.lang = speechLocale")) throw new Error("Spoken responses must use the independently selected speech language.");
