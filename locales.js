@@ -213,3 +213,27 @@ Object.assign(window.KIDHR_LOCALES.pa, {
   "Route submission and prototype review deleted from this browser.": "ਰਸਤੇ ਦਾ ਯੋਗਦਾਨ ਅਤੇ ਨਮੂਨਾ ਸਮੀਖਿਆ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਤੋਂ ਮਿਟਾ ਦਿੱਤੀ ਗਈ ਹੈ।",
   "The card status follows the leading review count; ties stay unverified.": "ਕਾਰਡ ਦਾ ਦਰਜਾ ਸਭ ਤੋਂ ਵੱਧ ਸਮੀਖਿਆਵਾਂ ਮੁਤਾਬਕ ਹੋਵੇਗਾ; ਬਰਾਬਰੀ ਹੋਣ 'ਤੇ ਰਸਤਾ ਬਿਨਾਂ ਜਾਂਚਿਆ ਰਹੇਗਾ।"
 });
+
+Object.assign(window.KIDHR_LOCALES.hi, {
+  "Hold to speak": "बोलने के लिए दबाकर रखें",
+  "Hold to record again": "फिर से रिकॉर्ड करने के लिए दबाकर रखें",
+  "Release when finished": "पूरा होने पर छोड़ दें",
+  "Release when finished; you can edit it afterwards": "पूरा होने पर छोड़ दें; बाद में इसे संपादित कर सकते हैं",
+  "Keep holding…": "दबाकर रखें…",
+  "Listening…": "सुन रहा है…",
+  "Voice is idle. Press and hold the microphone to speak, then release when finished, or type your request below.": "आवाज़ तैयार है। बोलने के लिए माइक्रोफ़ोन दबाकर रखें, फिर पूरा होने पर छोड़ दें या नीचे अपना अनुरोध लिखें।",
+  "Press and hold the microphone, say “Railway station ton Darbar Sahib,” then release.": "माइक्रोफ़ोन दबाकर रखें, “Railway station ton Darbar Sahib” बोलें, फिर छोड़ दें।",
+  "Press and hold the microphone while speaking, then release. Say just where you’re going, like ‘Darbar Sahib,’ to use your current location as the start, or name both places: ‘Railway Station to Darbar Sahib.’": "बोलते समय माइक्रोफ़ोन दबाकर रखें, फिर छोड़ दें। सिर्फ़ मंज़िल बोलें, जैसे ‘Darbar Sahib’, तो शुरुआत आपकी मौजूदा लोकेशन से होगी; या दोनों जगहें बताएँ: ‘Railway Station to Darbar Sahib।’"
+});
+
+Object.assign(window.KIDHR_LOCALES.pa, {
+  "Hold to speak": "ਬੋਲਣ ਲਈ ਦਬਾ ਕੇ ਰੱਖੋ",
+  "Hold to record again": "ਮੁੜ ਰਿਕਾਰਡ ਕਰਨ ਲਈ ਦਬਾ ਕੇ ਰੱਖੋ",
+  "Release when finished": "ਮੁੱਕਣ 'ਤੇ ਛੱਡੋ",
+  "Release when finished; you can edit it afterwards": "ਮੁੱਕਣ 'ਤੇ ਛੱਡੋ; ਤੁਸੀਂ ਬਾਅਦ ਵਿੱਚ ਇਸਨੂੰ ਸੋਧ ਸਕਦੇ ਹੋ",
+  "Keep holding…": "ਦਬਾ ਕੇ ਰੱਖੋ…",
+  "Listening…": "ਸੁਣ ਰਿਹਾ ਹੈ…",
+  "Voice is idle. Press and hold the microphone to speak, then release when finished, or type your request below.": "ਆਵਾਜ਼ ਤਿਆਰ ਹੈ। ਬੋਲਣ ਲਈ ਮਾਈਕ ਦਬਾ ਕੇ ਰੱਖੋ, ਫਿਰ ਮੁੱਕਣ 'ਤੇ ਛੱਡੋ ਜਾਂ ਹੇਠਾਂ ਆਪਣੀ ਬੇਨਤੀ ਲਿਖੋ।",
+  "Press and hold the microphone, say “Railway station ton Darbar Sahib,” then release.": "ਮਾਈਕ ਦਬਾ ਕੇ ਰੱਖੋ, “Railway station ton Darbar Sahib” ਬੋਲੋ, ਫਿਰ ਛੱਡੋ।",
+  "Press and hold the microphone while speaking, then release. Say just where you’re going, like ‘Darbar Sahib,’ to use your current location as the start, or name both places: ‘Railway Station to Darbar Sahib.’": "ਬੋਲਦੇ ਸਮੇਂ ਮਾਈਕ ਦਬਾ ਕੇ ਰੱਖੋ, ਫਿਰ ਛੱਡੋ। ਸਿਰਫ਼ ਮੰਜ਼ਿਲ ਦੱਸੋ, ਜਿਵੇਂ ‘Darbar Sahib’, ਤਾਂ ਸ਼ੁਰੂਆਤ ਤੁਹਾਡੀ ਮੌਜੂਦਾ ਲੋਕੇਸ਼ਨ ਤੋਂ ਹੋਵੇਗੀ; ਜਾਂ ਦੋਵੇਂ ਥਾਵਾਂ ਦੱਸੋ: ‘Railway Station to Darbar Sahib।’"
+});
