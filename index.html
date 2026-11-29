@@ -93,6 +93,9 @@
 
       <main id="main-content">
         <section class="view active" data-screen="home" aria-labelledby="home-title">
+          <aside class="walkthrough-completion" id="walkthrough-completion" role="status" hidden>
+            <span aria-hidden="true">✓</span><p id="walkthrough-completion-copy"></p>
+          </aside>
           <div class="home-layout">
             <div class="hero-panel">
               <p class="eyebrow">MAPS KNOW COORDINATES. PEOPLE KNOW PLACES.</p>
@@ -107,7 +110,7 @@
                 <div class="field-control"><input id="find-input" autocomplete="off" aria-describedby="find-error" placeholder="Where do you want to go? e.g. Hall Gate to Darbar Sahib"><p class="field-error" id="find-error" role="alert" hidden></p></div>
                 <button type="submit" class="btn primary">Find way</button>
               </form>
-              <div class="privacy-line"><span>◌</span> kidhr does not save raw audio. Your browser handles speech recognition. Spoken reply text is sent through kidhr's speech endpoint to Microsoft's Edge TTS service; a matching installed browser voice is used if the service is unavailable.</div>
+              <div class="privacy-line"><span>◌</span> kidhr does not save raw audio. Your browser handles speech recognition. English and Hindi reply text use kidhr's Edge TTS endpoint. Punjabi speech uses a matching browser or device voice; Kidhr does not call an online TTS service for Punjabi.</div>
               <button class="text-btn home-guide-link" id="open-guide" type="button">How to use kidhr</button>
             </div>
             <aside class="nearby-panel">
@@ -269,6 +272,10 @@
     </div>
   </div>
   <div id="toast" role="status" aria-live="polite"></div>
+  <aside class="speech-error" id="speech-unavailable" role="alert" aria-live="assertive" hidden>
+    <p id="speech-unavailable-message"></p>
+    <button class="speech-error-dismiss" id="speech-unavailable-dismiss" type="button">Dismiss</button>
+  </aside>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="/locales.js" defer></script>
   <script src="/amritsar-places.js" defer></script>

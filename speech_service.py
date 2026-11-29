@@ -2,16 +2,17 @@
 
 import asyncio
 import json
+import logging
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
 import edge_tts
 
 
+logger = logging.getLogger(__name__)
 VOICE_BY_LANGUAGE = {
     "en": "en-IN-NeerjaNeural",
     "hi": "hi-IN-SwaraNeural",
-    "pa": "pa-IN-VaaniNeural",
 }
 MAX_BODY_BYTES = 8_192
 MAX_TEXT_LENGTH = 1_500
@@ -69,6 +70,7 @@ class SpeechHandler(BaseHTTPRequestHandler):
         try:
             audio = asyncio.run(synthesize(text.strip(), voice))
         except Exception:
+            logger.exception("Speech synthesis failed for voice %s", voice)
             self._send_json(502, {"error": "Speech service is unavailable"})
             return
 

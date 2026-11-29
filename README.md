@@ -15,7 +15,7 @@ This repository contains the first interactive PWA prototype. It demonstrates th
 | Amritsar product experience | Interactive prototype |
 | Responsive layouts | Implemented for phone, tablet, and desktop |
 | Voice input | Browser speech recognition |
-| Spoken replies | Microsoft Edge Neural TTS through a no-key speech endpoint, with a matching browser voice as fallback |
+| Spoken replies | Microsoft Edge Neural TTS through `/api/speech` for English and Hindi; browser/device speech synthesis for Punjabi when a matching voice is available |
 | Optional first-run guide and sample request | Implemented |
 | Live route geometry | Loaded from a public OSM-based router for the selected mode when available |
 | Contributions and reviews | Browser-local prototype |
@@ -159,8 +159,8 @@ The prototype deliberately uses a small static architecture so teammates can run
 | Place search | Curated local seed set of 43 prominent destinations, with user-triggered Nominatim search across Amritsar and Attari for other names |
 | Travel modes | Walk, bicycle, motorcycle, scooter/moped, car/auto-rickshaw, and bus road route |
 | Routing | Public Valhalla OpenStreetMap service using the selected mode profile |
-| Speech input | Browser Web Speech API, using the spoken-language choice |
-| Spoken replies | Microsoft Edge Neural TTS online voices through `/api/speech`; matching browser-installed voices are the fallback |
+| Speech input | Browser Web Speech API, using the spoken-language locale |
+| Spoken replies | Microsoft Edge Neural TTS through `/api/speech` for English and Hindi; Punjabi uses browser/device speech synthesis |
 | Pilot persistence | Browser `localStorage` |
 | Offline support | Service worker and web app manifest |
 | Local container | Docker Compose with Nginx and a small Python speech service |
@@ -175,8 +175,8 @@ flowchart TB
     UI[index.html and styles.css] --> APP[app.js state and interaction layer]
     APP --> ASR[Browser speech recognition]
     APP --> API[Same-origin /api/speech]
-    API --> EDGE_TTS[Microsoft Edge Neural TTS]
-    APP -. service unavailable .-> LOCAL_TTS[Matching browser voice fallback]
+    API --> EDGE_TTS[Microsoft Edge Neural TTS · English and Hindi]
+    APP -. Punjabi and online speech fallback .-> LOCAL_TTS[Browser/device speech synthesis]
     APP --> MAP[Leaflet map renderer]
     MAP --> TILES[OpenStreetMap tile service]
     APP --> GEOCODER[OpenStreetMap place search]
@@ -186,9 +186,9 @@ flowchart TB
     CACHE --> UI
 ```
 
-The browser owns interaction state and talks directly to public map and routing services. Speech requests use a small server-side function so Chrome can reach the neural speech service without client credentials. Shared community records, strong identity, moderation, and trusted verification still require the planned backend.
+The browser owns interaction state and talks directly to public map and routing services. English and Hindi speech use a same-origin function for Microsoft Edge Neural TTS. Punjabi speech uses browser/device speech synthesis and does not call kidhr's online TTS endpoint. A matching Punjabi voice must be available through the device; if none is available, kidhr keeps a readable, dismissible notice on screen. Shared community records, strong identity, moderation, and trusted verification still require the planned backend.
 
-The Edge Read Aloud service is not a contracted public API. Microsoft may change or rate-limit it; kidhr falls back to a matching installed browser voice when synthesis fails.
+The Edge Read Aloud endpoint is an unofficial web service, not a contracted API. It may change or rate-limit requests. If it is unavailable, kidhr tries a matching browser voice. Punjabi speech uses a matching voice provided by the browser or device.
 
 ## Project structure
 
@@ -235,8 +235,8 @@ The current JavaScript is intentionally contained in one file for a small protot
 
 - A modern browser, preferably current Chrome or Edge for the broadest speech-recognition support
 - Node.js 18 or newer for the project check and optional static server
-- Python 3.12 or Docker for the local speech endpoint
-- An internet connection for map tiles, live routing, CDN assets, and Edge Neural speech synthesis
+- Python 3.12 or Docker for the local Microsoft Edge speech endpoint
+- An internet connection for map tiles, live routing, CDN assets, and online speech synthesis
 - Microphone permission when testing voice input
 
 No `npm install` is required because the project has no npm dependencies. The speech function uses the pinned `edge-tts` Python package.
@@ -265,7 +265,7 @@ Stop and remove the local container with:
 docker compose down
 ```
 
-No environment variables or API keys are required. Speech replies use Microsoft's online Edge Neural TTS voices through kidhr's `/api/speech` endpoint. The endpoint uses the no-key Edge Read Aloud service; Microsoft can change or rate-limit this undocumented service. If it fails, kidhr tries a matching voice installed in the browser.
+No environment variables or API keys are required. English and Hindi speech use Microsoft's online Edge Neural TTS voices through kidhr's `/api/speech` endpoint. Punjabi speech uses browser/device speech synthesis and requires a matching Punjabi voice to be available on the device. Kidhr does not send Punjabi reply text to its online TTS endpoint.
 
 ### Run without Docker
 
@@ -278,7 +278,7 @@ cd /path/to/kidhr
 npx serve .
 ```
 
-The first run may ask permission to download the `serve` utility. Open the local URL printed in the terminal. This static-only option does not include the speech endpoint, so spoken replies depend on matching voices installed in the browser; use Docker Compose to run the full local speech setup.
+The first run may ask permission to download the `serve` utility. Open the local URL printed in the terminal. This static-only option does not include the Microsoft speech endpoint for English and Hindi. Punjabi uses browser/device speech synthesis, including in this static-only setup, when a matching voice is available.
 
 ### Option 2 using Python
 
@@ -347,7 +347,7 @@ The local identifier only supports prototype self-review and duplicate-review de
 
 Voice recognition is started only while a microphone control is held. Releasing or cancelling the press stops recognition. The application does not save raw audio.
 
-Speech recognition runs through the browser and may be processed by its speech provider. Raw audio is not saved by kidhr. Spoken reply text and its selected language are sent through kidhr's speech endpoint to Microsoft's Edge TTS service. If the online service is unavailable, a matching browser-installed voice is used. The Edge Read Aloud endpoint is undocumented and may change or be rate-limited.
+Speech recognition follows the spoken-language selection. For Punjabi, kidhr requests the pa-IN locale and leaves recognition to the browser. The browser controls the recognition service and its accuracy, and recognized text remains editable. Raw audio is not saved by kidhr. English and Hindi spoken reply text goes through kidhr's speech endpoint to Microsoft's Edge TTS service. Punjabi speech uses browser/device speech synthesis; kidhr does not send Punjabi reply text to its online TTS endpoint. Voice availability and provider behavior depend on the browser and device. The Edge endpoint is unofficial and may change or be rate-limited.
 
 When voice recognition is unsupported or permission is denied, the interface keeps typed input available. Confirmed text remains editable.
 

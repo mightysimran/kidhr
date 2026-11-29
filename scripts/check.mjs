@@ -52,11 +52,20 @@ if (!app.includes('spokenRequest = { ...request, language: routeLocale(state.spe
 if (!app.includes('formatRouteDuration(summary.time / 60)') || !app.includes('Math.max(1, Math.round(minutes))')) throw new Error("Route time calculations must continue converting estimated seconds to rounded minutes.");
 if (!html.includes("Bus mode gives road directions, not transit schedules.")) throw new Error("Bus mode must be identified as road routing, not scheduled transit.");
 if (!app.includes("speechSynthesis.getVoices()")) throw new Error("Browser TTS fallback must prefer a voice matching the selected language.");
+if (!app.includes('return language === "pa" ? "pa-IN"')) throw new Error("Punjabi recognition must request the Punjabi India locale.");
+if (!html.includes('id="walkthrough-completion"') || !html.includes('id="walkthrough-completion-copy"') || !app.includes('endGuidedWalkthrough({ restoreFocus: false, completed: true })') || !app.includes('showView("home")')) throw new Error("Completing the walkthrough must prompt the user from Find a place.");
+if (!app.includes("You can speak Punjabi and Kidhr can understand your route request. This device can’t read Punjabi replies aloud.") || !css.includes("width:min(460px,calc(100vw - 28px))")) throw new Error("Punjabi speech notice must explain input support in a compact layout.");
+if (!app.includes("function welcomeTitleForSpeechLanguage()") || !app.includes("onboardingCopy[state.speechLang]?.roman?.welcomeTitle") || !app.includes("state.welcomeStage === \"language\" ? welcomeTitleForSpeechLanguage()")) throw new Error("The first-run welcome heading must follow the selected spoken language.");
 if (!app.includes('fetch("/api/speech"') || !app.includes("activeSpokenRequestController") || !app.includes("activeSpokenAudio")) throw new Error("Spoken replies must use the same-origin speech endpoint with request cancellation.");
+const punjabiSpeechBranch = app.indexOf('if (speechLanguage === "pa") {');
+const speechEndpointCall = app.indexOf('fetch("/api/speech"');
+if (punjabiSpeechBranch < 0 || speechEndpointCall < 0 || punjabiSpeechBranch > speechEndpointCall || !app.includes("speakWithBrowser(spokenMessage, speechLanguage, speechLocale")) throw new Error("Punjabi speech must use browser/device speech synthesis before the online speech endpoint.");
+if (["playGooglePunjabiSpeech", "googlePunjabiSpeechUrl", 'client: "tw-ob"', "translate.google.com/translate_tts"].some(token => app.includes(token))) throw new Error("Punjabi speech must not call Google's online speech service.");
 const speechService = await readFile(new URL("../speech_service.py", import.meta.url), "utf8");
-if (!speechService.includes('"pa": "pa-IN-VaaniNeural"') || !speechService.includes('"hi": "hi-IN-SwaraNeural"') || !speechService.includes('"en": "en-IN-NeerjaNeural"')) throw new Error("The no-key speech endpoint must map each supported language to its neural voice.");
-if (!vercel.rewrites?.some(rule => rule.source === "/:path((?!api/).*)" && rule.destination === "/index.html")) throw new Error("The Vercel SPA rewrite must leave API functions reachable.");
-if (!html.includes("through kidhr's speech endpoint to Microsoft's Edge TTS service")) throw new Error("The voice privacy notice must disclose the online speech synthesis service.");
+if (speechService.includes('"pa":') || !speechService.includes('"hi": "hi-IN-SwaraNeural"') || !speechService.includes('"en": "en-IN-NeerjaNeural"')) throw new Error("The no-key speech endpoint must only map English and Hindi to neural voices.");
+if (!vercel.rewrites?.some(rule => rule.source === "/((?!api/).*)" && rule.destination === "/index.html")) throw new Error("The Vercel SPA rewrite must leave API functions reachable.");
+if (!html.includes("English and Hindi reply text use kidhr's Edge TTS endpoint") || !html.includes("Punjabi speech uses a matching browser or device voice") || !html.includes("Kidhr does not call an online TTS service for Punjabi")) throw new Error("The voice privacy notice must disclose browser/device-based Punjabi speech.");
+if (!app.includes('$(".app-shell").hidden = true;') || !app.includes('$(".app-shell").hidden = false;') || !app.includes("function startGuidedWalkthrough() {\n  prepareVoiceHandoff({ guided: true });")) throw new Error("First-run setup must hide the app shell and then enter the existing guided walkthrough flow.");
 for (const alias of ["Amritsar Junction", "Railway Station", "Darbar Sahib", "Golden Temple"]) {
   if (!app.includes(alias)) throw new Error(`Missing canonical place alias: ${alias}`);
 }

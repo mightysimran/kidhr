@@ -109,7 +109,7 @@ const flowCopy = {
     searchMap: "Search map and route", searchingMap: "Searching the map for both places.", findingRoute: "Finding your walking route", findingDetail: "Looking up the place names and routing between the selected map pins.",
     checking: "Checking mapped walking streets…", mappedLoaded: "Mapped pedestrian route loaded from OpenStreetMap data.", englishFallback: "Mapped walking route loaded. Turn instructions are shown in their original English because a trustworthy translation was unavailable.",
     routeUnavailable: "Routing is unavailable. No walking path is shown. Retry the request or choose another destination.", networkRoute: "The routing service could not connect. Check the network and retry; no walking path is shown.", retryRoute: "Retry route",
-    repeat: "Repeat", repeating: "Repeating this instruction aloud…", repeated: "Instruction repeated aloud.", audioUnavailable: "Audio is unavailable. Keep following the readable instruction above.", speechUnavailable: "Speech is unavailable in your selected language. Check your connection or install a matching voice on your device.",
+    repeat: "Repeat", repeating: "Repeating this instruction aloud…", repeated: "Instruction repeated aloud.", audioUnavailable: "Audio is unavailable. Keep following the readable instruction above.", speechUnavailable: "Speech is unavailable in your selected language. Check your connection or install a matching voice on your device.", speechDismiss: "Dismiss",
     next: "Next", finish: "Mark route finished", wrong: "Wrong route", pause: "Pause", stop: "Stop", step: ({ current, total }) => `Step ${current} of ${total}`,
     wrongFeedback: "This step is flagged for review. A new route will appear only when a mapped alternative is available.", paused: "Navigation paused. You can resume it from Navigate.", stopped: "Navigation stopped. No route is active.",
     arrival: ({ destination }) => `You marked the route to ${destination} finished.`, arrivalDetail: ({ destination }) => `You marked the route to ${destination} finished. Location was not used to detect arrival.`,
@@ -119,7 +119,7 @@ const flowCopy = {
     native: {
       findRequired: "आगे बढ़ने के लिए कोई जगह या रास्ता लिखें।", transcriptRequired: "पुष्टि से पहले कोई जगह या रास्ता लिखें।", placesMatched: "जगहें मिल गईं", placesMatchedDetail: "दोनों जगहें नक्शे पर मिल गईं। अब इन पिनों के बीच पैदल रास्ता खोजा जाएगा।", confirm: "हाँ, यही है", ready: "पुष्टि के लिए तैयार",
       searchMap: "नक्शे पर रास्ता खोजें", searchingMap: "नक्शे पर दोनों जगहें खोजी जा रही हैं।", findingRoute: "आपका पैदल रास्ता खोजा जा रहा है", findingDetail: "जगहों के नाम खोजकर चुने हुए नक्शा पिनों के बीच रास्ता बनाया जा रहा है।", checking: "नक्शे की पैदल सड़कें जाँची जा रही हैं…", mappedLoaded: "OpenStreetMap डेटा से पैदल रास्ता मिल गया।", englishFallback: "पैदल रास्ता मिल गया। भरोसेमंद अनुवाद उपलब्ध न होने के कारण मोड़ के निर्देश मूल अंग्रेज़ी में दिखाए गए हैं।", routeUnavailable: "रास्ता उपलब्ध नहीं है। कोई पैदल रास्ता नहीं दिखाया गया। दोबारा कोशिश करें या दूसरी मंज़िल चुनें।", networkRoute: "रूटिंग सेवा से संपर्क नहीं हो सका। नेटवर्क जाँचकर फिर कोशिश करें; कोई रास्ता नहीं दिखाया गया।", retryRoute: "रास्ता फिर खोजें",
-      repeat: "दोहराएँ", repeating: "यह निर्देश फिर से सुनाया जा रहा है…", repeated: "निर्देश फिर से सुना दिया गया।", audioUnavailable: "ऑडियो उपलब्ध नहीं है। ऊपर लिखा निर्देश पढ़कर आगे बढ़ें।", speechUnavailable: "चुनी हुई भाषा में आवाज़ उपलब्ध नहीं है। इंटरनेट जाँचें या अपने डिवाइस में इस भाषा की आवाज़ इंस्टॉल करें।", next: "अगला", finish: "रास्ता पूरा चिह्नित करें", wrong: "गलत रास्ता", pause: "रोकें", stop: "बंद करें", step: ({ current, total }) => `चरण ${current}, कुल ${total}`,
+      repeat: "दोहराएँ", repeating: "यह निर्देश फिर से सुनाया जा रहा है…", repeated: "निर्देश फिर से सुना दिया गया।", audioUnavailable: "ऑडियो उपलब्ध नहीं है। ऊपर लिखा निर्देश पढ़कर आगे बढ़ें।", speechUnavailable: "चुनी हुई भाषा में आवाज़ उपलब्ध नहीं है। इंटरनेट जाँचें या अपने डिवाइस में इस भाषा की आवाज़ इंस्टॉल करें।", speechDismiss: "बंद करें", next: "अगला", finish: "रास्ता पूरा चिह्नित करें", wrong: "गलत रास्ता", pause: "रोकें", stop: "बंद करें", step: ({ current, total }) => `चरण ${current}, कुल ${total}`,
       wrongFeedback: "इस चरण को जाँच के लिए चिह्नित किया गया है। नक्शे पर दूसरा रास्ता मिलने पर ही नया रास्ता दिखेगा।", paused: "नेविगेशन रोका गया है। Navigate से इसे फिर शुरू कर सकते हैं।", stopped: "नेविगेशन बंद हो गया। कोई रास्ता सक्रिय नहीं है।", arrival: ({ destination }) => `${destination} का रास्ता पूरा चिह्नित किया गया।`, arrivalDetail: ({ destination }) => `${destination} का रास्ता आपने पूरा चिह्नित किया। पहुँच की पहचान के लिए लोकेशन का उपयोग नहीं हुआ।`, languageChanged: ({ language }) => `जवाब की भाषा ${language} कर दी गई है।`, scriptChanged: ({ script }) => `${script} चुनी गई। जगहों के नाम नहीं बदले हैं।`,
     },
     roman: {
@@ -128,7 +128,7 @@ const flowCopy = {
   },
   pa: {
     native: {
-      findRequired: "ਅੱਗੇ ਜਾਣ ਲਈ ਕੋਈ ਥਾਂ ਜਾਂ ਰਸਤਾ ਲਿਖੋ।", transcriptRequired: "ਪੁਸ਼ਟੀ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਕੋਈ ਥਾਂ ਜਾਂ ਰਸਤਾ ਲਿਖੋ।", placesMatched: "ਥਾਵਾਂ ਮਿਲ ਗਈਆਂ", placesMatchedDetail: "ਦੋਵੇਂ ਥਾਵਾਂ ਨਕਸ਼ੇ ਉੱਤੇ ਮਿਲ ਗਈਆਂ। ਹੁਣ ਇਨ੍ਹਾਂ ਪਿੰਨਾਂ ਵਿਚਕਾਰ ਪੈਦਲ ਰਸਤਾ ਲੱਭਿਆ ਜਾਵੇਗਾ।", confirm: "ਹਾਂ, ਇਹੀ ਹੈ", ready: "ਪੁਸ਼ਟੀ ਲਈ ਤਿਆਰ", searchMap: "ਨਕਸ਼ੇ ਉੱਤੇ ਰਸਤਾ ਲੱਭੋ", searchingMap: "ਨਕਸ਼ੇ ਉੱਤੇ ਦੋਵੇਂ ਥਾਵਾਂ ਲੱਭੀਆਂ ਜਾ ਰਹੀਆਂ ਹਨ।", findingRoute: "ਤੁਹਾਡਾ ਪੈਦਲ ਰਸਤਾ ਲੱਭਿਆ ਜਾ ਰਿਹਾ ਹੈ", findingDetail: "ਥਾਵਾਂ ਦੇ ਨਾਂ ਲੱਭ ਕੇ ਚੁਣੇ ਹੋਏ ਨਕਸ਼ਾ ਪਿੰਨਾਂ ਵਿਚਕਾਰ ਰਸਤਾ ਬਣਾਇਆ ਜਾ ਰਿਹਾ ਹੈ।", checking: "ਨਕਸ਼ੇ ਦੀਆਂ ਪੈਦਲ ਸੜਕਾਂ ਜਾਂਚੀਆਂ ਜਾ ਰਹੀਆਂ ਹਨ…", mappedLoaded: "OpenStreetMap ਡਾਟੇ ਤੋਂ ਪੈਦਲ ਰਸਤਾ ਮਿਲ ਗਿਆ।", englishFallback: "ਪੈਦਲ ਰਸਤਾ ਮਿਲ ਗਿਆ। ਭਰੋਸੇਯੋਗ ਅਨੁਵਾਦ ਨਾ ਮਿਲਣ ਕਰਕੇ ਮੋੜਾਂ ਦੇ ਨਿਰਦੇਸ਼ ਅਸਲ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਦਿਖਾਏ ਗਏ ਹਨ।", routeUnavailable: "ਰਸਤਾ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਕੋਈ ਪੈਦਲ ਰਸਤਾ ਨਹੀਂ ਦਿਖਾਇਆ ਗਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜਾਂ ਹੋਰ ਮੰਜ਼ਿਲ ਚੁਣੋ।", networkRoute: "ਰੂਟਿੰਗ ਸੇਵਾ ਨਾਲ ਸੰਪਰਕ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਨੈੱਟਵਰਕ ਜਾਂਚ ਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ; ਕੋਈ ਰਸਤਾ ਨਹੀਂ ਦਿਖਾਇਆ ਗਿਆ।", retryRoute: "ਰਸਤਾ ਫਿਰ ਲੱਭੋ", repeat: "ਦੁਹਰਾਓ", repeating: "ਇਹ ਨਿਰਦੇਸ਼ ਫਿਰ ਸੁਣਾਇਆ ਜਾ ਰਿਹਾ ਹੈ…", repeated: "ਨਿਰਦੇਸ਼ ਫਿਰ ਸੁਣਾ ਦਿੱਤਾ ਗਿਆ।", audioUnavailable: "ਆਡੀਓ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਉੱਪਰ ਲਿਖਿਆ ਨਿਰਦੇਸ਼ ਪੜ੍ਹ ਕੇ ਅੱਗੇ ਵਧੋ।", speechUnavailable: "ਚੁਣੀ ਹੋਈ ਭਾਸ਼ਾ ਵਿੱਚ ਆਵਾਜ਼ ਉਪਲਬਧ ਨਹੀਂ। ਇੰਟਰਨੈੱਟ ਜਾਂਚੋ ਜਾਂ ਆਪਣੇ ਡਿਵਾਈਸ ਵਿੱਚ ਇਸ ਭਾਸ਼ਾ ਦੀ ਆਵਾਜ਼ ਇੰਸਟਾਲ ਕਰੋ।", next: "ਅਗਲਾ", finish: "ਰਸਤਾ ਪੂਰਾ ਦਰਜ ਕਰੋ", wrong: "ਗਲਤ ਰਸਤਾ", pause: "ਰੋਕੋ", stop: "ਬੰਦ ਕਰੋ", step: ({ current, total }) => `ਕਦਮ ${current}, ਕੁੱਲ ${total}`, wrongFeedback: "ਇਸ ਕਦਮ ਨੂੰ ਜਾਂਚ ਲਈ ਦਰਜ ਕੀਤਾ ਗਿਆ ਹੈ। ਨਕਸ਼ੇ ਉੱਤੇ ਹੋਰ ਰਸਤਾ ਮਿਲਣ ਉੱਤੇ ਹੀ ਨਵਾਂ ਰਸਤਾ ਦਿਖੇਗਾ।", paused: "ਨੇਵੀਗੇਸ਼ਨ ਰੋਕਿਆ ਗਿਆ ਹੈ। Navigate ਤੋਂ ਇਸਨੂੰ ਫਿਰ ਸ਼ੁਰੂ ਕਰ ਸਕਦੇ ਹੋ।", stopped: "ਨੇਵੀਗੇਸ਼ਨ ਬੰਦ ਹੋ ਗਿਆ। ਕੋਈ ਰਸਤਾ ਚਾਲੂ ਨਹੀਂ ਹੈ।", arrival: ({ destination }) => `${destination} ਦਾ ਰਸਤਾ ਪੂਰਾ ਦਰਜ ਕੀਤਾ ਗਿਆ।`, arrivalDetail: ({ destination }) => `${destination} ਦਾ ਰਸਤਾ ਤੁਸੀਂ ਪੂਰਾ ਦਰਜ ਕੀਤਾ। ਪਹੁੰਚ ਪਛਾਣਨ ਲਈ ਲੋਕੇਸ਼ਨ ਨਹੀਂ ਵਰਤੀ ਗਈ।`, languageChanged: ({ language }) => `ਜਵਾਬ ਦੀ ਭਾਸ਼ਾ ${language} ਕਰ ਦਿੱਤੀ ਗਈ ਹੈ।`, scriptChanged: ({ script }) => `${script} ਚੁਣੀ ਗਈ। ਥਾਵਾਂ ਦੇ ਨਾਂ ਨਹੀਂ ਬਦਲੇ ਹਨ।`,
+      findRequired: "ਅੱਗੇ ਜਾਣ ਲਈ ਕੋਈ ਥਾਂ ਜਾਂ ਰਸਤਾ ਲਿਖੋ।", transcriptRequired: "ਪੁਸ਼ਟੀ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਕੋਈ ਥਾਂ ਜਾਂ ਰਸਤਾ ਲਿਖੋ।", placesMatched: "ਥਾਵਾਂ ਮਿਲ ਗਈਆਂ", placesMatchedDetail: "ਦੋਵੇਂ ਥਾਵਾਂ ਨਕਸ਼ੇ ਉੱਤੇ ਮਿਲ ਗਈਆਂ। ਹੁਣ ਇਨ੍ਹਾਂ ਪਿੰਨਾਂ ਵਿਚਕਾਰ ਪੈਦਲ ਰਸਤਾ ਲੱਭਿਆ ਜਾਵੇਗਾ।", confirm: "ਹਾਂ, ਇਹੀ ਹੈ", ready: "ਪੁਸ਼ਟੀ ਲਈ ਤਿਆਰ", searchMap: "ਨਕਸ਼ੇ ਉੱਤੇ ਰਸਤਾ ਲੱਭੋ", searchingMap: "ਨਕਸ਼ੇ ਉੱਤੇ ਦੋਵੇਂ ਥਾਵਾਂ ਲੱਭੀਆਂ ਜਾ ਰਹੀਆਂ ਹਨ।", findingRoute: "ਤੁਹਾਡਾ ਪੈਦਲ ਰਸਤਾ ਲੱਭਿਆ ਜਾ ਰਿਹਾ ਹੈ", findingDetail: "ਥਾਵਾਂ ਦੇ ਨਾਂ ਲੱਭ ਕੇ ਚੁਣੇ ਹੋਏ ਨਕਸ਼ਾ ਪਿੰਨਾਂ ਵਿਚਕਾਰ ਰਸਤਾ ਬਣਾਇਆ ਜਾ ਰਿਹਾ ਹੈ।", checking: "ਨਕਸ਼ੇ ਦੀਆਂ ਪੈਦਲ ਸੜਕਾਂ ਜਾਂਚੀਆਂ ਜਾ ਰਹੀਆਂ ਹਨ…", mappedLoaded: "OpenStreetMap ਡਾਟੇ ਤੋਂ ਪੈਦਲ ਰਸਤਾ ਮਿਲ ਗਿਆ।", englishFallback: "ਪੈਦਲ ਰਸਤਾ ਮਿਲ ਗਿਆ। ਭਰੋਸੇਯੋਗ ਅਨੁਵਾਦ ਨਾ ਮਿਲਣ ਕਰਕੇ ਮੋੜਾਂ ਦੇ ਨਿਰਦੇਸ਼ ਅਸਲ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਦਿਖਾਏ ਗਏ ਹਨ।", routeUnavailable: "ਰਸਤਾ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਕੋਈ ਪੈਦਲ ਰਸਤਾ ਨਹੀਂ ਦਿਖਾਇਆ ਗਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜਾਂ ਹੋਰ ਮੰਜ਼ਿਲ ਚੁਣੋ।", networkRoute: "ਰੂਟਿੰਗ ਸੇਵਾ ਨਾਲ ਸੰਪਰਕ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਨੈੱਟਵਰਕ ਜਾਂਚ ਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ; ਕੋਈ ਰਸਤਾ ਨਹੀਂ ਦਿਖਾਇਆ ਗਿਆ।", retryRoute: "ਰਸਤਾ ਫਿਰ ਲੱਭੋ", repeat: "ਦੁਹਰਾਓ", repeating: "ਇਹ ਨਿਰਦੇਸ਼ ਫਿਰ ਸੁਣਾਇਆ ਜਾ ਰਿਹਾ ਹੈ…", repeated: "ਨਿਰਦੇਸ਼ ਫਿਰ ਸੁਣਾ ਦਿੱਤਾ ਗਿਆ।", audioUnavailable: "ਆਡੀਓ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਉੱਪਰ ਲਿਖਿਆ ਨਿਰਦੇਸ਼ ਪੜ੍ਹ ਕੇ ਅੱਗੇ ਵਧੋ।", speechUnavailable: "ਚੁਣੀ ਹੋਈ ਭਾਸ਼ਾ ਵਿੱਚ ਆਵਾਜ਼ ਉਪਲਬਧ ਨਹੀਂ। ਇੰਟਰਨੈੱਟ ਜਾਂਚੋ ਜਾਂ ਆਪਣੇ ਡਿਵਾਈਸ ਵਿੱਚ ਇਸ ਭਾਸ਼ਾ ਦੀ ਆਵਾਜ਼ ਇੰਸਟਾਲ ਕਰੋ।", speechDismiss: "ਬੰਦ ਕਰੋ", next: "ਅਗਲਾ", finish: "ਰਸਤਾ ਪੂਰਾ ਦਰਜ ਕਰੋ", wrong: "ਗਲਤ ਰਸਤਾ", pause: "ਰੋਕੋ", stop: "ਬੰਦ ਕਰੋ", step: ({ current, total }) => `ਕਦਮ ${current}, ਕੁੱਲ ${total}`, wrongFeedback: "ਇਸ ਕਦਮ ਨੂੰ ਜਾਂਚ ਲਈ ਦਰਜ ਕੀਤਾ ਗਿਆ ਹੈ। ਨਕਸ਼ੇ ਉੱਤੇ ਹੋਰ ਰਸਤਾ ਮਿਲਣ ਉੱਤੇ ਹੀ ਨਵਾਂ ਰਸਤਾ ਦਿਖੇਗਾ।", paused: "ਨੇਵੀਗੇਸ਼ਨ ਰੋਕਿਆ ਗਿਆ ਹੈ। Navigate ਤੋਂ ਇਸਨੂੰ ਫਿਰ ਸ਼ੁਰੂ ਕਰ ਸਕਦੇ ਹੋ।", stopped: "ਨੇਵੀਗੇਸ਼ਨ ਬੰਦ ਹੋ ਗਿਆ। ਕੋਈ ਰਸਤਾ ਚਾਲੂ ਨਹੀਂ ਹੈ।", arrival: ({ destination }) => `${destination} ਦਾ ਰਸਤਾ ਪੂਰਾ ਦਰਜ ਕੀਤਾ ਗਿਆ।`, arrivalDetail: ({ destination }) => `${destination} ਦਾ ਰਸਤਾ ਤੁਸੀਂ ਪੂਰਾ ਦਰਜ ਕੀਤਾ। ਪਹੁੰਚ ਪਛਾਣਨ ਲਈ ਲੋਕੇਸ਼ਨ ਨਹੀਂ ਵਰਤੀ ਗਈ।`, languageChanged: ({ language }) => `ਜਵਾਬ ਦੀ ਭਾਸ਼ਾ ${language} ਕਰ ਦਿੱਤੀ ਗਈ ਹੈ।`, scriptChanged: ({ script }) => `${script} ਚੁਣੀ ਗਈ। ਥਾਵਾਂ ਦੇ ਨਾਂ ਨਹੀਂ ਬਦਲੇ ਹਨ।`,
     },
     roman: {
       findRequired: "Agge jaan layi koi thaan jaan raah likho.", transcriptRequired: "Pushti ton pehlan koi thaan jaan raah likho.", placesMatched: "Thaavan mil gayian", placesMatchedDetail: "Dovein thaavan map utte mil gayian. Hun inhan pins vichkar paidal raah labhega.", confirm: "Haan, ehi hai", ready: "Pushti layi taiyaar", searchMap: "Map utte raah labho", searchingMap: "Map utte dovein thaavan labhian ja rahi han.", findingRoute: "Tuhada paidal raah labhia ja riha hai", findingDetail: "Thaavan de naa labh ke chune hoye map pins vichkar raah banaya ja riha hai.", checking: "Map dian paidal sadkan jaanchian ja rahian han…", mappedLoaded: "OpenStreetMap data ton paidal raah mil gaya.", englishFallback: "Paidal raah mil gaya. Bharoseyog tarjuma na milan karke moran de nirdesh asli English vich dikhaye gaye han.", routeUnavailable: "Raah uplabdh nahin hai. Koi paidal raah nahin dikhaya gaya. Dubara koshish karo jaan hor manzil chuno.", networkRoute: "Routing seva naal sampark nahin ho sakya. Network jaanch ke dubara koshish karo; koi raah nahin dikhaya gaya.", retryRoute: "Raah phir labho", repeat: "Duhrao", repeating: "Eh nirdesh phir sunaya ja riha hai…", repeated: "Nirdesh phir suna ditta gaya.", audioUnavailable: "Audio uplabdh nahin hai. Utte likhia nirdesh parh ke agge vadho.", next: "Agla", finish: "Raah poora darj karo", wrong: "Galat raah", pause: "Roko", stop: "Band karo", step: ({ current, total }) => `Kadam ${current}, kull ${total}`, wrongFeedback: "Is kadam nu jaanch layi darj kita gaya hai. Map utte hor raah milan te hi nava raah dikhega.", paused: "Navigation rokia gaya hai. Navigate ton isnu phir shuru kar sakde ho.", stopped: "Navigation band ho gaya. Koi raah chalu nahin hai.", arrival: ({ destination }) => `${destination} da raah poora darj kita gaya.`, arrivalDetail: ({ destination }) => `${destination} da raah tusi poora darj kita. Pahunch pachhanan layi location nahin varti gayi.`, languageChanged: ({ language }) => `Jawaab di bhasha ${language} kar ditti gayi hai.`, scriptChanged: ({ script }) => `${script} chuni gayi. Thaavan de naa nahin badle han.`,
@@ -160,7 +160,8 @@ Object.assign(flowCopy.en, {
   repeatLocationByVoice: "Repeat by voice",
   editLocationByText: "Edit by text",
   teachLocalRoute: "Teach Kidhr the route locals know",
-  repeatRoutePrompt: "Use the microphone to say the route again."
+  repeatRoutePrompt: "Use the microphone to say the route again.",
+  punjabiSpeechUnavailable: "You can speak Punjabi and Kidhr can understand your route request. This device can’t read Punjabi replies aloud."
 });
 Object.assign(flowCopy.hi.native, {
   placeNotRecognized: "जगह समझ नहीं आई",
@@ -168,7 +169,8 @@ Object.assign(flowCopy.hi.native, {
   repeatLocationByVoice: "आवाज़ से फिर बोलें",
   editLocationByText: "लिखकर बदलें",
   teachLocalRoute: "स्थानीय रास्ता किद्धर को सिखाएँ",
-  repeatRoutePrompt: "रास्ता फिर से बोलने के लिए माइक्रोफ़ोन दबाएँ।"
+  repeatRoutePrompt: "रास्ता फिर से बोलने के लिए माइक्रोफ़ोन दबाएँ।",
+  punjabiSpeechUnavailable: "आप पंजाबी में बोल सकते हैं और किद्धर आपका रास्ते का अनुरोध समझ सकता है। यह डिवाइस पंजाबी जवाब बोलकर नहीं सुना सकता।"
 });
 Object.assign(flowCopy.hi.roman, {
   placeNotRecognized: "Jagah samajh nahin aayi",
@@ -184,7 +186,8 @@ Object.assign(flowCopy.pa.native, {
   repeatLocationByVoice: "ਆਵਾਜ਼ ਨਾਲ ਫਿਰ ਬੋਲੋ",
   editLocationByText: "ਲਿਖ ਕੇ ਬਦਲੋ",
   teachLocalRoute: "ਸਥਾਨਕ ਰਸਤਾ ਕਿੱਧਰ ਨੂੰ ਸਿਖਾਓ",
-  repeatRoutePrompt: "ਰਸਤਾ ਫਿਰ ਬੋਲਣ ਲਈ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਦਬਾਓ।"
+  repeatRoutePrompt: "ਰਸਤਾ ਫਿਰ ਬੋਲਣ ਲਈ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਦਬਾਓ।",
+  punjabiSpeechUnavailable: "ਤੁਸੀਂ ਪੰਜਾਬੀ ਵਿੱਚ ਬੋਲ ਸਕਦੇ ਹੋ ਅਤੇ ਕਿੱਧਰ ਤੁਹਾਡੀ ਰਸਤੇ ਦੀ ਬੇਨਤੀ ਸਮਝ ਸਕਦਾ ਹੈ। ਇਹ ਡਿਵਾਈਸ ਪੰਜਾਬੀ ਜਵਾਬ ਬੋਲ ਕੇ ਨਹੀਂ ਸੁਣਾ ਸਕਦਾ।"
 });
 Object.assign(flowCopy.pa.roman, {
   placeNotRecognized: "Thaan samajh nahin aayi",
@@ -368,6 +371,16 @@ const onboardingCopy = {
     }
   }
 };
+
+Object.assign(onboardingCopy.en, {
+  walkthroughTryIt: "You’re ready. Try a route of your own below."
+});
+Object.assign(onboardingCopy.hi.native, {
+  walkthroughTryIt: "अब आपकी बारी: नीचे अपना रास्ता खोजें।"
+});
+Object.assign(onboardingCopy.pa.native, {
+  walkthroughTryIt: "ਹੁਣ ਤੁਹਾਡੀ ਵਾਰੀ: ਹੇਠਾਂ ਆਪਣਾ ਰਸਤਾ ਲੱਭੋ।"
+});
 
 function flowText(key, values = {}, language = state.textLang) {
   const selected = language === "en" ? flowCopy.en : flowCopy[language]?.native || flowCopy.en;
@@ -609,10 +622,16 @@ function currentOnboardingCopy() {
   return onboardingCopy[state.textLang]?.native || onboardingCopy.en;
 }
 
+function welcomeTitleForSpeechLanguage() {
+  return state.speechLang === "en"
+    ? onboardingCopy.en.welcomeTitle
+    : onboardingCopy[state.speechLang]?.roman?.welcomeTitle || onboardingCopy.en.welcomeTitle;
+}
+
 function updateOnboardingCopy() {
   const copy = currentOnboardingCopy();
   $("#welcome-eyebrow").textContent = copy.welcomeEyebrow;
-  $("#welcome-title").textContent = state.welcomeStage === "language" ? copy.welcomeTitle : copy.choiceTitle;
+  $("#welcome-title").textContent = state.welcomeStage === "language" ? welcomeTitleForSpeechLanguage() : copy.choiceTitle;
   $("#welcome-description").textContent = state.welcomeStage === "language" ? copy.languageDescription : copy.choiceDescription;
   $("#begin-btn").textContent = copy.continue;
   $("#welcome-tour-button").textContent = copy.takeTour;
@@ -647,6 +666,7 @@ function updateOnboardingCopy() {
   $("#walkthrough-exit").textContent = copy.walkthroughExit;
   $("#walkthrough-finish").textContent = copy.walkthroughFinish;
   $("#walkthrough-coach").setAttribute("aria-label", copy.walkthroughAriaLabel);
+  $("#walkthrough-completion-copy").textContent = copy.walkthroughTryIt;
   if (state.walkthroughActive) renderWalkthrough($(".view.active")?.dataset.screen || "home");
 }
 
@@ -674,6 +694,7 @@ function closeProductTour({ restoreFocus = true } = {}) {
 
 function finishFirstRun() {
   $("#welcome").hidden = true;
+  $(".app-shell").hidden = false;
   $(".app-shell").inert = false;
   localStorage.setItem("kidhr-welcomed", "yes");
   updateTextLanguage(false);
@@ -710,9 +731,19 @@ function renderWalkthrough(viewName) {
   coach.hidden = false;
 }
 
-function endGuidedWalkthrough({ restoreFocus = true } = {}) {
+function endGuidedWalkthrough({ restoreFocus = true, completed = false } = {}) {
   state.walkthroughActive = false;
   $("#walkthrough-coach").hidden = true;
+  if (completed) {
+    const input = $("#find-input");
+    input.value = "";
+    setFieldError(input, $("#find-error"));
+    parseRequest("", { announce: false, navigate: false });
+    showView("home");
+    $("#walkthrough-completion").hidden = false;
+    requestAnimationFrame(() => input.focus());
+    return;
+  }
   if (restoreFocus) {
     const activeView = $(".view.active")?.dataset.screen;
     const target = activeView === "home" ? $("#home-mic") : activeView === "voice" ? $("#confirm-route") : activeView === "places" ? $("#places-search") : $("#route-title");
@@ -762,6 +793,21 @@ function clearToast() {
   element.classList.remove("show");
 }
 
+function showSpeechUnavailable() {
+  const message = state.speechLang === "pa" ? "punjabiSpeechUnavailable" : "speechUnavailable";
+  $("#speech-unavailable-message").textContent = flowText(message);
+  $("#speech-unavailable-dismiss").textContent = flowText("speechDismiss");
+  $("#speech-unavailable").hidden = false;
+}
+
+function hideSpeechUnavailable() {
+  $("#speech-unavailable").hidden = true;
+}
+
+function updateSpeechUnavailableCopy() {
+  if (!$("#speech-unavailable").hidden) showSpeechUnavailable();
+}
+
 function setFieldError(input, error, message = "") {
   input.setAttribute("aria-invalid", String(Boolean(message)));
   error.textContent = message;
@@ -801,7 +847,9 @@ function renderRoutePreview() {
 let speechRequestSequence = 0;
 let activeSpokenAudio = null;
 let activeSpokenAudioUrl = null;
+let activeSpokenAudioSource = null;
 let activeSpokenRequestController = null;
+let speechAudioContext = null;
 
 function clearActiveSpokenAudio() {
   if (activeSpokenRequestController) {
@@ -813,38 +861,83 @@ function clearActiveSpokenAudio() {
     activeSpokenAudio.removeAttribute("src");
     activeSpokenAudio = null;
   }
+  if (activeSpokenAudioSource) {
+    try { activeSpokenAudioSource.stop(); } catch (_) {}
+    activeSpokenAudioSource = null;
+  }
   if (activeSpokenAudioUrl) {
     URL.revokeObjectURL(activeSpokenAudioUrl);
     activeSpokenAudioUrl = null;
   }
 }
 
-function speakWithBrowser(spokenMessage, speechLanguage, speechLocale, onError, onEnd) {
+function unlockSpeechPlayback() {
+  const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextConstructor) return;
+  try {
+    speechAudioContext ||= new AudioContextConstructor();
+    if (speechAudioContext.state === "suspended") speechAudioContext.resume().catch(() => {});
+  } catch (_) {}
+}
+
+function speakWithBrowser(spokenMessage, speechLanguage, speechLocale, onError, onStart, onEnd) {
   if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
     onError?.();
     return false;
   }
   const utterance = new SpeechSynthesisUtterance(spokenMessage);
   utterance.lang = speechLocale;
-  const voices = speechSynthesis.getVoices();
-  utterance.voice = voices.find(voice => voice.lang.toLocaleLowerCase() === speechLocale.toLocaleLowerCase())
-    || voices.find(voice => voice.lang.toLocaleLowerCase().startsWith(speechLocale.slice(0, 2).toLocaleLowerCase()))
-    || null;
-  if (!utterance.voice && speechLanguage !== "en") {
-    onError?.();
-    return false;
-  }
-  utterance.onerror = event => {
-    if (event.error !== "canceled" && event.error !== "interrupted") onError?.();
+  let settled = false;
+  let voiceWaitTimeout;
+  const matchingVoice = () => {
+    const voices = speechSynthesis.getVoices();
+    return voices.find(voice => voice.lang.toLocaleLowerCase() === speechLocale.toLocaleLowerCase())
+      || voices.find(voice => voice.lang.toLocaleLowerCase().startsWith(speechLocale.slice(0, 2).toLocaleLowerCase()))
+      || null;
   };
-  utterance.onend = () => onEnd?.();
-  try {
-    speechSynthesis.speak(utterance);
-    return true;
-  } catch (_) {
+  const finishVoiceWait = () => {
+    speechSynthesis.removeEventListener("voiceschanged", handleVoicesChanged);
+    window.clearTimeout(voiceWaitTimeout);
+  };
+  const handleFailure = () => {
+    if (settled) return;
+    settled = true;
+    finishVoiceWait();
     onError?.();
-    return false;
+  };
+  const start = voice => {
+    if (settled) return;
+    settled = true;
+    finishVoiceWait();
+    utterance.voice = voice;
+    utterance.onerror = event => {
+      if (event.error !== "canceled" && event.error !== "interrupted") onError?.();
+    };
+    utterance.onstart = () => onStart?.();
+    utterance.onend = () => onEnd?.();
+    try {
+      speechSynthesis.speak(utterance);
+    } catch (_) {
+      onError?.();
+    }
+  };
+  const handleVoicesChanged = () => {
+    const voice = matchingVoice();
+    if (voice) start(voice);
+    else if (speechLanguage === "en" && speechSynthesis.getVoices().length) start(null);
+  };
+  const voice = matchingVoice();
+  if (voice || speechLanguage === "en" && speechSynthesis.getVoices().length) {
+    start(voice);
+    return true;
   }
+  speechSynthesis.addEventListener("voiceschanged", handleVoicesChanged);
+  voiceWaitTimeout = window.setTimeout(() => {
+    if (speechLanguage === "en" && speechSynthesis.getVoices().length) start(null);
+    else handleFailure();
+  }, 2500);
+  handleVoicesChanged();
+  return true;
 }
 
 function speak(message, { onError, onEnd } = {}) {
@@ -855,18 +948,40 @@ function speak(message, { onError, onEnd } = {}) {
   if ("speechSynthesis" in window) speechSynthesis.cancel();
   clearActiveSpokenAudio();
 
-  let fallbackStarted = false;
-  const reportSpeechUnavailable = onError || (() => toast(flowText("speechUnavailable")));
-  const useBrowserVoice = () => {
-    if (requestId !== speechRequestSequence || fallbackStarted) return;
-    fallbackStarted = true;
+  let browserFallbackStarted = false;
+  let speechFinished = false;
+  let timeoutId;
+  const finishSpeech = () => {
+    if (requestId !== speechRequestSequence || speechFinished) return;
+    speechFinished = true;
+    window.clearTimeout(timeoutId);
     clearActiveSpokenAudio();
-    speakWithBrowser(spokenMessage, speechLanguage, speechLocale, reportSpeechUnavailable, onEnd);
+    onEnd?.();
   };
+  const reportSpeechUnavailable = () => {
+    showSpeechUnavailable();
+    onError?.();
+  };
+  const speechPlaybackStarted = () => {
+    window.clearTimeout(timeoutId);
+    hideSpeechUnavailable();
+  };
+  const useBrowserVoice = () => {
+    if (requestId !== speechRequestSequence || browserFallbackStarted || speechFinished) return;
+    window.clearTimeout(timeoutId);
+    browserFallbackStarted = true;
+    clearActiveSpokenAudio();
+    speakWithBrowser(spokenMessage, speechLanguage, speechLocale, reportSpeechUnavailable, hideSpeechUnavailable, finishSpeech);
+  };
+
+  if (speechLanguage === "pa") {
+    useBrowserVoice();
+    return true;
+  }
 
   const requestController = new AbortController();
   activeSpokenRequestController = requestController;
-  const timeoutId = window.setTimeout(useBrowserVoice, 12000);
+  timeoutId = window.setTimeout(useBrowserVoice, 12000);
   fetch("/api/speech", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -876,26 +991,57 @@ function speak(message, { onError, onEnd } = {}) {
     if (!response.ok) throw new Error("Speech synthesis is unavailable");
     return response.blob();
   }).then(audioBlob => {
-    window.clearTimeout(timeoutId);
-    if (requestId !== speechRequestSequence || fallbackStarted) return;
+    if (requestId !== speechRequestSequence || browserFallbackStarted || speechFinished) return;
     if (!audioBlob.size) throw new Error("Speech synthesis returned no audio");
     activeSpokenRequestController = null;
-    activeSpokenAudioUrl = URL.createObjectURL(audioBlob);
-    const audio = new Audio(activeSpokenAudioUrl);
-    activeSpokenAudio = audio;
-    audio.onended = () => {
-      if (requestId !== speechRequestSequence) return;
-      fallbackStarted = true;
-      clearActiveSpokenAudio();
-      onEnd?.();
-    };
-    audio.onerror = useBrowserVoice;
-    return audio.play().catch(useBrowserVoice);
-  }).catch(() => {
+    const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+    if (AudioContextConstructor) {
+      unlockSpeechPlayback();
+      audioBlob.arrayBuffer().then(data => speechAudioContext.decodeAudioData(data)).then(decodedAudio => {
+        if (requestId !== speechRequestSequence || browserFallbackStarted || speechFinished) return;
+        const startAudio = () => {
+          if (requestId !== speechRequestSequence || browserFallbackStarted || speechFinished) return;
+          if (speechAudioContext.state !== "running") {
+            useBrowserVoice();
+            return;
+          }
+          const source = speechAudioContext.createBufferSource();
+          source.buffer = decodedAudio;
+          source.connect(speechAudioContext.destination);
+          source.onended = () => {
+            finishSpeech();
+          };
+          activeSpokenAudioSource = source;
+          source.start();
+          speechPlaybackStarted();
+        };
+        if (speechAudioContext.state === "suspended") speechAudioContext.resume().then(startAudio).catch(useBrowserVoice);
+        else startAudio();
+      }).catch(() => playSpokenAudioElement(audioBlob, requestId, speechPlaybackStarted, useBrowserVoice, finishSpeech));
+      return;
+    }
+    return playSpokenAudioElement(audioBlob, requestId, speechPlaybackStarted, useBrowserVoice, finishSpeech);
+  }).catch(error => {
+    if (requestId !== speechRequestSequence || browserFallbackStarted || speechFinished) return;
+    console.warn("Speech endpoint request failed.", error);
     window.clearTimeout(timeoutId);
     useBrowserVoice();
   });
   return true;
+}
+
+function playSpokenAudioElement(audioBlob, requestId, onStart, onFailure, finishSpeech) {
+  if (requestId !== speechRequestSequence) return;
+  activeSpokenAudioUrl = URL.createObjectURL(audioBlob);
+  const audio = new Audio(activeSpokenAudioUrl);
+  activeSpokenAudio = audio;
+  audio.onended = finishSpeech;
+  audio.onerror = onFailure;
+  return audio.play().then(() => {
+    if (requestId === speechRequestSequence) onStart();
+  }).catch(() => {
+    if (requestId === speechRequestSequence) onFailure();
+  });
 }
 
 function showView(name, updateHash = true) {
@@ -1887,6 +2033,7 @@ function updateTextLanguage(announce = true) {
   $("#welcome-text-language").value = state.textLang;
   localizeAppText();
   updateOnboardingCopy();
+  updateSpeechUnavailableCopy();
   updateTravelModeControl();
   if (state.routePreviewConfirmed) {
     $("#origin-value").textContent = endpointLabel(state.routeOrigin, "origin");
@@ -1913,6 +2060,8 @@ function updateSpeechLanguage(announce = true) {
   localStorage.setItem("kidhr-speech-lang", state.speechLang);
   $("#speech-language-select").value = state.speechLang;
   $("#welcome-speech-language").value = state.speechLang;
+  updateSpeechUnavailableCopy();
+  updateOnboardingCopy();
   if (state.routePreviewConfirmed && state.routeAvailable) loadMappedRoute();
   if (!announce) return;
   const message = "Spoken language updated.";
@@ -2143,8 +2292,12 @@ function bindEvents() {
     refreshReadback();
   });
   $("#find-input").addEventListener("input", event => {
-    if (event.target.value.trim()) setFieldError(event.target, $("#find-error"));
+    if (event.target.value.trim()) {
+      setFieldError(event.target, $("#find-error"));
+      $("#walkthrough-completion").hidden = true;
+    }
   });
+  $("#home-mic").addEventListener("click", () => { $("#walkthrough-completion").hidden = true; });
   $("#transcript").addEventListener("input", event => {
     if (event.target.value.trim()) setFieldError(event.target, $("#transcript-error"));
   });
@@ -2511,7 +2664,7 @@ function bindEvents() {
     prepareVoiceHandoff();
   });
   $("#walkthrough-exit").addEventListener("click", () => endGuidedWalkthrough());
-  $("#walkthrough-finish").addEventListener("click", () => endGuidedWalkthrough());
+  $("#walkthrough-finish").addEventListener("click", () => endGuidedWalkthrough({ restoreFocus: false, completed: true }));
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && !$("#product-tour").hidden) closeProductTour();
     else if (event.key === "Escape" && state.walkthroughActive) endGuidedWalkthrough();
@@ -2541,6 +2694,9 @@ function bindEvents() {
 function init() {
   renderStaticData();
   bindEvents();
+  document.addEventListener("pointerdown", unlockSpeechPlayback, { capture: true, passive: true });
+  document.addEventListener("keydown", unlockSpeechPlayback, { capture: true });
+  $("#speech-unavailable-dismiss").addEventListener("click", hideSpeechUnavailable);
   bindTapToTalk("home-mic", "find-input", "home-voice-status");
   bindTapToTalk("voice-mic", "transcript", "transcript-voice-status");
   bindHoldToTalk("contribute-mic", "contrib-steps");
@@ -2563,6 +2719,7 @@ function init() {
     $("#welcome-choice-step").hidden = true;
     $("#welcome").hidden = false;
     $(".app-shell").inert = true;
+    $(".app-shell").hidden = true;
     requestAnimationFrame(() => $(".modal-card").focus());
   }
   renderClaim();

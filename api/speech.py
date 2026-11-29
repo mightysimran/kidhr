@@ -1,4 +1,5 @@
 from speech_service import SpeechHandler
 
 
-handler = SpeechHandler
+class handler(SpeechHandler):
+    pass

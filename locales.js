@@ -72,9 +72,9 @@ Object.assign(window.KIDHR_LOCALES.pa, {
 });
 
 Object.assign(window.KIDHR_LOCALES.hi, {
-  "kidhr does not save raw audio. Your browser handles speech recognition. Spoken reply text is sent through kidhr's speech endpoint to Microsoft's Edge TTS service; a matching installed browser voice is used if the service is unavailable.": "किद्धर मूल ऑडियो नहीं सहेजता। आवाज़ पहचानना आपका ब्राउज़र करता है। बोले जवाब का पाठ किद्धर के स्पीच एंडपॉइंट से Microsoft की Edge TTS सेवा को भेजा जाता है; सेवा उपलब्ध न हो तो ब्राउज़र की मिलती-जुलती इंस्टॉल की गई आवाज़ इस्तेमाल होती है।"
+  "kidhr does not save raw audio. Your browser handles speech recognition. English and Hindi reply text use kidhr's Edge TTS endpoint. Punjabi speech uses a matching browser or device voice; Kidhr does not call an online TTS service for Punjabi.": "किद्धर मूल ऑडियो नहीं सहेजता। आवाज़ पहचानना आपका ब्राउज़र करता है। अंग्रेज़ी और हिंदी जवाबों का पाठ किद्धर के Edge TTS एंडपॉइंट से जाता है। पंजाबी आवाज़ आपके ब्राउज़र या डिवाइस की मिलती-जुलती आवाज़ से आती है; किद्धर पंजाबी के लिए ऑनलाइन TTS सेवा को कॉल नहीं करता।"
 });
 
 Object.assign(window.KIDHR_LOCALES.pa, {
-  "kidhr does not save raw audio. Your browser handles speech recognition. Spoken reply text is sent through kidhr's speech endpoint to Microsoft's Edge TTS service; a matching installed browser voice is used if the service is unavailable.": "ਕਿੱਧਰ ਅਸਲ ਆਡੀਓ ਸੰਭਾਲਦਾ ਨਹੀਂ। ਬੋਲ ਪਛਾਣਨ ਦਾ ਕੰਮ ਤੁਹਾਡਾ ਬ੍ਰਾਊਜ਼ਰ ਕਰਦਾ ਹੈ। ਬੋਲੇ ਜਵਾਬ ਦਾ ਲਿਖਤ ਕਿੱਧਰ ਦੇ ਸਪੀਚ ਐਂਡਪੌਇੰਟ ਰਾਹੀਂ Microsoft ਦੀ Edge TTS ਸੇਵਾ ਨੂੰ ਭੇਜਿਆ ਜਾਂਦਾ ਹੈ; ਸੇਵਾ ਨਾ ਚੱਲੇ ਤਾਂ ਬ੍ਰਾਊਜ਼ਰ ਦੀ ਮਿਲਦੀ-ਜੁਲਦੀ ਇੰਸਟਾਲ ਕੀਤੀ ਆਵਾਜ਼ ਵਰਤੀ ਜਾਂਦੀ ਹੈ।"
+  "kidhr does not save raw audio. Your browser handles speech recognition. English and Hindi reply text use kidhr's Edge TTS endpoint. Punjabi speech uses a matching browser or device voice; Kidhr does not call an online TTS service for Punjabi.": "ਕਿੱਧਰ ਅਸਲ ਆਡੀਓ ਸੰਭਾਲਦਾ ਨਹੀਂ। ਬੋਲ ਪਛਾਣਨ ਦਾ ਕੰਮ ਤੁਹਾਡਾ ਬ੍ਰਾਊਜ਼ਰ ਕਰਦਾ ਹੈ। ਅੰਗਰੇਜ਼ੀ ਅਤੇ ਹਿੰਦੀ ਜਵਾਬਾਂ ਦਾ ਲਿਖਤ ਕਿੱਧਰ ਦੇ Edge TTS ਐਂਡਪੌਇੰਟ ਰਾਹੀਂ ਜਾਂਦਾ ਹੈ। ਪੰਜਾਬੀ ਆਵਾਜ਼ ਤੁਹਾਡੇ ਬ੍ਰਾਊਜ਼ਰ ਜਾਂ ਡਿਵਾਈਸ ਦੀ ਮਿਲਦੀ-ਜੁਲਦੀ ਆਵਾਜ਼ ਨਾਲ ਆਉਂਦੀ ਹੈ; ਕਿੱਧਰ ਪੰਜਾਬੀ ਲਈ ਔਨਲਾਈਨ TTS ਸੇਵਾ ਨੂੰ ਕਾਲ ਨਹੀਂ ਕਰਦਾ।"
 });
