@@ -140,3 +140,83 @@ Object.assign(window.KIDHR_LOCALES.pa, {
   "The Union Cabinet approved renaming Rajasansi International Airport to Sri Guru Ram Dass Jee International Airport.": "ਕੇਂਦਰੀ ਮੰਤਰੀ ਮੰਡਲ ਨੇ ਰਾਜਾਸਾਂਸੀ ਅੰਤਰਰਾਸ਼ਟਰੀ ਹਵਾਈ ਅੱਡੇ ਦਾ ਨਾਂ ਬਦਲ ਕੇ ਸ੍ਰੀ ਗੁਰੂ ਰਾਮ ਦਾਸ ਜੀ ਅੰਤਰਰਾਸ਼ਟਰੀ ਹਵਾਈ ਅੱਡਾ ਰੱਖਣ ਦੀ ਮਨਜ਼ੂਰੀ ਦਿੱਤੀ।",
   "Government sources identify the pilgrimage site as both Bhagwan Valmiki Tirth Sthal and Ram Tirath.": "ਸਰਕਾਰੀ ਸਰੋਤ ਇਸ ਤੀਰਥ ਅਸਥਾਨ ਨੂੰ ਭਗਵਾਨ ਵਾਲਮੀਕਿ ਤੀਰਥ ਸਥਲ ਅਤੇ ਰਾਮ ਤੀਰਥ—ਦੋਵੇਂ ਨਾਂਵਾਂ ਨਾਲ ਪਛਾਣਦੇ ਹਨ।"
 });
+
+Object.assign(window.KIDHR_LOCALES.hi, {
+  "Prototype · local only": "नमूना · सिर्फ़ इसी ब्राउज़र में",
+  "Prototype flow.": "नमूना प्रक्रिया।",
+  "Routes you submit appear in Verify and are saved only in this browser. This demo simulates reviewer access. Real community reviews need active, signed-in users and further backend work.": "आप जो रास्ते भेजेंगे, वे ‘जाँचें’ में दिखेंगे और इसी ब्राउज़र में सहेजे जाएँगे। यह डेमो समीक्षक की पहुँच का अनुकरण करता है। असली सामुदायिक समीक्षाओं के लिए सक्रिय, साइन-इन किए हुए लोग और आगे का बैकएंड काम ज़रूरी है।",
+  "Enter the starting landmark": "शुरुआती जगह का नाम लिखें",
+  "Enter the destination": "मंज़िल का नाम लिखें",
+  "Describe the landmarks and turns in order": "जगहों और मोड़ों का क्रम लिखें",
+  "Send to prototype review": "नमूना समीक्षा के लिए भेजें",
+  "PROTOTYPE COMMUNITY CHECK": "समुदाय की नमूना जाँच",
+  "Review taught routes": "साझा किए रास्तों की समीक्षा करें",
+  "No route submissions yet": "अभी तक कोई रास्ता नहीं भेजा गया",
+  "Prototype review simulation.": "नमूना समीक्षा का अनुकरण।",
+  "You can review every route here, including routes submitted in this browser. Submissions and reviews stay on this browser and are not shared or authenticated. Real verification needs active, independent users with sign-ins and further backend work. These demo reviews do not make a route Community Verified.": "यहाँ आप हर रास्ते की समीक्षा कर सकते हैं, जिनमें इस ब्राउज़र से भेजे गए रास्ते भी शामिल हैं। रास्ते और समीक्षाएँ इसी ब्राउज़र में रहती हैं; वे साझा या प्रमाणित नहीं हैं। असली जाँच के लिए सक्रिय, स्वतंत्र और साइन-इन किए उपयोगकर्ता तथा आगे का बैकएंड काम चाहिए। डेमो समीक्षाओं से किसी रास्ते को सामुदायिक रूप से सत्यापित दर्जा नहीं मिलता।",
+  "WHAT THIS PROTOTYPE SIMULATES": "यह नमूना क्या दिखाता है",
+  "Review flow only": "सिर्फ़ समीक्षा की प्रक्रिया",
+  "New route submissions appear here.": "रास्ते के नए सबमिशन यहाँ दिखेंगे।",
+  "The demo lets this browser review any submission.": "यह डेमो इस ब्राउज़र को किसी भी सबमिशन की समीक्षा करने देता है।",
+  "Each route can have one saved demo review in this browser.": "हर रास्ते के लिए इस ब्राउज़र में एक नमूना समीक्षा सहेजी जा सकती है।",
+  "Votes do not produce a real verification status.": "वोट से असली सत्यापन दर्जा नहीं मिलता।",
+  "Live verification needs active, independent, signed-in reviewers and a shared backend with server-side checks and moderation.": "असली जाँच के लिए सक्रिय, स्वतंत्र और साइन-इन किए समीक्षक तथा सर्वर जाँच और मॉडरेशन वाला साझा बैकएंड चाहिए।",
+  "No routes have been submitted yet": "अभी तक कोई रास्ता नहीं भेजा गया",
+  "Submit a route in Teach a route and it will appear here for the prototype review.": "‘रास्ता साझा करें’ में रास्ता भेजें; वह नमूना समीक्षा के लिए यहाँ दिखेगा।",
+  "Prototype review saved in this browser:": "नमूना समीक्षा इस ब्राउज़र में सहेजी गई:",
+  "No prototype review saved yet.": "अभी तक कोई नमूना समीक्षा सहेजी नहीं गई।",
+  "Submitted in this browser": "इसी ब्राउज़र से भेजा गया",
+  "This records a prototype review in this browser only.": "यह नमूना समीक्षा सिर्फ़ इसी ब्राउज़र में दर्ज करता है।",
+  "Add a review note": "समीक्षा टिप्पणी जोड़ें"
+});
+
+Object.assign(window.KIDHR_LOCALES.pa, {
+  "Prototype · local only": "ਨਮੂਨਾ · ਸਿਰਫ਼ ਇਸੇ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ",
+  "Prototype flow.": "ਨਮੂਨਾ ਕਾਰਜ-ਵਿਧੀ।",
+  "Routes you submit appear in Verify and are saved only in this browser. This demo simulates reviewer access. Real community reviews need active, signed-in users and further backend work.": "ਤੁਸੀਂ ਜੋ ਰਸਤੇ ਭੇਜੋਗੇ, ਉਹ ‘ਜਾਂਚੋ’ ਵਿੱਚ ਦਿਖਣਗੇ ਅਤੇ ਇਸੇ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਸੰਭਾਲੇ ਜਾਣਗੇ। ਇਹ ਡੈਮੋ ਸਮੀਖਿਅਕ ਦੀ ਪਹੁੰਚ ਦਾ ਅਨੁਕਰਣ ਕਰਦਾ ਹੈ। ਅਸਲ ਭਾਈਚਾਰਕ ਸਮੀਖਿਆਵਾਂ ਲਈ ਸਰਗਰਮ, ਸਾਈਨ-ਇਨ ਕੀਤੇ ਵਰਤੋਂਕਾਰ ਅਤੇ ਹੋਰ ਬੈਕਐਂਡ ਕੰਮ ਲੋੜੀਂਦਾ ਹੈ।",
+  "Enter the starting landmark": "ਸ਼ੁਰੂਆਤੀ ਥਾਂ ਦਾ ਨਾਂ ਲਿਖੋ",
+  "Enter the destination": "ਮੰਜ਼ਿਲ ਦਾ ਨਾਂ ਲਿਖੋ",
+  "Describe the landmarks and turns in order": "ਥਾਵਾਂ ਅਤੇ ਮੋੜਾਂ ਦਾ ਕ੍ਰਮ ਲਿਖੋ",
+  "Send to prototype review": "ਨਮੂਨਾ ਸਮੀਖਿਆ ਲਈ ਭੇਜੋ",
+  "PROTOTYPE COMMUNITY CHECK": "ਭਾਈਚਾਰੇ ਦੀ ਨਮੂਨਾ ਜਾਂਚ",
+  "Review taught routes": "ਸਿਖਾਏ ਰਸਤਿਆਂ ਦੀ ਸਮੀਖਿਆ ਕਰੋ",
+  "No route submissions yet": "ਹਾਲੇ ਕੋਈ ਰਸਤਾ ਨਹੀਂ ਭੇਜਿਆ",
+  "Prototype review simulation.": "ਨਮੂਨਾ ਸਮੀਖਿਆ ਦਾ ਅਨੁਕਰਣ।",
+  "You can review every route here, including routes submitted in this browser. Submissions and reviews stay on this browser and are not shared or authenticated. Real verification needs active, independent users with sign-ins and further backend work. These demo reviews do not make a route Community Verified.": "ਇੱਥੇ ਤੁਸੀਂ ਹਰ ਰਸਤੇ ਦੀ ਸਮੀਖਿਆ ਕਰ ਸਕਦੇ ਹੋ, ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਤੋਂ ਭੇਜੇ ਰਸਤੇ ਵੀ। ਰਸਤੇ ਅਤੇ ਸਮੀਖਿਆਵਾਂ ਇਸੇ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਰਹਿੰਦੀਆਂ ਹਨ; ਇਹ ਸਾਂਝੀਆਂ ਜਾਂ ਪ੍ਰਮਾਣਿਤ ਨਹੀਂ ਹੁੰਦੀਆਂ। ਅਸਲ ਜਾਂਚ ਲਈ ਸਰਗਰਮ, ਸੁਤੰਤਰ ਅਤੇ ਸਾਈਨ-ਇਨ ਕੀਤੇ ਵਰਤੋਂਕਾਰ ਅਤੇ ਹੋਰ ਬੈਕਐਂਡ ਕੰਮ ਲੋੜੀਂਦਾ ਹੈ। ਡੈਮੋ ਸਮੀਖਿਆਵਾਂ ਨਾਲ ਕਿਸੇ ਰਸਤੇ ਨੂੰ ਭਾਈਚਾਰਕ ਤੌਰ 'ਤੇ ਜਾਂਚਿਆ ਦਰਜਾ ਨਹੀਂ ਮਿਲਦਾ।",
+  "WHAT THIS PROTOTYPE SIMULATES": "ਇਹ ਨਮੂਨਾ ਕੀ ਦਿਖਾਉਂਦਾ ਹੈ",
+  "Review flow only": "ਸਿਰਫ਼ ਸਮੀਖਿਆ ਦੀ ਕਾਰਜ-ਵਿਧੀ",
+  "New route submissions appear here.": "ਨਵੇਂ ਰਸਤੇ ਇੱਥੇ ਦਿਖਣਗੇ।",
+  "The demo lets this browser review any submission.": "ਇਹ ਡੈਮੋ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਨੂੰ ਕਿਸੇ ਵੀ ਰਸਤੇ ਦੀ ਸਮੀਖਿਆ ਕਰਨ ਦਿੰਦਾ ਹੈ।",
+  "Each route can have one saved demo review in this browser.": "ਹਰ ਰਸਤੇ ਲਈ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਇੱਕ ਨਮੂਨਾ ਸਮੀਖਿਆ ਸੰਭਾਲੀ ਜਾ ਸਕਦੀ ਹੈ।",
+  "Votes do not produce a real verification status.": "ਵੋਟ ਨਾਲ ਅਸਲ ਜਾਂਚ ਦਾ ਦਰਜਾ ਨਹੀਂ ਮਿਲਦਾ।",
+  "Live verification needs active, independent, signed-in reviewers and a shared backend with server-side checks and moderation.": "ਅਸਲ ਜਾਂਚ ਲਈ ਸਰਗਰਮ, ਸੁਤੰਤਰ ਅਤੇ ਸਾਈਨ-ਇਨ ਕੀਤੇ ਸਮੀਖਿਅਕਾਂ ਅਤੇ ਸਰਵਰ ਜਾਂਚ ਤੇ ਨਿਗਰਾਨੀ ਵਾਲੇ ਸਾਂਝੇ ਬੈਕਐਂਡ ਦੀ ਲੋੜ ਹੈ।",
+  "No routes have been submitted yet": "ਹਾਲੇ ਕੋਈ ਰਸਤਾ ਨਹੀਂ ਭੇਜਿਆ ਗਿਆ",
+  "Submit a route in Teach a route and it will appear here for the prototype review.": "‘ਰਸਤਾ ਸਾਂਝਾ ਕਰੋ’ ਵਿੱਚ ਰਸਤਾ ਭੇਜੋ; ਉਹ ਨਮੂਨਾ ਸਮੀਖਿਆ ਲਈ ਇੱਥੇ ਦਿਖੇਗਾ।",
+  "Prototype review saved in this browser:": "ਨਮੂਨਾ ਸਮੀਖਿਆ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਸੰਭਾਲੀ ਗਈ:",
+  "No prototype review saved yet.": "ਹਾਲੇ ਕੋਈ ਨਮੂਨਾ ਸਮੀਖਿਆ ਸੰਭਾਲੀ ਨਹੀਂ ਗਈ।",
+  "Submitted in this browser": "ਇਸੇ ਬ੍ਰਾਊਜ਼ਰ ਤੋਂ ਭੇਜਿਆ",
+  "This records a prototype review in this browser only.": "ਇਹ ਨਮੂਨਾ ਸਮੀਖਿਆ ਸਿਰਫ਼ ਇਸੇ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਦਰਜ ਕਰਦਾ ਹੈ।",
+  "Add a review note": "ਸਮੀਖਿਆ ਟਿੱਪਣੀ ਜੋੜੋ"
+});
+
+Object.assign(window.KIDHR_LOCALES.hi, {
+  "Incorrect": "गलत",
+  "Maybe": "शायद",
+  "Verified": "सत्यापित",
+  "Unverified": "अपुष्ट",
+  "Prototype review counts": "नमूना समीक्षा की संख्या",
+  "Delete this route submission": "इस रास्ते का सबमिशन मिटाएँ",
+  "Route submission and prototype review deleted from this browser.": "रास्ते का सबमिशन और नमूना समीक्षा इस ब्राउज़र से मिटा दी गई।",
+  "The card status follows the leading review count; ties stay unverified.": "कार्ड का दर्जा सबसे ज़्यादा समीक्षाओं के अनुसार होगा; बराबरी पर रास्ता अपुष्ट रहेगा।"
+});
+
+Object.assign(window.KIDHR_LOCALES.pa, {
+  "Incorrect": "ਗਲਤ",
+  "Maybe": "ਸ਼ਾਇਦ",
+  "Verified": "ਜਾਂਚਿਆ",
+  "Unverified": "ਬਿਨਾਂ ਜਾਂਚਿਆ",
+  "Prototype review counts": "ਨਮੂਨਾ ਸਮੀਖਿਆਵਾਂ ਦੀ ਗਿਣਤੀ",
+  "Delete this route submission": "ਇਸ ਰਸਤੇ ਦਾ ਯੋਗਦਾਨ ਮਿਟਾਓ",
+  "Route submission and prototype review deleted from this browser.": "ਰਸਤੇ ਦਾ ਯੋਗਦਾਨ ਅਤੇ ਨਮੂਨਾ ਸਮੀਖਿਆ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਤੋਂ ਮਿਟਾ ਦਿੱਤੀ ਗਈ ਹੈ।",
+  "The card status follows the leading review count; ties stay unverified.": "ਕਾਰਡ ਦਾ ਦਰਜਾ ਸਭ ਤੋਂ ਵੱਧ ਸਮੀਖਿਆਵਾਂ ਮੁਤਾਬਕ ਹੋਵੇਗਾ; ਬਰਾਬਰੀ ਹੋਣ 'ਤੇ ਰਸਤਾ ਬਿਨਾਂ ਜਾਂਚਿਆ ਰਹੇਗਾ।"
+});
