@@ -19,9 +19,20 @@ assert.equal(exampleRequest.slice(exampleEndpoints.origin.start, exampleEndpoint
 assert.equal(exampleEndpoints.origin.key, "guru nanak dev university");
 assert.equal(exampleRequest.slice(exampleEndpoints.destination.start, exampleEndpoints.destination.end).toLocaleLowerCase(), "hall gate");
 assert.equal(exampleEndpoints.destination.key, "hall gate");
-assert.equal(parserContext.window.findCatalogRouteEndpoints("Hall Gate is a familiar place."), null, "One recognized place should preserve the existing single-destination path.");
-if (!app.includes("const catalogEndpoints = hasPlaceOverrides ? null : findCatalogRouteEndpoints(text)") || !app.includes("const destinationMention = catalogEndpoints?.destination || null")) {
-  throw new Error("Find route must use the first and last known place mentions as route endpoints.");
+const singleRequest = "please turn left at the red wall and then head to hall gate";
+const singleEndpoints = parserContext.window.findCatalogRouteEndpoints(singleRequest);
+assert.ok(singleEndpoints, "A full sentence with one known place should identify a destination.");
+assert.equal(singleEndpoints.origin, null, "A single known place should use current location as the origin.");
+assert.equal(singleRequest.slice(singleEndpoints.destination.start, singleEndpoints.destination.end).toLocaleLowerCase(), "hall gate");
+const repeatedRequest = "Hall Gate is the stop, then return to Hall Gate";
+const repeatedEndpoints = parserContext.window.findCatalogRouteEndpoints(repeatedRequest);
+assert.equal(repeatedEndpoints.origin, null, "Repeated mentions of one known place should still use current location as the origin.");
+assert.equal(repeatedEndpoints.destination.start, repeatedRequest.lastIndexOf("Hall Gate"));
+if (!app.includes("const catalogEndpoints = hasPlaceOverrides ? null : findCatalogRouteEndpoints(text)") || !app.includes("const destinationMention = catalogEndpoints?.destination || null") || !app.includes("catalogEndpoints ? originMention ? text.slice(originMention.start, originMention.end) : \"\" : leadingFrom")) {
+  throw new Error("Find route must use full-transcript matches for both single-destination and from-to requests.");
+}
+if (!app.includes('currentLocationRequested && destinationText ? "current"') || !app.includes('if (state.requestMode === "current")') || !app.includes("navigator.geolocation.getCurrentPosition")) {
+  throw new Error("A single recognized destination must use the existing current-location route flow.");
 }
 const requiredScreens = ["home", "places", "voice", "route", "navigate", "contribute", "verify", "memory"];
 const missing = requiredScreens.filter(screen => !html.includes(`data-screen="${screen}"`));

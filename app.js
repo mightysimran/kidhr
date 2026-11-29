@@ -23,7 +23,14 @@ function findCatalogPlaceMentions(text) {
 
 function findCatalogRouteEndpoints(text) {
   const mentions = findCatalogPlaceMentions(text);
-  return mentions.length >= 2 ? { origin: mentions[0], destination: mentions.at(-1) } : null;
+  if (!mentions.length) return null;
+  const locationSignatures = mentions.map(({ key }) => [...new Set(placeSearchEntries
+    .filter(entry => entry.key === key)
+    .map(({ place }) => `${place.osmType || "curated"}/${place.osmId || place.name}`))].sort().join("|"));
+  const hasOneDistinctLocation = new Set(locationSignatures).size === 1;
+  return hasOneDistinctLocation
+    ? { origin: null, destination: mentions.at(-1) }
+    : { origin: mentions[0], destination: mentions.at(-1) };
 }
 
 const prompts = [
@@ -1244,10 +1251,10 @@ function parseRequest(query, { announce = true, navigate = true, preserveRoutePr
     .reverse().find(match => hasEndpointWords(text.slice(0, match.index)) && hasEndpointWords(text.slice(match.index + match[0].length))) || null;
   const originMention = catalogEndpoints?.origin || null;
   const destinationMention = catalogEndpoints?.destination || null;
-  const originText = hasPlaceOverrides ? originPlaceOverride?.name || "" : originMention ? text.slice(originMention.start, originMention.end) : leadingFrom ? leadingFrom[1].trim() : fromPhrase ? fromPhrase[2].trim() : split ? text.slice(0, split.index).trim() : "";
-  const destinationText = hasPlaceOverrides ? destinationPlaceOverride?.name || "" : destinationMention ? text.slice(destinationMention.start, destinationMention.end) : leadingFrom ? leadingFrom[2].trim() : fromPhrase ? fromPhrase[1].trim() : split ? text.slice(split.index + split[0].length).trim() : text;
-  const originStart = hasPlaceOverrides ? (originText ? text.indexOf(originText) : -1) : originMention ? originMention.start : leadingFrom ? text.indexOf(leadingFrom[1]) : fromPhrase ? text.lastIndexOf(originText) : split ? 0 : -1;
-  const destinationStart = hasPlaceOverrides ? Math.max(0, text.lastIndexOf(destinationText)) : destinationMention ? destinationMention.start : leadingFrom ? text.lastIndexOf(destinationText) : fromPhrase ? 0 : split ? split.index + split[0].length : 0;
+  const originText = hasPlaceOverrides ? originPlaceOverride?.name || "" : catalogEndpoints ? originMention ? text.slice(originMention.start, originMention.end) : "" : leadingFrom ? leadingFrom[1].trim() : fromPhrase ? fromPhrase[2].trim() : split ? text.slice(0, split.index).trim() : "";
+  const destinationText = hasPlaceOverrides ? destinationPlaceOverride?.name || "" : catalogEndpoints ? text.slice(destinationMention.start, destinationMention.end) : leadingFrom ? leadingFrom[2].trim() : fromPhrase ? fromPhrase[1].trim() : split ? text.slice(split.index + split[0].length).trim() : text;
+  const originStart = hasPlaceOverrides ? (originText ? text.indexOf(originText) : -1) : catalogEndpoints ? originMention?.start ?? -1 : leadingFrom ? text.indexOf(leadingFrom[1]) : fromPhrase ? text.lastIndexOf(originText) : split ? 0 : -1;
+  const destinationStart = hasPlaceOverrides ? Math.max(0, text.lastIndexOf(destinationText)) : catalogEndpoints ? destinationMention.start : leadingFrom ? text.lastIndexOf(destinationText) : fromPhrase ? 0 : split ? split.index + split[0].length : 0;
   const matchPlace = value => {
     const normalized = normalizePlaceText(value);
     const matches = placeSearchEntries.filter(({ key }) => ` ${normalized} `.includes(` ${key} `));

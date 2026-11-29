@@ -85,7 +85,7 @@ The self-paced instructions are available later from **How to use kidhr** on Hom
 
 There are two ways to request a route by voice or text:
 
-- **Name one destination**, such as `Darbar Sahib`. Kidhr treats that place as where you want to go and uses your current location as the starting point. Review the interpretation, choose how you are travelling, and confirm. Kidhr asks for location access only after confirmation. If access is denied or unavailable, your destination stays in the request and you can enter a starting landmark instead.
+- **Name one destination**, such as `Darbar Sahib`. Kidhr can also find it inside a longer sentence with local turns and landmarks. When the full request contains one distinct catalogue place, Kidhr treats it as the destination and uses your current location as the start. Review the interpretation, choose how you are travelling, and confirm. Kidhr asks for location access only after confirmation. If access is denied or unavailable, your destination stays in the request and you can enter a starting landmark instead.
 - **Name both places**, such as `Railway Station to Darbar Sahib` or `from Railway Station to Darbar Sahib`. Kidhr reads the start and destination from the request. You can also describe the trip in a longer sentence with local turns and landmarks: Kidhr scans the whole sentence for curated place names and aliases, then uses the first and last matches as the route endpoints. Review both, choose how you are travelling, and confirm. Any place not already matched is searched after confirmation.
 
 The guided and self-paced paths can use this two-place example request:
