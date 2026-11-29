@@ -3,6 +3,8 @@ import { readFile } from "node:fs/promises";
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
 const css = await readFile(new URL("../styles.css", import.meta.url), "utf8");
+const locales = await readFile(new URL("../locales.js", import.meta.url), "utf8");
+const vercel = JSON.parse(await readFile(new URL("../vercel.json", import.meta.url), "utf8"));
 const requiredScreens = ["home", "places", "voice", "route", "navigate", "contribute", "verify", "memory"];
 const missing = requiredScreens.filter(screen => !html.includes(`data-screen="${screen}"`));
 if (missing.length) throw new Error(`Missing screens: ${missing.join(", ")}`);
@@ -11,7 +13,7 @@ if (!app.includes('const requestedView = location.hash.slice(1) || "home";') || 
   throw new Error("Initial navigation must return direct Voice & transcript links to Find a place.");
 }
 if (!app.includes('const navView = name === "voice" ? "home" : name;')) throw new Error("Voice review must remain part of the Find a place flow.");
-for (const file of ["styles.css", "app.js", "manifest.webmanifest", "service-worker.js", "vercel.json"]) {
+for (const file of ["styles.css", "locales.js", "app.js", "manifest.webmanifest", "service-worker.js", "vercel.json", "speech_service.py", "requirements.txt", "Dockerfile.speech", "api/speech.py"]) {
   await readFile(new URL(`../${file}`, import.meta.url));
 }
 for (const state of ["idle", "listening", "processing", "ready", "denied", "unsupported", "error"]) {
@@ -22,10 +24,16 @@ for (const requiredVoiceCopy of ["Tap to speak", "Record again", "Type your requ
 }
 if (!app.includes("nextRecognition.continuous = false")) throw new Error("Primary voice flow must not listen continuously.");
 if (!app.includes("Audio is unavailable. Keep following the readable instruction above.")) throw new Error("Missing navigation TTS fallback.");
-for (const scriptLabel of ["Roman script", "Native script"]) {
-  if (!html.includes(scriptLabel)) throw new Error(`Missing clear script control: ${scriptLabel}`);
+for (const setting of ['id="speech-language-select"', 'id="text-language-select"', 'id="welcome-speech-language"', 'id="welcome-text-language"']) {
+  if (!html.includes(setting)) throw new Error(`Missing independent language setting: ${setting}`);
 }
-if (!html.includes('aria-pressed="true"') || !app.includes('setAttribute("aria-pressed"')) throw new Error("Script controls must expose selected state.");
+if (html.includes("Roman script") || html.includes("Native script") || html.includes('data-script=')) throw new Error("The script toggle must be removed.");
+if (!html.includes('aria-label="Spoken language"') || !html.includes('aria-label="App text language"')) throw new Error("Language settings must have distinct accessible names.");
+if (!app.includes('localStorage.setItem("kidhr-text-lang", state.textLang)') || !app.includes('localStorage.setItem("kidhr-speech-lang", state.speechLang)')) throw new Error("Text and speech language preferences must persist independently.");
+if (!app.includes("recognition.lang = preferredSpeechLanguage()") || !app.includes("nextRecognition.lang = preferredSpeechLanguage()")) throw new Error("Microphone recognition must follow the spoken language setting.");
+if (!app.includes("const speechLanguage = state.speechLang") || !app.includes("const spokenMessage = translateUiText(String(message), speechLanguage)") || !app.includes("utterance.lang = speechLocale")) throw new Error("Spoken responses must use the independently selected speech language.");
+if (!app.includes("language: routeLocale(state.textLang)") || !app.includes("language: routeLocale(state.speechLang)")) throw new Error("Visible route steps and spoken route steps must use their respective languages.");
+if (!html.includes('<script src="/locales.js" defer></script>') || !/locales\.js/.test((await readFile(new URL("../service-worker.js", import.meta.url), "utf8")))) throw new Error("Translations must load in the app shell, including offline use.");
 for (const requiredFlowCopy of ["नक्शे की सड़कों और रास्तों की जाँच हो रही है", "ਨਕਸ਼ੇ ਦੀਆਂ ਸੜਕਾਂ ਅਤੇ ਰਸਤਿਆਂ ਦੀ ਜਾਂਚ ਹੋ ਰਹੀ ਹੈ", "Map ki sadkein aur raaste jaanche ja rahe hain", "Map dian sadkan ate raah jaanche ja rahe han", "trustworthy translation was unavailable"]) {
   if (!app.includes(requiredFlowCopy)) throw new Error(`Missing multilingual route copy: ${requiredFlowCopy}`);
 }
@@ -36,14 +44,28 @@ for (const mode of ["pedestrian", "bicycle", "motorcycle", "motor_scooter", "aut
 }
 if (!app.includes("costing: mode.costing") || !app.includes('if (!travelModes[state.travelMode])')) throw new Error("Route requests must use a selected travel mode.");
 if (!html.includes('id="route-time-label">Estimated time')) throw new Error("Route duration must be labelled as an estimate.");
-if (!app.includes("function formatManeuverDistance(lengthKm)") || !app.includes('spokenDetail: distance ? `For ${distance.spoken}.` : ""') || !app.includes('function navigationSpeechText(step)') || !app.includes('function expandDistanceUnitsForSpeech(text)')) {
+if (!app.includes("function formatManeuverDistance(lengthKm)") || !app.includes("function localizedSpokenDistance(distance, language)") || !app.includes('spokenDetail: distance ? localizedSpokenDistance(distance, state.speechLang) : ""') || !app.includes('function navigationSpeechText(step)') || !app.includes('function expandDistanceUnitsForSpeech(text)')) {
   throw new Error("Navigation speech must spell out maneuver distance units.");
 }
-if (!app.includes('expandDistanceUnitsForSpeech(step.title)') || !app.includes('expandDistanceUnitsForSpeech(step.spokenDetail || step.detail)')) throw new Error("Navigation speech must also expand abbreviated units in saved instructions.");
-if (!app.includes('speak(navigationSpeechText(step), state.routeInstructionLanguage')) throw new Error("Current and repeated navigation instructions must use the spoken distance text.");
-if (!app.includes('Math.max(1, Math.round(summary.time / 60))')) throw new Error("Route time calculations must continue converting estimated seconds to minutes.");
+if (!app.includes('expandDistanceUnitsForSpeech(step.spokenTitle)') || !app.includes('const spokenInstruction = navigationSpeechText(step)')) throw new Error("Navigation audio must use its separately localized spoken instruction.");
+if (!app.includes('spokenRequest = { ...request, language: routeLocale(state.speechLang) }')) throw new Error("Route audio must request spoken-language instructions separately when needed.");
+if (!app.includes('formatRouteDuration(summary.time / 60)') || !app.includes('Math.max(1, Math.round(minutes))')) throw new Error("Route time calculations must continue converting estimated seconds to rounded minutes.");
 if (!html.includes("Bus mode gives road directions, not transit schedules.")) throw new Error("Bus mode must be identified as road routing, not scheduled transit.");
-if (!app.includes("speechSynthesis.getVoices()")) throw new Error("TTS must prefer a voice matching the selected language.");
+if (!app.includes("speechSynthesis.getVoices()")) throw new Error("Browser TTS fallback must prefer a voice matching the selected language.");
+if (!app.includes('return language === "pa" ? "pa-IN"')) throw new Error("Punjabi recognition must request the Punjabi India locale.");
+if (!html.includes('id="walkthrough-completion"') || !html.includes('id="walkthrough-completion-copy"') || !app.includes('endGuidedWalkthrough({ restoreFocus: false, completed: true })') || !app.includes('showView("home")')) throw new Error("Completing the walkthrough must prompt the user from Find a place.");
+if (!app.includes("You can speak Punjabi and Kidhr can understand your route request. This device can’t read Punjabi replies aloud.") || !css.includes("width:min(460px,calc(100vw - 28px))")) throw new Error("Punjabi speech notice must explain input support in a compact layout.");
+if (!app.includes("function welcomeTitleForSpeechLanguage()") || !app.includes("onboardingCopy[state.speechLang]?.roman?.welcomeTitle") || !app.includes("state.welcomeStage === \"language\" ? welcomeTitleForSpeechLanguage()")) throw new Error("The first-run welcome heading must follow the selected spoken language.");
+if (!app.includes('fetch("/api/speech"') || !app.includes("activeSpokenRequestController") || !app.includes("activeSpokenAudio")) throw new Error("Spoken replies must use the same-origin speech endpoint with request cancellation.");
+const punjabiSpeechBranch = app.indexOf('if (speechLanguage === "pa") {');
+const speechEndpointCall = app.indexOf('fetch("/api/speech"');
+if (punjabiSpeechBranch < 0 || speechEndpointCall < 0 || punjabiSpeechBranch > speechEndpointCall || !app.includes("speakWithBrowser(spokenMessage, speechLanguage, speechLocale")) throw new Error("Punjabi speech must use browser/device speech synthesis before the online speech endpoint.");
+if (["playGooglePunjabiSpeech", "googlePunjabiSpeechUrl", 'client: "tw-ob"', "translate.google.com/translate_tts"].some(token => app.includes(token))) throw new Error("Punjabi speech must not call Google's online speech service.");
+const speechService = await readFile(new URL("../speech_service.py", import.meta.url), "utf8");
+if (speechService.includes('"pa":') || !speechService.includes('"hi": "hi-IN-SwaraNeural"') || !speechService.includes('"en": "en-IN-NeerjaNeural"')) throw new Error("The no-key speech endpoint must only map English and Hindi to neural voices.");
+if (!vercel.rewrites?.some(rule => rule.source === "/((?!api/).*)" && rule.destination === "/index.html")) throw new Error("The Vercel SPA rewrite must leave API functions reachable.");
+if (!html.includes("English and Hindi reply text use kidhr's Edge TTS endpoint") || !html.includes("Punjabi speech uses a matching browser or device voice") || !html.includes("Kidhr does not call an online TTS service for Punjabi")) throw new Error("The voice privacy notice must disclose browser/device-based Punjabi speech.");
+if (!app.includes('$(".app-shell").hidden = true;') || !app.includes('$(".app-shell").hidden = false;') || !app.includes("function startGuidedWalkthrough() {\n  prepareVoiceHandoff({ guided: true });")) throw new Error("First-run setup must hide the app shell and then enter the existing guided walkthrough flow.");
 for (const alias of ["Amritsar Junction", "Railway Station", "Darbar Sahib", "Golden Temple"]) {
   if (!app.includes(alias)) throw new Error(`Missing canonical place alias: ${alias}`);
 }

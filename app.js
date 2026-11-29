@@ -87,10 +87,10 @@ const travelModeUiCopy = {
 const savedTravelMode = localStorage.getItem("kidhr-travel-mode");
 const initialTravelMode = Object.hasOwn(travelModes, savedTravelMode) ? savedTravelMode : "";
 
-function localizedTravelModeText(mode = state.travelMode, property = "label") {
+function localizedTravelModeText(mode = state.travelMode, property = "label", language = state.textLang) {
   const value = travelModes[mode]?.[property];
   if (!value) return "";
-  return state.lang === "en" ? value.en : value[state.lang]?.[state.script] || value[state.lang]?.roman || value.en;
+  return language === "en" ? value.en : value[language]?.native || value.en;
 }
 
 const copy = {
@@ -109,7 +109,7 @@ const flowCopy = {
     searchMap: "Search map and route", searchingMap: "Searching the map for both places.", findingRoute: "Finding your walking route", findingDetail: "Looking up the place names and routing between the selected map pins.",
     checking: "Checking mapped walking streets…", mappedLoaded: "Mapped pedestrian route loaded from OpenStreetMap data.", englishFallback: "Mapped walking route loaded. Turn instructions are shown in their original English because a trustworthy translation was unavailable.",
     routeUnavailable: "Routing is unavailable. No walking path is shown. Retry the request or choose another destination.", networkRoute: "The routing service could not connect. Check the network and retry; no walking path is shown.", retryRoute: "Retry route",
-    repeat: "Repeat", repeating: "Repeating this instruction aloud…", repeated: "Instruction repeated aloud.", audioUnavailable: "Audio is unavailable. Keep following the readable instruction above.",
+    repeat: "Repeat", repeating: "Repeating this instruction aloud…", repeated: "Instruction repeated aloud.", audioUnavailable: "Audio is unavailable. Keep following the readable instruction above.", speechUnavailable: "Speech is unavailable in your selected language. Check your connection or install a matching voice on your device.", speechDismiss: "Dismiss",
     next: "Next", finish: "Mark route finished", wrong: "Wrong route", pause: "Pause", stop: "Stop", step: ({ current, total }) => `Step ${current} of ${total}`,
     wrongFeedback: "This step is flagged for review. A new route will appear only when a mapped alternative is available.", paused: "Navigation paused. You can resume it from Navigate.", stopped: "Navigation stopped. No route is active.",
     arrival: ({ destination }) => `You marked the route to ${destination} finished.`, arrivalDetail: ({ destination }) => `You marked the route to ${destination} finished. Location was not used to detect arrival.`,
@@ -119,7 +119,7 @@ const flowCopy = {
     native: {
       findRequired: "आगे बढ़ने के लिए कोई जगह या रास्ता लिखें।", transcriptRequired: "पुष्टि से पहले कोई जगह या रास्ता लिखें।", placesMatched: "जगहें मिल गईं", placesMatchedDetail: "दोनों जगहें नक्शे पर मिल गईं। अब इन पिनों के बीच पैदल रास्ता खोजा जाएगा।", confirm: "हाँ, यही है", ready: "पुष्टि के लिए तैयार",
       searchMap: "नक्शे पर रास्ता खोजें", searchingMap: "नक्शे पर दोनों जगहें खोजी जा रही हैं।", findingRoute: "आपका पैदल रास्ता खोजा जा रहा है", findingDetail: "जगहों के नाम खोजकर चुने हुए नक्शा पिनों के बीच रास्ता बनाया जा रहा है।", checking: "नक्शे की पैदल सड़कें जाँची जा रही हैं…", mappedLoaded: "OpenStreetMap डेटा से पैदल रास्ता मिल गया।", englishFallback: "पैदल रास्ता मिल गया। भरोसेमंद अनुवाद उपलब्ध न होने के कारण मोड़ के निर्देश मूल अंग्रेज़ी में दिखाए गए हैं।", routeUnavailable: "रास्ता उपलब्ध नहीं है। कोई पैदल रास्ता नहीं दिखाया गया। दोबारा कोशिश करें या दूसरी मंज़िल चुनें।", networkRoute: "रूटिंग सेवा से संपर्क नहीं हो सका। नेटवर्क जाँचकर फिर कोशिश करें; कोई रास्ता नहीं दिखाया गया।", retryRoute: "रास्ता फिर खोजें",
-      repeat: "दोहराएँ", repeating: "यह निर्देश फिर से सुनाया जा रहा है…", repeated: "निर्देश फिर से सुना दिया गया।", audioUnavailable: "ऑडियो उपलब्ध नहीं है। ऊपर लिखा निर्देश पढ़कर आगे बढ़ें।", next: "अगला", finish: "रास्ता पूरा चिह्नित करें", wrong: "गलत रास्ता", pause: "रोकें", stop: "बंद करें", step: ({ current, total }) => `चरण ${current}, कुल ${total}`,
+      repeat: "दोहराएँ", repeating: "यह निर्देश फिर से सुनाया जा रहा है…", repeated: "निर्देश फिर से सुना दिया गया।", audioUnavailable: "ऑडियो उपलब्ध नहीं है। ऊपर लिखा निर्देश पढ़कर आगे बढ़ें।", speechUnavailable: "चुनी हुई भाषा में आवाज़ उपलब्ध नहीं है। इंटरनेट जाँचें या अपने डिवाइस में इस भाषा की आवाज़ इंस्टॉल करें।", speechDismiss: "बंद करें", next: "अगला", finish: "रास्ता पूरा चिह्नित करें", wrong: "गलत रास्ता", pause: "रोकें", stop: "बंद करें", step: ({ current, total }) => `चरण ${current}, कुल ${total}`,
       wrongFeedback: "इस चरण को जाँच के लिए चिह्नित किया गया है। नक्शे पर दूसरा रास्ता मिलने पर ही नया रास्ता दिखेगा।", paused: "नेविगेशन रोका गया है। Navigate से इसे फिर शुरू कर सकते हैं।", stopped: "नेविगेशन बंद हो गया। कोई रास्ता सक्रिय नहीं है।", arrival: ({ destination }) => `${destination} का रास्ता पूरा चिह्नित किया गया।`, arrivalDetail: ({ destination }) => `${destination} का रास्ता आपने पूरा चिह्नित किया। पहुँच की पहचान के लिए लोकेशन का उपयोग नहीं हुआ।`, languageChanged: ({ language }) => `जवाब की भाषा ${language} कर दी गई है।`, scriptChanged: ({ script }) => `${script} चुनी गई। जगहों के नाम नहीं बदले हैं।`,
     },
     roman: {
@@ -128,7 +128,7 @@ const flowCopy = {
   },
   pa: {
     native: {
-      findRequired: "ਅੱਗੇ ਜਾਣ ਲਈ ਕੋਈ ਥਾਂ ਜਾਂ ਰਸਤਾ ਲਿਖੋ।", transcriptRequired: "ਪੁਸ਼ਟੀ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਕੋਈ ਥਾਂ ਜਾਂ ਰਸਤਾ ਲਿਖੋ।", placesMatched: "ਥਾਵਾਂ ਮਿਲ ਗਈਆਂ", placesMatchedDetail: "ਦੋਵੇਂ ਥਾਵਾਂ ਨਕਸ਼ੇ ਉੱਤੇ ਮਿਲ ਗਈਆਂ। ਹੁਣ ਇਨ੍ਹਾਂ ਪਿੰਨਾਂ ਵਿਚਕਾਰ ਪੈਦਲ ਰਸਤਾ ਲੱਭਿਆ ਜਾਵੇਗਾ।", confirm: "ਹਾਂ, ਇਹੀ ਹੈ", ready: "ਪੁਸ਼ਟੀ ਲਈ ਤਿਆਰ", searchMap: "ਨਕਸ਼ੇ ਉੱਤੇ ਰਸਤਾ ਲੱਭੋ", searchingMap: "ਨਕਸ਼ੇ ਉੱਤੇ ਦੋਵੇਂ ਥਾਵਾਂ ਲੱਭੀਆਂ ਜਾ ਰਹੀਆਂ ਹਨ।", findingRoute: "ਤੁਹਾਡਾ ਪੈਦਲ ਰਸਤਾ ਲੱਭਿਆ ਜਾ ਰਿਹਾ ਹੈ", findingDetail: "ਥਾਵਾਂ ਦੇ ਨਾਂ ਲੱਭ ਕੇ ਚੁਣੇ ਹੋਏ ਨਕਸ਼ਾ ਪਿੰਨਾਂ ਵਿਚਕਾਰ ਰਸਤਾ ਬਣਾਇਆ ਜਾ ਰਿਹਾ ਹੈ।", checking: "ਨਕਸ਼ੇ ਦੀਆਂ ਪੈਦਲ ਸੜਕਾਂ ਜਾਂਚੀਆਂ ਜਾ ਰਹੀਆਂ ਹਨ…", mappedLoaded: "OpenStreetMap ਡਾਟੇ ਤੋਂ ਪੈਦਲ ਰਸਤਾ ਮਿਲ ਗਿਆ।", englishFallback: "ਪੈਦਲ ਰਸਤਾ ਮਿਲ ਗਿਆ। ਭਰੋਸੇਯੋਗ ਅਨੁਵਾਦ ਨਾ ਮਿਲਣ ਕਰਕੇ ਮੋੜਾਂ ਦੇ ਨਿਰਦੇਸ਼ ਅਸਲ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਦਿਖਾਏ ਗਏ ਹਨ।", routeUnavailable: "ਰਸਤਾ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਕੋਈ ਪੈਦਲ ਰਸਤਾ ਨਹੀਂ ਦਿਖਾਇਆ ਗਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜਾਂ ਹੋਰ ਮੰਜ਼ਿਲ ਚੁਣੋ।", networkRoute: "ਰੂਟਿੰਗ ਸੇਵਾ ਨਾਲ ਸੰਪਰਕ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਨੈੱਟਵਰਕ ਜਾਂਚ ਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ; ਕੋਈ ਰਸਤਾ ਨਹੀਂ ਦਿਖਾਇਆ ਗਿਆ।", retryRoute: "ਰਸਤਾ ਫਿਰ ਲੱਭੋ", repeat: "ਦੁਹਰਾਓ", repeating: "ਇਹ ਨਿਰਦੇਸ਼ ਫਿਰ ਸੁਣਾਇਆ ਜਾ ਰਿਹਾ ਹੈ…", repeated: "ਨਿਰਦੇਸ਼ ਫਿਰ ਸੁਣਾ ਦਿੱਤਾ ਗਿਆ।", audioUnavailable: "ਆਡੀਓ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਉੱਪਰ ਲਿਖਿਆ ਨਿਰਦੇਸ਼ ਪੜ੍ਹ ਕੇ ਅੱਗੇ ਵਧੋ।", next: "ਅਗਲਾ", finish: "ਰਸਤਾ ਪੂਰਾ ਦਰਜ ਕਰੋ", wrong: "ਗਲਤ ਰਸਤਾ", pause: "ਰੋਕੋ", stop: "ਬੰਦ ਕਰੋ", step: ({ current, total }) => `ਕਦਮ ${current}, ਕੁੱਲ ${total}`, wrongFeedback: "ਇਸ ਕਦਮ ਨੂੰ ਜਾਂਚ ਲਈ ਦਰਜ ਕੀਤਾ ਗਿਆ ਹੈ। ਨਕਸ਼ੇ ਉੱਤੇ ਹੋਰ ਰਸਤਾ ਮਿਲਣ ਉੱਤੇ ਹੀ ਨਵਾਂ ਰਸਤਾ ਦਿਖੇਗਾ।", paused: "ਨੇਵੀਗੇਸ਼ਨ ਰੋਕਿਆ ਗਿਆ ਹੈ। Navigate ਤੋਂ ਇਸਨੂੰ ਫਿਰ ਸ਼ੁਰੂ ਕਰ ਸਕਦੇ ਹੋ।", stopped: "ਨੇਵੀਗੇਸ਼ਨ ਬੰਦ ਹੋ ਗਿਆ। ਕੋਈ ਰਸਤਾ ਚਾਲੂ ਨਹੀਂ ਹੈ।", arrival: ({ destination }) => `${destination} ਦਾ ਰਸਤਾ ਪੂਰਾ ਦਰਜ ਕੀਤਾ ਗਿਆ।`, arrivalDetail: ({ destination }) => `${destination} ਦਾ ਰਸਤਾ ਤੁਸੀਂ ਪੂਰਾ ਦਰਜ ਕੀਤਾ। ਪਹੁੰਚ ਪਛਾਣਨ ਲਈ ਲੋਕੇਸ਼ਨ ਨਹੀਂ ਵਰਤੀ ਗਈ।`, languageChanged: ({ language }) => `ਜਵਾਬ ਦੀ ਭਾਸ਼ਾ ${language} ਕਰ ਦਿੱਤੀ ਗਈ ਹੈ।`, scriptChanged: ({ script }) => `${script} ਚੁਣੀ ਗਈ। ਥਾਵਾਂ ਦੇ ਨਾਂ ਨਹੀਂ ਬਦਲੇ ਹਨ।`,
+      findRequired: "ਅੱਗੇ ਜਾਣ ਲਈ ਕੋਈ ਥਾਂ ਜਾਂ ਰਸਤਾ ਲਿਖੋ।", transcriptRequired: "ਪੁਸ਼ਟੀ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਕੋਈ ਥਾਂ ਜਾਂ ਰਸਤਾ ਲਿਖੋ।", placesMatched: "ਥਾਵਾਂ ਮਿਲ ਗਈਆਂ", placesMatchedDetail: "ਦੋਵੇਂ ਥਾਵਾਂ ਨਕਸ਼ੇ ਉੱਤੇ ਮਿਲ ਗਈਆਂ। ਹੁਣ ਇਨ੍ਹਾਂ ਪਿੰਨਾਂ ਵਿਚਕਾਰ ਪੈਦਲ ਰਸਤਾ ਲੱਭਿਆ ਜਾਵੇਗਾ।", confirm: "ਹਾਂ, ਇਹੀ ਹੈ", ready: "ਪੁਸ਼ਟੀ ਲਈ ਤਿਆਰ", searchMap: "ਨਕਸ਼ੇ ਉੱਤੇ ਰਸਤਾ ਲੱਭੋ", searchingMap: "ਨਕਸ਼ੇ ਉੱਤੇ ਦੋਵੇਂ ਥਾਵਾਂ ਲੱਭੀਆਂ ਜਾ ਰਹੀਆਂ ਹਨ।", findingRoute: "ਤੁਹਾਡਾ ਪੈਦਲ ਰਸਤਾ ਲੱਭਿਆ ਜਾ ਰਿਹਾ ਹੈ", findingDetail: "ਥਾਵਾਂ ਦੇ ਨਾਂ ਲੱਭ ਕੇ ਚੁਣੇ ਹੋਏ ਨਕਸ਼ਾ ਪਿੰਨਾਂ ਵਿਚਕਾਰ ਰਸਤਾ ਬਣਾਇਆ ਜਾ ਰਿਹਾ ਹੈ।", checking: "ਨਕਸ਼ੇ ਦੀਆਂ ਪੈਦਲ ਸੜਕਾਂ ਜਾਂਚੀਆਂ ਜਾ ਰਹੀਆਂ ਹਨ…", mappedLoaded: "OpenStreetMap ਡਾਟੇ ਤੋਂ ਪੈਦਲ ਰਸਤਾ ਮਿਲ ਗਿਆ।", englishFallback: "ਪੈਦਲ ਰਸਤਾ ਮਿਲ ਗਿਆ। ਭਰੋਸੇਯੋਗ ਅਨੁਵਾਦ ਨਾ ਮਿਲਣ ਕਰਕੇ ਮੋੜਾਂ ਦੇ ਨਿਰਦੇਸ਼ ਅਸਲ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਦਿਖਾਏ ਗਏ ਹਨ।", routeUnavailable: "ਰਸਤਾ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਕੋਈ ਪੈਦਲ ਰਸਤਾ ਨਹੀਂ ਦਿਖਾਇਆ ਗਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜਾਂ ਹੋਰ ਮੰਜ਼ਿਲ ਚੁਣੋ।", networkRoute: "ਰੂਟਿੰਗ ਸੇਵਾ ਨਾਲ ਸੰਪਰਕ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਨੈੱਟਵਰਕ ਜਾਂਚ ਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ; ਕੋਈ ਰਸਤਾ ਨਹੀਂ ਦਿਖਾਇਆ ਗਿਆ।", retryRoute: "ਰਸਤਾ ਫਿਰ ਲੱਭੋ", repeat: "ਦੁਹਰਾਓ", repeating: "ਇਹ ਨਿਰਦੇਸ਼ ਫਿਰ ਸੁਣਾਇਆ ਜਾ ਰਿਹਾ ਹੈ…", repeated: "ਨਿਰਦੇਸ਼ ਫਿਰ ਸੁਣਾ ਦਿੱਤਾ ਗਿਆ।", audioUnavailable: "ਆਡੀਓ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਉੱਪਰ ਲਿਖਿਆ ਨਿਰਦੇਸ਼ ਪੜ੍ਹ ਕੇ ਅੱਗੇ ਵਧੋ।", speechUnavailable: "ਚੁਣੀ ਹੋਈ ਭਾਸ਼ਾ ਵਿੱਚ ਆਵਾਜ਼ ਉਪਲਬਧ ਨਹੀਂ। ਇੰਟਰਨੈੱਟ ਜਾਂਚੋ ਜਾਂ ਆਪਣੇ ਡਿਵਾਈਸ ਵਿੱਚ ਇਸ ਭਾਸ਼ਾ ਦੀ ਆਵਾਜ਼ ਇੰਸਟਾਲ ਕਰੋ।", speechDismiss: "ਬੰਦ ਕਰੋ", next: "ਅਗਲਾ", finish: "ਰਸਤਾ ਪੂਰਾ ਦਰਜ ਕਰੋ", wrong: "ਗਲਤ ਰਸਤਾ", pause: "ਰੋਕੋ", stop: "ਬੰਦ ਕਰੋ", step: ({ current, total }) => `ਕਦਮ ${current}, ਕੁੱਲ ${total}`, wrongFeedback: "ਇਸ ਕਦਮ ਨੂੰ ਜਾਂਚ ਲਈ ਦਰਜ ਕੀਤਾ ਗਿਆ ਹੈ। ਨਕਸ਼ੇ ਉੱਤੇ ਹੋਰ ਰਸਤਾ ਮਿਲਣ ਉੱਤੇ ਹੀ ਨਵਾਂ ਰਸਤਾ ਦਿਖੇਗਾ।", paused: "ਨੇਵੀਗੇਸ਼ਨ ਰੋਕਿਆ ਗਿਆ ਹੈ। Navigate ਤੋਂ ਇਸਨੂੰ ਫਿਰ ਸ਼ੁਰੂ ਕਰ ਸਕਦੇ ਹੋ।", stopped: "ਨੇਵੀਗੇਸ਼ਨ ਬੰਦ ਹੋ ਗਿਆ। ਕੋਈ ਰਸਤਾ ਚਾਲੂ ਨਹੀਂ ਹੈ।", arrival: ({ destination }) => `${destination} ਦਾ ਰਸਤਾ ਪੂਰਾ ਦਰਜ ਕੀਤਾ ਗਿਆ।`, arrivalDetail: ({ destination }) => `${destination} ਦਾ ਰਸਤਾ ਤੁਸੀਂ ਪੂਰਾ ਦਰਜ ਕੀਤਾ। ਪਹੁੰਚ ਪਛਾਣਨ ਲਈ ਲੋਕੇਸ਼ਨ ਨਹੀਂ ਵਰਤੀ ਗਈ।`, languageChanged: ({ language }) => `ਜਵਾਬ ਦੀ ਭਾਸ਼ਾ ${language} ਕਰ ਦਿੱਤੀ ਗਈ ਹੈ।`, scriptChanged: ({ script }) => `${script} ਚੁਣੀ ਗਈ। ਥਾਵਾਂ ਦੇ ਨਾਂ ਨਹੀਂ ਬਦਲੇ ਹਨ।`,
     },
     roman: {
       findRequired: "Agge jaan layi koi thaan jaan raah likho.", transcriptRequired: "Pushti ton pehlan koi thaan jaan raah likho.", placesMatched: "Thaavan mil gayian", placesMatchedDetail: "Dovein thaavan map utte mil gayian. Hun inhan pins vichkar paidal raah labhega.", confirm: "Haan, ehi hai", ready: "Pushti layi taiyaar", searchMap: "Map utte raah labho", searchingMap: "Map utte dovein thaavan labhian ja rahi han.", findingRoute: "Tuhada paidal raah labhia ja riha hai", findingDetail: "Thaavan de naa labh ke chune hoye map pins vichkar raah banaya ja riha hai.", checking: "Map dian paidal sadkan jaanchian ja rahian han…", mappedLoaded: "OpenStreetMap data ton paidal raah mil gaya.", englishFallback: "Paidal raah mil gaya. Bharoseyog tarjuma na milan karke moran de nirdesh asli English vich dikhaye gaye han.", routeUnavailable: "Raah uplabdh nahin hai. Koi paidal raah nahin dikhaya gaya. Dubara koshish karo jaan hor manzil chuno.", networkRoute: "Routing seva naal sampark nahin ho sakya. Network jaanch ke dubara koshish karo; koi raah nahin dikhaya gaya.", retryRoute: "Raah phir labho", repeat: "Duhrao", repeating: "Eh nirdesh phir sunaya ja riha hai…", repeated: "Nirdesh phir suna ditta gaya.", audioUnavailable: "Audio uplabdh nahin hai. Utte likhia nirdesh parh ke agge vadho.", next: "Agla", finish: "Raah poora darj karo", wrong: "Galat raah", pause: "Roko", stop: "Band karo", step: ({ current, total }) => `Kadam ${current}, kull ${total}`, wrongFeedback: "Is kadam nu jaanch layi darj kita gaya hai. Map utte hor raah milan te hi nava raah dikhega.", paused: "Navigation rokia gaya hai. Navigate ton isnu phir shuru kar sakde ho.", stopped: "Navigation band ho gaya. Koi raah chalu nahin hai.", arrival: ({ destination }) => `${destination} da raah poora darj kita gaya.`, arrivalDetail: ({ destination }) => `${destination} da raah tusi poora darj kita. Pahunch pachhanan layi location nahin varti gayi.`, languageChanged: ({ language }) => `Jawaab di bhasha ${language} kar ditti gayi hai.`, scriptChanged: ({ script }) => `${script} chuni gayi. Thaavan de naa nahin badle han.`,
@@ -160,7 +160,8 @@ Object.assign(flowCopy.en, {
   repeatLocationByVoice: "Repeat by voice",
   editLocationByText: "Edit by text",
   teachLocalRoute: "Teach Kidhr the route locals know",
-  repeatRoutePrompt: "Use the microphone to say the route again."
+  repeatRoutePrompt: "Use the microphone to say the route again.",
+  punjabiSpeechUnavailable: "You can speak Punjabi and Kidhr can understand your route request. This device can’t read Punjabi replies aloud."
 });
 Object.assign(flowCopy.hi.native, {
   placeNotRecognized: "जगह समझ नहीं आई",
@@ -168,7 +169,8 @@ Object.assign(flowCopy.hi.native, {
   repeatLocationByVoice: "आवाज़ से फिर बोलें",
   editLocationByText: "लिखकर बदलें",
   teachLocalRoute: "स्थानीय रास्ता किद्धर को सिखाएँ",
-  repeatRoutePrompt: "रास्ता फिर से बोलने के लिए माइक्रोफ़ोन दबाएँ।"
+  repeatRoutePrompt: "रास्ता फिर से बोलने के लिए माइक्रोफ़ोन दबाएँ।",
+  punjabiSpeechUnavailable: "आप पंजाबी में बोल सकते हैं और किद्धर आपका रास्ते का अनुरोध समझ सकता है। यह डिवाइस पंजाबी जवाब बोलकर नहीं सुना सकता।"
 });
 Object.assign(flowCopy.hi.roman, {
   placeNotRecognized: "Jagah samajh nahin aayi",
@@ -184,7 +186,8 @@ Object.assign(flowCopy.pa.native, {
   repeatLocationByVoice: "ਆਵਾਜ਼ ਨਾਲ ਫਿਰ ਬੋਲੋ",
   editLocationByText: "ਲਿਖ ਕੇ ਬਦਲੋ",
   teachLocalRoute: "ਸਥਾਨਕ ਰਸਤਾ ਕਿੱਧਰ ਨੂੰ ਸਿਖਾਓ",
-  repeatRoutePrompt: "ਰਸਤਾ ਫਿਰ ਬੋਲਣ ਲਈ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਦਬਾਓ।"
+  repeatRoutePrompt: "ਰਸਤਾ ਫਿਰ ਬੋਲਣ ਲਈ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਦਬਾਓ।",
+  punjabiSpeechUnavailable: "ਤੁਸੀਂ ਪੰਜਾਬੀ ਵਿੱਚ ਬੋਲ ਸਕਦੇ ਹੋ ਅਤੇ ਕਿੱਧਰ ਤੁਹਾਡੀ ਰਸਤੇ ਦੀ ਬੇਨਤੀ ਸਮਝ ਸਕਦਾ ਹੈ। ਇਹ ਡਿਵਾਈਸ ਪੰਜਾਬੀ ਜਵਾਬ ਬੋਲ ਕੇ ਨਹੀਂ ਸੁਣਾ ਸਕਦਾ।"
 });
 Object.assign(flowCopy.pa.roman, {
   placeNotRecognized: "Thaan samajh nahin aayi",
@@ -309,7 +312,7 @@ Object.assign(flowCopy.pa.roman, {
 
 const onboardingCopy = {
   en: {
-    welcomeEyebrow: "WELCOME TO KIDHR", welcomeTitle: "Tell us where. We’ll find the way.", languageDescription: "Choose the language kidhr should listen and reply in.", continue: "Continue",
+    welcomeEyebrow: "WELCOME TO KIDHR", welcomeTitle: "Tell us where. We’ll find the way.", languageDescription: "Choose separate languages for spoken responses and app text.", continue: "Continue",
     choiceTitle: "How would you like to learn kidhr?", choiceDescription: "Follow a guided voice example, read quick instructions, or plan a route now.", takeTour: "Walk me through an example", readInstructions: "Read quick instructions", planRoute: "Plan a route instead", changeLanguage: "Change language",
     guideEyebrow: "QUICK GUIDE", guideTitle: "How kidhr finds your route", guideDescription: "Learn the steps from a familiar place name to directions you can review.",
     searchTitle: "Start with your voice", searchCopy: "Say only a destination, like ‘Darbar Sahib,’ to start from your current location. Or name both ends, like ‘Railway Station to Darbar Sahib.’ Review what kidhr understood before continuing.",
@@ -321,7 +324,7 @@ const onboardingCopy = {
   },
   hi: {
     native: {
-      welcomeEyebrow: "किद्धर में आपका स्वागत है", welcomeTitle: "आप जगह बताइए। रास्ता हम ढूँढेंगे।", languageDescription: "चुनें कि किद्धर किस भाषा में सुने और जवाब दे।", continue: "आगे बढ़ें",
+      welcomeEyebrow: "किद्धर में आपका स्वागत है", welcomeTitle: "आप जगह बताइए। रास्ता हम ढूँढेंगे।", languageDescription: "बोले जाने वाले जवाबों और ऐप के पाठ के लिए अलग-अलग भाषाएँ चुनें।", continue: "आगे बढ़ें",
       choiceTitle: "आप किद्धर को कैसे समझना चाहेंगे?", choiceDescription: "आवाज़ वाले उदाहरण के साथ सीखें, छोटे निर्देश पढ़ें, या सीधे रास्ता खोजें।", takeTour: "उदाहरण के साथ सीखें", readInstructions: "छोटे निर्देश पढ़ें", planRoute: "सीधे रास्ता खोजें", changeLanguage: "भाषा बदलें",
       guideEyebrow: "छोटे निर्देश", guideTitle: "किद्धर आपका रास्ता कैसे खोजता है", guideDescription: "जानी-पहचानी जगह का नाम देने से लेकर निर्देश देखने तक के चरण जानें।",
       searchTitle: "बोलकर शुरुआत करें", searchCopy: "सिर्फ़ मंज़िल का नाम बोलें, जैसे ‘दरबार साहिब’, तो किद्धर शुरुआत के लिए आपकी मौजूदा लोकेशन लेगा। या दोनों जगह बोलें: ‘Railway Station to Darbar Sahib।’ आगे बढ़ने से पहले समझे गए शब्द जाँचें।",
@@ -332,7 +335,7 @@ const onboardingCopy = {
       walkthroughHomeTitle: "बोलकर शुरुआत करें", walkthroughHomeCopy: "सिर्फ़ मंज़िल बोलें, जैसे ‘दरबार साहिब’, तो शुरुआत आपकी मौजूदा लोकेशन से होगी। या दोनों जगह बोलें: ‘Railway Station to Darbar Sahib।’", walkthroughTypedCopy: "अनुरोध बॉक्स में सिर्फ़ मंज़िल या दोनों जगह लिखें। पुष्टि के बाद एक मंज़िल के लिए मौजूदा लोकेशन इस्तेमाल होगी।", walkthroughVoiceTitle: "जाँचें और यात्रा का तरीका चुनें", walkthroughVoiceCopy: "लिखे हुए शब्द और मिली जगहें जाँचें, यात्रा का तरीका चुनें, फिर पुष्टि करें।", walkthroughVoiceSingleCopy: "आपने एक जगह बताई है, इसलिए किद्धर उसे मंज़िल मानेगा। यात्रा का तरीका चुनकर पुष्टि करें; फिर किद्धर शुरुआत के लिए आपकी लोकेशन माँगेगा।", walkthroughVoicePairCopy: "किद्धर ने शुरुआत और मंज़िल दोनों समझी हैं। दोनों जाँचें, यात्रा का तरीका चुनें और पुष्टि करें।", walkthroughRouteTitle: "अपना रास्ता देखें", walkthroughRouteCopy: "नक्शा और निर्देश देखें। तैयार होने पर जानकारी पूरी करें।"
     },
     roman: {
-      welcomeEyebrow: "Kidhr mein aapka swagat hai", welcomeTitle: "Aap jagah batayein. Raasta hum dhoondhenge.", languageDescription: "Chunein ki Kidhr kis bhasha mein sune aur jawab de.", continue: "Aage badhein",
+      welcomeEyebrow: "Kidhr mein aapka swagat hai", welcomeTitle: "Aap jagah batayein. Raasta hum dhoondhenge.", languageDescription: "Bole jaane wale jawaab aur app text ke liye alag bhashayein chunein.", continue: "Aage badhein",
       choiceTitle: "Aap Kidhr ko kaise samajhna chahenge?", choiceDescription: "Awaaz wali misaal ke saath seekhein, chhote nirdesh padhein, ya seedha raasta dhoondhein.", takeTour: "Misaal ke saath seekhein", readInstructions: "Chhote nirdesh padhein", planRoute: "Seedha raasta dhoondhein", changeLanguage: "Bhasha badlein",
       guideEyebrow: "Chhote nirdesh", guideTitle: "Kidhr aapka raasta kaise dhoondhta hai", guideDescription: "Jaani-pehchaani jagah ka naam dene se lekar nirdesh dekhne tak ke kadam jaaniye.",
       searchTitle: "Awaaz se shuru karein", searchCopy: "Sirf manzil bolein, jaise ‘Darbar Sahib’, to shuruaat aapki current location se hogi. Ya dono jagah bolein: ‘Railway Station to Darbar Sahib.’ Aage badhne se pehle samjhe gaye shabd dekhein.",
@@ -345,7 +348,7 @@ const onboardingCopy = {
   },
   pa: {
     native: {
-      welcomeEyebrow: "ਕਿੱਧਰ ਵਿੱਚ ਤੁਹਾਡਾ ਸੁਆਗਤ ਹੈ", welcomeTitle: "ਤੁਸੀਂ ਥਾਂ ਦੱਸੋ। ਰਸਤਾ ਅਸੀਂ ਲੱਭਾਂਗੇ।", languageDescription: "ਚੁਣੋ ਕਿ ਕਿੱਧਰ ਕਿਹੜੀ ਭਾਸ਼ਾ ਵਿੱਚ ਸੁਣੇ ਅਤੇ ਜਵਾਬ ਦੇਵੇ।", continue: "ਅੱਗੇ ਜਾਓ",
+      welcomeEyebrow: "ਕਿੱਧਰ ਵਿੱਚ ਤੁਹਾਡਾ ਸੁਆਗਤ ਹੈ", welcomeTitle: "ਤੁਸੀਂ ਥਾਂ ਦੱਸੋ। ਰਸਤਾ ਅਸੀਂ ਲੱਭਾਂਗੇ।", languageDescription: "ਬੋਲੇ ਜਵਾਬਾਂ ਅਤੇ ਐਪ ਦੇ ਲਿਖਤ ਲਈ ਵੱਖ-ਵੱਖ ਭਾਸ਼ਾਵਾਂ ਚੁਣੋ।", continue: "ਅੱਗੇ ਜਾਓ",
       choiceTitle: "ਤੁਸੀਂ ਕਿੱਧਰ ਬਾਰੇ ਕਿਵੇਂ ਜਾਣਨਾ ਚਾਹੋਗੇ?", choiceDescription: "ਆਵਾਜ਼ ਵਾਲੀ ਉਦਾਹਰਨ ਨਾਲ ਸਿੱਖੋ, ਛੋਟੇ ਨਿਰਦੇਸ਼ ਪੜ੍ਹੋ, ਜਾਂ ਸਿੱਧਾ ਰਸਤਾ ਲੱਭੋ।", takeTour: "ਉਦਾਹਰਨ ਨਾਲ ਸਿੱਖੋ", readInstructions: "ਛੋਟੇ ਨਿਰਦੇਸ਼ ਪੜ੍ਹੋ", planRoute: "ਸਿੱਧਾ ਰਸਤਾ ਲੱਭੋ", changeLanguage: "ਭਾਸ਼ਾ ਬਦਲੋ",
       guideEyebrow: "ਛੋਟੇ ਨਿਰਦੇਸ਼", guideTitle: "ਕਿੱਧਰ ਤੁਹਾਡਾ ਰਸਤਾ ਕਿਵੇਂ ਲੱਭਦਾ ਹੈ", guideDescription: "ਜਾਣੀ-ਪਛਾਣੀ ਥਾਂ ਦਾ ਨਾਂ ਦੱਸਣ ਤੋਂ ਲੈ ਕੇ ਨਿਰਦੇਸ਼ ਵੇਖਣ ਤੱਕ ਦੇ ਕਦਮ ਜਾਣੋ।",
       searchTitle: "ਆਵਾਜ਼ ਨਾਲ ਸ਼ੁਰੂ ਕਰੋ", searchCopy: "ਸਿਰਫ਼ ਮੰਜ਼ਿਲ ਦਾ ਨਾਂ ਬੋਲੋ, ਜਿਵੇਂ ‘Darbar Sahib’, ਤਾਂ ਸ਼ੁਰੂਆਤ ਤੁਹਾਡੀ ਮੌਜੂਦਾ ਲੋਕੇਸ਼ਨ ਤੋਂ ਹੋਵੇਗੀ। ਜਾਂ ਦੋਵੇਂ ਥਾਵਾਂ ਬੋਲੋ: ‘Railway Station to Darbar Sahib।’ ਅੱਗੇ ਵਧਣ ਤੋਂ ਪਹਿਲਾਂ ਸਮਝੇ ਸ਼ਬਦ ਜਾਂਚੋ।",
@@ -356,7 +359,7 @@ const onboardingCopy = {
       walkthroughHomeTitle: "ਆਵਾਜ਼ ਨਾਲ ਸ਼ੁਰੂ ਕਰੋ", walkthroughHomeCopy: "ਸਿਰਫ਼ ਮੰਜ਼ਿਲ ਬੋਲੋ, ਜਿਵੇਂ ‘Darbar Sahib’, ਤਾਂ ਸ਼ੁਰੂਆਤ ਤੁਹਾਡੀ ਮੌਜੂਦਾ ਲੋਕੇਸ਼ਨ ਤੋਂ ਹੋਵੇਗੀ। ਜਾਂ ਦੋਵੇਂ ਥਾਵਾਂ ਬੋਲੋ: ‘Railway Station to Darbar Sahib।’", walkthroughTypedCopy: "ਬੇਨਤੀ ਵਾਲੇ ਖਾਨੇ ਵਿੱਚ ਸਿਰਫ਼ ਮੰਜ਼ਿਲ ਜਾਂ ਦੋਵੇਂ ਥਾਵਾਂ ਲਿਖੋ। ਪੁਸ਼ਟੀ ਤੋਂ ਬਾਅਦ ਇੱਕ ਮੰਜ਼ਿਲ ਲਈ ਮੌਜੂਦਾ ਲੋਕੇਸ਼ਨ ਵਰਤੀ ਜਾਵੇਗੀ।", walkthroughVoiceTitle: "ਜਾਂਚੋ ਅਤੇ ਸਫ਼ਰ ਦਾ ਢੰਗ ਚੁਣੋ", walkthroughVoiceCopy: "ਲਿਖੇ ਸ਼ਬਦ ਅਤੇ ਮਿਲੀਆਂ ਥਾਵਾਂ ਵੇਖੋ, ਸਫ਼ਰ ਦਾ ਢੰਗ ਚੁਣੋ, ਫਿਰ ਪੁਸ਼ਟੀ ਕਰੋ।", walkthroughVoiceSingleCopy: "ਤੁਸੀਂ ਇੱਕ ਥਾਂ ਦੱਸੀ ਹੈ, ਇਸ ਲਈ ਕਿੱਧਰ ਇਸਨੂੰ ਮੰਜ਼ਿਲ ਮੰਨੇਗਾ। ਸਫ਼ਰ ਦਾ ਢੰਗ ਚੁਣ ਕੇ ਪੁਸ਼ਟੀ ਕਰੋ; ਫਿਰ ਕਿੱਧਰ ਸ਼ੁਰੂਆਤ ਲਈ ਤੁਹਾਡੀ ਲੋਕੇਸ਼ਨ ਮੰਗੇਗਾ।", walkthroughVoicePairCopy: "ਕਿੱਧਰ ਨੇ ਸ਼ੁਰੂਆਤ ਅਤੇ ਮੰਜ਼ਿਲ ਦੋਵੇਂ ਸਮਝੀਆਂ ਹਨ। ਦੋਵੇਂ ਜਾਂਚੋ, ਸਫ਼ਰ ਦਾ ਢੰਗ ਚੁਣੋ ਅਤੇ ਪੁਸ਼ਟੀ ਕਰੋ।", walkthroughRouteTitle: "ਆਪਣਾ ਰਸਤਾ ਵੇਖੋ", walkthroughRouteCopy: "ਨਕਸ਼ਾ ਅਤੇ ਨਿਰਦੇਸ਼ ਵੇਖੋ। ਤਿਆਰ ਹੋਣ 'ਤੇ ਜਾਣਕਾਰੀ ਪੂਰੀ ਕਰੋ।"
     },
     roman: {
-      welcomeEyebrow: "Kidhr vich tuhada swagat hai", welcomeTitle: "Tusi thaan dasso. Raah asi labhange.", languageDescription: "Chuno ki Kidhr kehri bhasha vich sune ate jawab deve.", continue: "Agge jao",
+      welcomeEyebrow: "Kidhr vich tuhada swagat hai", welcomeTitle: "Tusi thaan dasso. Raah asi labhange.", languageDescription: "Bole jawab ate app de likhat layi vakh-vakh bhashavan chuno.", continue: "Agge jao",
       choiceTitle: "Tusi Kidhr bare kiven jaan-na chahoge?", choiceDescription: "Awaaz vali misaal naal sikho, chhote nirdesh parho, jaan sidha raah labho.", takeTour: "Misaal naal sikho", readInstructions: "Chhote nirdesh parho", planRoute: "Sidha raah labho", changeLanguage: "Bhasha badlo",
       guideEyebrow: "Chhote nirdesh", guideTitle: "Kidhr tuhada raah kiven labhda hai", guideDescription: "Jaani-pachhaani thaan da naa dassan ton lai ke nirdesh vekhan tak de kadam jaano.",
       searchTitle: "Awaaz naal shuru karo", searchCopy: "Sirf manzil bolein, jaise ‘Darbar Sahib’, to shuruaat aapki current location se hogi. Ya dono jagah bolein: ‘Railway Station to Darbar Sahib.’ Aage badhne se pehle samjhe gaye shabd dekhein.",
@@ -369,19 +372,34 @@ const onboardingCopy = {
   }
 };
 
-function flowText(key, values = {}) {
-  const selected = state.lang === "en" ? flowCopy.en : flowCopy[state.lang][state.script];
+Object.assign(onboardingCopy.en, {
+  walkthroughTryIt: "You’re ready. Try a route of your own below."
+});
+Object.assign(onboardingCopy.hi.native, {
+  walkthroughTryIt: "अब आपकी बारी: नीचे अपना रास्ता खोजें।"
+});
+Object.assign(onboardingCopy.pa.native, {
+  walkthroughTryIt: "ਹੁਣ ਤੁਹਾਡੀ ਵਾਰੀ: ਹੇਠਾਂ ਆਪਣਾ ਰਸਤਾ ਲੱਭੋ।"
+});
+
+function flowText(key, values = {}, language = state.textLang) {
+  const selected = language === "en" ? flowCopy.en : flowCopy[language]?.native || flowCopy.en;
   const value = selected[key] ?? flowCopy.en[key];
   return typeof value === "function" ? value(values) : value;
 }
 
-function preferredSpeechLanguage() {
-  return state.lang === "pa" ? "pa-IN" : state.lang === "hi" ? "hi-IN" : "en-IN";
+function preferredSpeechLanguage(language = state.speechLang) {
+  return language === "pa" ? "pa-IN" : language === "hi" ? "hi-IN" : "en-IN";
 }
 
+const supportedLanguages = new Set(["en", "hi", "pa"]);
+const legacyLanguage = localStorage.getItem("kidhr-lang");
+const initialTextLanguage = localStorage.getItem("kidhr-text-lang") || legacyLanguage || "en";
+const initialSpeechLanguage = localStorage.getItem("kidhr-speech-lang") || legacyLanguage || "en";
+
 const state = {
-  lang: localStorage.getItem("kidhr-lang") || "en",
-  script: localStorage.getItem("kidhr-script") || "roman",
+  textLang: supportedLanguages.has(initialTextLanguage) ? initialTextLanguage : "en",
+  speechLang: supportedLanguages.has(initialSpeechLanguage) ? initialSpeechLanguage : "en",
   welcomeStage: "language",
   guideReturnFocus: null,
   walkthroughActive: false,
@@ -393,6 +411,7 @@ const state = {
   routeAvailable: false,
   routePreviewConfirmed: false,
   routeRequestId: 0,
+  routeLoadId: 0,
   originQuery: "",
   destinationQuery: "",
   originContext: "",
@@ -407,6 +426,8 @@ const state = {
   activeRouteSteps: [],
   navigationSteps: [],
   routeInstructionLanguage: "en-US",
+  spokenRouteLanguage: "en-US",
+  spokenRouteAvailable: false,
   geocodeCache: new Map(),
   lastGeocodeAt: 0,
   unrecognizedEndpoint: null,
@@ -427,16 +448,190 @@ localStorage.setItem("kidhr-user", state.deviceUser);
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const escapeHtml = value => String(value).replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
+const localizedTextNodes = new WeakMap();
+const localizedAttributes = new WeakMap();
+
+function sourceForLocalizedText(value) {
+  for (const language of ["hi", "pa"]) {
+    for (const [source, translation] of Object.entries(window.KIDHR_LOCALES?.[language] || {})) {
+      if (translation === value) return source;
+    }
+  }
+  for (const key of Object.keys(flowCopy.en)) {
+    if (flowCopy.hi?.native?.[key] === value || flowCopy.pa?.native?.[key] === value) {
+      const english = flowCopy.en[key];
+      if (typeof english === "string") return english;
+    }
+  }
+  for (const [key, english] of Object.entries(copy.en)) {
+    if (copy.hi[key] === value || copy.pa[key] === value) return english;
+  }
+  return value;
+}
+
+function translateUiText(source, language = state.textLang) {
+  const canonical = sourceForLocalizedText(source);
+  if (language === "en") return canonical;
+  const direct = window.KIDHR_LOCALES?.[language]?.[canonical];
+  if (direct) return direct;
+  for (const key of Object.keys(flowCopy.en)) {
+    if (flowCopy.en[key] === canonical) return flowText(key, {}, language);
+  }
+  for (const [key, english] of Object.entries(copy.en)) {
+    if (english === canonical) return copy[language]?.[key] || canonical;
+  }
+  const dynamic = translateDynamicUiText(canonical, language);
+  if (dynamic) return dynamic;
+  return canonical;
+}
+
+function translateDynamicUiText(source, language) {
+  const hi = language === "hi";
+  const match = source.match(/^(.+) to (.+)$/);
+  if (match) return hi ? `${match[1]} से ${match[2]} तक` : `${match[1]} ਤੋਂ ${match[2]} ਤੱਕ`;
+  const catalogCount = source.match(/^(\d+) of (\d+) prominent places$/);
+  if (catalogCount) return hi ? `${catalogCount[1]} में से ${catalogCount[2]} प्रमुख जगहें` : `${catalogCount[1]} ਵਿੱਚੋਂ ${catalogCount[2]} ਮੁੱਖ ਥਾਵਾਂ`;
+  const allPlaces = source.match(/^(\d+) prominent places$/);
+  if (allPlaces) return hi ? `${allPlaces[1]} प्रमुख जगहें` : `${allPlaces[1]} ਮੁੱਖ ਥਾਵਾਂ`;
+  const memoryCount = source.match(/^(\d+) places remembered$/);
+  if (memoryCount) return hi ? `${memoryCount[1]} जगहें याद रखी गईं` : `${memoryCount[1]} ਥਾਵਾਂ ਯਾਦ ਰੱਖੀਆਂ`;
+  const claimCount = source.match(/^(\d+) routes? to check$/);
+  if (claimCount) return hi ? `${claimCount[1]} रास्तों की जाँच करें` : `${claimCount[1]} ਰਸਤਿਆਂ ਦੀ ਜਾਂਚ ਕਰੋ`;
+  const selectedStart = source.match(/^Start selected: (.+)\. Choose a destination to plan both places\.$/);
+  if (selectedStart) return hi ? `${selectedStart[1]} से शुरुआत चुनी। दोनों जगहों का रास्ता बनाने के लिए मंज़िल चुनें।` : `${selectedStart[1]} ਤੋਂ ਸ਼ੁਰੂਆਤ ਚੁਣੀ। ਦੋਵੇਂ ਥਾਵਾਂ ਦਾ ਰਸਤਾ ਬਣਾਉਣ ਲਈ ਮੰਜ਼ਿਲ ਚੁਣੋ।`;
+  const startSelected = source.match(/^Start (.+) selected$/);
+  if (startSelected) return hi ? `${startSelected[1]} से शुरुआत चुनी` : `${startSelected[1]} ਤੋਂ ਸ਼ੁਰੂਆਤ ਚੁਣੀ`;
+  const setStart = source.match(/^Set (.+) as start$/);
+  if (setStart) return hi ? `${setStart[1]} को शुरुआत बनाएँ` : `${setStart[1]} ਨੂੰ ਸ਼ੁਰੂਆਤ ਬਣਾਓ`;
+  const useDestination = source.match(/^Use (.+) as destination$/);
+  if (useDestination) return hi ? `${useDestination[1]} को मंज़िल बनाएँ` : `${useDestination[1]} ਨੂੰ ਮੰਜ਼ਿਲ ਬਣਾਓ`;
+  const confirmPlace = source.match(/^Confirm (.+) for the full request$/);
+  if (confirmPlace) return hi ? `पूरे अनुरोध के लिए ${confirmPlace[1]} की पुष्टि करें` : `ਪੂਰੀ ਬੇਨਤੀ ਲਈ ${confirmPlace[1]} ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ`;
+  const stairCount = source.match(/^This mapped route includes (\d+) stair segments?\. No accessible alternative has been returned\.$/);
+  if (stairCount) return hi ? `इस नक्शे वाले रास्ते में सीढ़ियों के ${stairCount[1]} खंड हैं। कोई सुलभ विकल्प नहीं मिला।` : `ਇਸ ਨਕਸ਼ੇ ਵਾਲੇ ਰਸਤੇ ਵਿੱਚ ਪੌੜੀਆਂ ਦੇ ${stairCount[1]} ਹਿੱਸੇ ਹਨ। ਕੋਈ ਪਹੁੰਚਯੋਗ ਹੋਰ ਰਸਤਾ ਨਹੀਂ ਮਿਲਿਆ।`;
+  const routeCheck = source.match(/^Checking mapped (.+) routes before enabling route actions\.$/);
+  if (routeCheck) return hi ? `रास्ते के विकल्प खोलने से पहले नक्शे पर ${routeCheck[1]} रास्तों की जाँच हो रही है।` : `ਰਸਤੇ ਦੇ ਵਿਕਲਪ ਚਾਲੂ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਨਕਸ਼ੇ ਉੱਤੇ ${routeCheck[1]} ਰਸਤਿਆਂ ਦੀ ਜਾਂਚ ਹੋ ਰਹੀ ਹੈ।`;
+  const routeName = source.match(/^◌ (.+) route$/);
+  if (routeName) return hi ? `◌ ${routeName[1]} का रास्ता` : `◌ ${routeName[1]} ਰਸਤਾ`;
+  return "";
+}
+
+function formatRouteTitle(origin, destination, language = state.textLang) {
+  if (language === "hi") return `${origin} से ${destination} तक`;
+  if (language === "pa") return `${origin} ਤੋਂ ${destination} ਤੱਕ`;
+  return `${origin} to ${destination}`;
+}
+
+function formatRouteMode(mode, language = state.textLang) {
+  return `${localizedTravelModeText(mode, "routeName", language)} ${translateUiText("route", language)}`;
+}
+
+function formatRouteDuration(minutes, language = state.textLang) {
+  const value = Math.max(1, Math.round(minutes));
+  if (language === "hi") return `${value} मिनट`;
+  if (language === "pa") return `${value} ਮਿੰਟ`;
+  return `${value} min`;
+}
+
+function formatRouteDistance(kilometers, language = state.textLang) {
+  const value = Number(kilometers).toFixed(1);
+  if (language === "hi") return `${value} किमी`;
+  if (language === "pa") return `${value} ਕਿ.ਮੀ.`;
+  return `${value} km`;
+}
+
+function formatRouteDescription(mode, contexts = "", language = state.textLang) {
+  const travel = localizedTravelModeText(mode, "routeName", language);
+  if (language === "hi") {
+    return contexts
+      ? `नक्शे की पहचान वाली जगहों तक ${travel} रास्ता। अनुरोध का संदर्भ: ${contexts}।`
+      : `OpenStreetMap की सड़कों और रास्तों से ${travel} मार्ग और मोड़ के निर्देश।`;
+  }
+  if (language === "pa") {
+    return contexts
+      ? `ਨਕਸ਼ੇ ਦੀਆਂ ਪਛਾਣ ਵਾਲੀਆਂ ਥਾਵਾਂ ਤੱਕ ${travel} ਰਸਤਾ। ਬੇਨਤੀ ਦਾ ਸੰਦਰਭ: ${contexts}।`
+      : `OpenStreetMap ਦੀਆਂ ਸੜਕਾਂ ਅਤੇ ਰਾਹਾਂ ਤੋਂ ${travel} ਰਸਤਾ ਅਤੇ ਮੋੜਾਂ ਦੇ ਨਿਰਦੇਸ਼।`;
+  }
+  return contexts
+    ? `Mapped ${travel.toLowerCase()} route to the landmark anchors. Request context: ${contexts}.`
+    : `${travel} route and turn instructions from mapped OpenStreetMap roads and paths.`;
+}
+
+function shouldSkipLocalization(node) {
+  const element = node?.nodeType === Node.ELEMENT_NODE ? node : node?.parentElement;
+  return Boolean(element?.closest(".map, .map-attribution, [data-provider-text], [data-user-content]"));
+}
+
+function localizeAppText(root = document.body) {
+  if (!root || !window.KIDHR_LOCALES) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+    if (shouldSkipLocalization(node)) continue;
+    const previous = localizedTextNodes.get(node);
+    const current = node.nodeValue;
+    const source = previous && current === previous.rendered ? previous.source : sourceForLocalizedText(current.trim());
+    const trimmed = source.trim();
+    if (!trimmed) continue;
+    const leading = source.match(/^\s*/)?.[0] || "";
+    const trailing = source.match(/\s*$/)?.[0] || "";
+    const translated = `${leading}${translateUiText(trimmed)}${trailing}`;
+    if (node.nodeValue !== translated) node.nodeValue = translated;
+    localizedTextNodes.set(node, { source, rendered: translated });
+  }
+  const elements = root.nodeType === Node.ELEMENT_NODE ? [root, ...root.querySelectorAll("*")] : [...root.querySelectorAll("*")];
+  for (const element of elements) {
+    if (shouldSkipLocalization(element)) continue;
+    for (const attribute of ["aria-label", "aria-description", "placeholder", "title", "alt", "content"]) {
+      if (!element.hasAttribute(attribute)) continue;
+      const current = element.getAttribute(attribute);
+      const previous = localizedAttributes.get(element)?.[attribute];
+      const source = previous && current === previous.rendered ? previous.source : sourceForLocalizedText(current);
+      const translated = translateUiText(source);
+      if (current !== translated) element.setAttribute(attribute, translated);
+      const saved = localizedAttributes.get(element) || {};
+      saved[attribute] = { source, rendered: translated };
+      localizedAttributes.set(element, saved);
+    }
+  }
+}
+
+function watchLocalizedContent() {
+  const observer = new MutationObserver(records => {
+    for (const record of records) {
+      if (record.type === "childList") {
+        record.addedNodes.forEach(node => {
+          if (node.nodeType === Node.TEXT_NODE) {
+            if (shouldSkipLocalization(node)) return;
+            const rawSource = node.nodeValue;
+            const source = sourceForLocalizedText(rawSource.trim());
+            const translated = `${rawSource.match(/^\s*/)?.[0] || ""}${translateUiText(source)}${rawSource.match(/\s*$/)?.[0] || ""}`;
+            if (rawSource !== translated) node.nodeValue = translated;
+            localizedTextNodes.set(node, { source: rawSource, rendered: translated });
+          } else if (node.nodeType === Node.ELEMENT_NODE && !shouldSkipLocalization(node)) localizeAppText(node);
+        });
+      } else if (record.type === "attributes") localizeAppText(record.target);
+      else if (record.type === "characterData") localizeAppText(record.target.parentElement);
+    }
+  });
+  observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["aria-label", "aria-description", "placeholder", "title", "alt", "content"] });
+}
 
 function currentOnboardingCopy() {
-  if (state.lang === "en") return onboardingCopy.en;
-  return onboardingCopy[state.lang]?.[state.script] || onboardingCopy[state.lang]?.roman || onboardingCopy.en;
+  if (state.textLang === "en") return onboardingCopy.en;
+  return onboardingCopy[state.textLang]?.native || onboardingCopy.en;
+}
+
+function welcomeTitleForSpeechLanguage() {
+  return state.speechLang === "en"
+    ? onboardingCopy.en.welcomeTitle
+    : onboardingCopy[state.speechLang]?.roman?.welcomeTitle || onboardingCopy.en.welcomeTitle;
 }
 
 function updateOnboardingCopy() {
   const copy = currentOnboardingCopy();
   $("#welcome-eyebrow").textContent = copy.welcomeEyebrow;
-  $("#welcome-title").textContent = state.welcomeStage === "language" ? copy.welcomeTitle : copy.choiceTitle;
+  $("#welcome-title").textContent = state.welcomeStage === "language" ? welcomeTitleForSpeechLanguage() : copy.choiceTitle;
   $("#welcome-description").textContent = state.welcomeStage === "language" ? copy.languageDescription : copy.choiceDescription;
   $("#begin-btn").textContent = copy.continue;
   $("#welcome-tour-button").textContent = copy.takeTour;
@@ -471,6 +666,7 @@ function updateOnboardingCopy() {
   $("#walkthrough-exit").textContent = copy.walkthroughExit;
   $("#walkthrough-finish").textContent = copy.walkthroughFinish;
   $("#walkthrough-coach").setAttribute("aria-label", copy.walkthroughAriaLabel);
+  $("#walkthrough-completion-copy").textContent = copy.walkthroughTryIt;
   if (state.walkthroughActive) renderWalkthrough($(".view.active")?.dataset.screen || "home");
 }
 
@@ -479,7 +675,7 @@ function setWelcomeStage(stage) {
   $("#welcome-language-step").hidden = stage !== "language";
   $("#welcome-choice-step").hidden = stage !== "choice";
   updateOnboardingCopy();
-  (stage === "language" ? $('[data-welcome-lang].selected') : $("#welcome-tour-button"))?.focus();
+  (stage === "language" ? $("#welcome-speech-language") : $("#welcome-tour-button"))?.focus();
 }
 
 function openProductTour(returnFocus = $("#find-input")) {
@@ -498,9 +694,10 @@ function closeProductTour({ restoreFocus = true } = {}) {
 
 function finishFirstRun() {
   $("#welcome").hidden = true;
+  $(".app-shell").hidden = false;
   $(".app-shell").inert = false;
   localStorage.setItem("kidhr-welcomed", "yes");
-  updateLanguage(false);
+  updateTextLanguage(false);
 }
 
 function renderWalkthrough(viewName) {
@@ -534,9 +731,19 @@ function renderWalkthrough(viewName) {
   coach.hidden = false;
 }
 
-function endGuidedWalkthrough({ restoreFocus = true } = {}) {
+function endGuidedWalkthrough({ restoreFocus = true, completed = false } = {}) {
   state.walkthroughActive = false;
   $("#walkthrough-coach").hidden = true;
+  if (completed) {
+    const input = $("#find-input");
+    input.value = "";
+    setFieldError(input, $("#find-error"));
+    parseRequest("", { announce: false, navigate: false });
+    showView("home");
+    $("#walkthrough-completion").hidden = false;
+    requestAnimationFrame(() => input.focus());
+    return;
+  }
   if (restoreFocus) {
     const activeView = $(".view.active")?.dataset.screen;
     const target = activeView === "home" ? $("#home-mic") : activeView === "voice" ? $("#confirm-route") : activeView === "places" ? $("#places-search") : $("#route-title");
@@ -586,6 +793,21 @@ function clearToast() {
   element.classList.remove("show");
 }
 
+function showSpeechUnavailable() {
+  const message = state.speechLang === "pa" ? "punjabiSpeechUnavailable" : "speechUnavailable";
+  $("#speech-unavailable-message").textContent = flowText(message);
+  $("#speech-unavailable-dismiss").textContent = flowText("speechDismiss");
+  $("#speech-unavailable").hidden = false;
+}
+
+function hideSpeechUnavailable() {
+  $("#speech-unavailable").hidden = true;
+}
+
+function updateSpeechUnavailableCopy() {
+  if (!$("#speech-unavailable").hidden) showSpeechUnavailable();
+}
+
 function setFieldError(input, error, message = "") {
   input.setAttribute("aria-invalid", String(Boolean(message)));
   error.textContent = message;
@@ -595,13 +817,14 @@ function setFieldError(input, error, message = "") {
 function setRouteActions({ canStart = false, canShare = false, reason = "" } = {}) {
   $("#start-navigation").disabled = !canStart;
   $("#share-route").disabled = !canShare;
-  $("#route-action-help").textContent = reason || (canStart
+  const message = reason || (canStart
     ? "Route steps and sharing are available."
     : canShare ? "The mapped route can be shared, but route steps are unavailable." : "A mapped route must load before these actions are available.");
+  $("#route-action-help").textContent = translateUiText(message);
 }
 
 function updateTravelModeControl() {
-  const uiCopy = state.lang === "en" ? travelModeUiCopy.en : travelModeUiCopy[state.lang][state.script];
+  const uiCopy = state.textLang === "en" ? travelModeUiCopy.en : travelModeUiCopy[state.textLang].native;
   const routeSelect = $("#travel-mode-select");
   routeSelect.value = state.travelMode;
   routeSelect.disabled = state.routePreviewConfirmed || state.navigationStatus === "active";
@@ -621,29 +844,204 @@ function renderRoutePreview() {
   $("#route-content").hidden = !confirmed;
 }
 
-function speak(message, language = preferredSpeechLanguage(), onError, onEnd) {
+let speechRequestSequence = 0;
+let activeSpokenAudio = null;
+let activeSpokenAudioUrl = null;
+let activeSpokenAudioSource = null;
+let activeSpokenRequestController = null;
+let speechAudioContext = null;
+
+function clearActiveSpokenAudio() {
+  if (activeSpokenRequestController) {
+    activeSpokenRequestController.abort();
+    activeSpokenRequestController = null;
+  }
+  if (activeSpokenAudio) {
+    activeSpokenAudio.pause();
+    activeSpokenAudio.removeAttribute("src");
+    activeSpokenAudio = null;
+  }
+  if (activeSpokenAudioSource) {
+    try { activeSpokenAudioSource.stop(); } catch (_) {}
+    activeSpokenAudioSource = null;
+  }
+  if (activeSpokenAudioUrl) {
+    URL.revokeObjectURL(activeSpokenAudioUrl);
+    activeSpokenAudioUrl = null;
+  }
+}
+
+function unlockSpeechPlayback() {
+  const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextConstructor) return;
+  try {
+    speechAudioContext ||= new AudioContextConstructor();
+    if (speechAudioContext.state === "suspended") speechAudioContext.resume().catch(() => {});
+  } catch (_) {}
+}
+
+function speakWithBrowser(spokenMessage, speechLanguage, speechLocale, onError, onStart, onEnd) {
   if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
     onError?.();
     return false;
   }
-  speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(message);
-  utterance.lang = language;
-  const voices = speechSynthesis.getVoices();
-  utterance.voice = voices.find(voice => voice.lang.toLocaleLowerCase() === language.toLocaleLowerCase())
-    || voices.find(voice => voice.lang.toLocaleLowerCase().startsWith(language.slice(0, 2).toLocaleLowerCase()))
-    || null;
-  utterance.onerror = event => {
-    if (event.error !== "canceled" && event.error !== "interrupted") onError?.();
+  const utterance = new SpeechSynthesisUtterance(spokenMessage);
+  utterance.lang = speechLocale;
+  let settled = false;
+  let voiceWaitTimeout;
+  const matchingVoice = () => {
+    const voices = speechSynthesis.getVoices();
+    return voices.find(voice => voice.lang.toLocaleLowerCase() === speechLocale.toLocaleLowerCase())
+      || voices.find(voice => voice.lang.toLocaleLowerCase().startsWith(speechLocale.slice(0, 2).toLocaleLowerCase()))
+      || null;
   };
-  utterance.onend = () => onEnd?.();
-  try {
-    speechSynthesis.speak(utterance);
-    return true;
-  } catch (_) {
+  const finishVoiceWait = () => {
+    speechSynthesis.removeEventListener("voiceschanged", handleVoicesChanged);
+    window.clearTimeout(voiceWaitTimeout);
+  };
+  const handleFailure = () => {
+    if (settled) return;
+    settled = true;
+    finishVoiceWait();
     onError?.();
-    return false;
+  };
+  const start = voice => {
+    if (settled) return;
+    settled = true;
+    finishVoiceWait();
+    utterance.voice = voice;
+    utterance.onerror = event => {
+      if (event.error !== "canceled" && event.error !== "interrupted") onError?.();
+    };
+    utterance.onstart = () => onStart?.();
+    utterance.onend = () => onEnd?.();
+    try {
+      speechSynthesis.speak(utterance);
+    } catch (_) {
+      onError?.();
+    }
+  };
+  const handleVoicesChanged = () => {
+    const voice = matchingVoice();
+    if (voice) start(voice);
+    else if (speechLanguage === "en" && speechSynthesis.getVoices().length) start(null);
+  };
+  const voice = matchingVoice();
+  if (voice || speechLanguage === "en" && speechSynthesis.getVoices().length) {
+    start(voice);
+    return true;
   }
+  speechSynthesis.addEventListener("voiceschanged", handleVoicesChanged);
+  voiceWaitTimeout = window.setTimeout(() => {
+    if (speechLanguage === "en" && speechSynthesis.getVoices().length) start(null);
+    else handleFailure();
+  }, 2500);
+  handleVoicesChanged();
+  return true;
+}
+
+function speak(message, { onError, onEnd } = {}) {
+  const speechLanguage = state.speechLang;
+  const speechLocale = preferredSpeechLanguage(speechLanguage);
+  const spokenMessage = translateUiText(String(message), speechLanguage);
+  const requestId = ++speechRequestSequence;
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  clearActiveSpokenAudio();
+
+  let browserFallbackStarted = false;
+  let speechFinished = false;
+  let timeoutId;
+  const finishSpeech = () => {
+    if (requestId !== speechRequestSequence || speechFinished) return;
+    speechFinished = true;
+    window.clearTimeout(timeoutId);
+    clearActiveSpokenAudio();
+    onEnd?.();
+  };
+  const reportSpeechUnavailable = () => {
+    showSpeechUnavailable();
+    onError?.();
+  };
+  const speechPlaybackStarted = () => {
+    window.clearTimeout(timeoutId);
+    hideSpeechUnavailable();
+  };
+  const useBrowserVoice = () => {
+    if (requestId !== speechRequestSequence || browserFallbackStarted || speechFinished) return;
+    window.clearTimeout(timeoutId);
+    browserFallbackStarted = true;
+    clearActiveSpokenAudio();
+    speakWithBrowser(spokenMessage, speechLanguage, speechLocale, reportSpeechUnavailable, hideSpeechUnavailable, finishSpeech);
+  };
+
+  if (speechLanguage === "pa") {
+    useBrowserVoice();
+    return true;
+  }
+
+  const requestController = new AbortController();
+  activeSpokenRequestController = requestController;
+  timeoutId = window.setTimeout(useBrowserVoice, 12000);
+  fetch("/api/speech", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text: spokenMessage, language: speechLanguage }),
+    signal: requestController.signal
+  }).then(response => {
+    if (!response.ok) throw new Error("Speech synthesis is unavailable");
+    return response.blob();
+  }).then(audioBlob => {
+    if (requestId !== speechRequestSequence || browserFallbackStarted || speechFinished) return;
+    if (!audioBlob.size) throw new Error("Speech synthesis returned no audio");
+    activeSpokenRequestController = null;
+    const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+    if (AudioContextConstructor) {
+      unlockSpeechPlayback();
+      audioBlob.arrayBuffer().then(data => speechAudioContext.decodeAudioData(data)).then(decodedAudio => {
+        if (requestId !== speechRequestSequence || browserFallbackStarted || speechFinished) return;
+        const startAudio = () => {
+          if (requestId !== speechRequestSequence || browserFallbackStarted || speechFinished) return;
+          if (speechAudioContext.state !== "running") {
+            useBrowserVoice();
+            return;
+          }
+          const source = speechAudioContext.createBufferSource();
+          source.buffer = decodedAudio;
+          source.connect(speechAudioContext.destination);
+          source.onended = () => {
+            finishSpeech();
+          };
+          activeSpokenAudioSource = source;
+          source.start();
+          speechPlaybackStarted();
+        };
+        if (speechAudioContext.state === "suspended") speechAudioContext.resume().then(startAudio).catch(useBrowserVoice);
+        else startAudio();
+      }).catch(() => playSpokenAudioElement(audioBlob, requestId, speechPlaybackStarted, useBrowserVoice, finishSpeech));
+      return;
+    }
+    return playSpokenAudioElement(audioBlob, requestId, speechPlaybackStarted, useBrowserVoice, finishSpeech);
+  }).catch(error => {
+    if (requestId !== speechRequestSequence || browserFallbackStarted || speechFinished) return;
+    console.warn("Speech endpoint request failed.", error);
+    window.clearTimeout(timeoutId);
+    useBrowserVoice();
+  });
+  return true;
+}
+
+function playSpokenAudioElement(audioBlob, requestId, onStart, onFailure, finishSpeech) {
+  if (requestId !== speechRequestSequence) return;
+  activeSpokenAudioUrl = URL.createObjectURL(audioBlob);
+  const audio = new Audio(activeSpokenAudioUrl);
+  activeSpokenAudio = audio;
+  audio.onended = finishSpeech;
+  audio.onerror = onFailure;
+  return audio.play().then(() => {
+    if (requestId === speechRequestSequence) onStart();
+  }).catch(() => {
+    if (requestId === speechRequestSequence) onFailure();
+  });
 }
 
 function showView(name, updateHash = true) {
@@ -676,10 +1074,10 @@ function showView(name, updateHash = true) {
 }
 
 function renderStaticData() {
-  $("#nearby-list").innerHTML = getHomePlaceEntries().map(({ place, index }) => `<button class="place-item" data-place-index="${index}"><span class="place-icon">${escapeHtml(place.icon || "⌖")}</span><span><strong>${escapeHtml(place.name)}</strong><small>${escapeHtml(place.category || "Prominent Amritsar place")}</small></span><span>›</span></button>`).join("");
+  $("#nearby-list").innerHTML = getHomePlaceEntries().map(({ place, index }) => `<button class="place-item" data-place-index="${index}"><span class="place-icon">${escapeHtml(place.icon || "⌖")}</span><span><strong>${escapeHtml(place.name)}</strong><small>${escapeHtml(translateUiText(place.category || "Prominent Amritsar place"))}</small></span><span>›</span></button>`).join("");
   $("#prompt-grid").innerHTML = prompts.map((prompt, index) => `<button class="prompt-chip${index >= 4 ? " extra-example" : ""}"${index >= 4 ? " hidden" : ""}>“${prompt}”</button>`).join("");
   renderMemory(memory);
-  $("#community-count").textContent = `${memory.length} places remembered`;
+  $("#community-count").textContent = translateUiText(`${memory.length} places remembered`);
 }
 
 function getHomePlaceEntries() {
@@ -691,15 +1089,15 @@ function getHomePlaceEntries() {
 
 function renderCatalogPlaceCard(place, index, nameCount) {
   const mapSource = place.osmId ? "OpenStreetMap map point" : (place.coordinateSource || "Curated map point");
-  const detail = [place.category, "Curated starter place", mapSource, nameCount > 1 ? (place.locationHint || `${place.lat.toFixed(4)}, ${place.lng.toFixed(4)}`) : ""]
+  const detail = [place.category ? translateUiText(place.category) : "", translateUiText("Curated starter place"), translateUiText(mapSource), nameCount > 1 ? (place.locationHint || `${place.lat.toFixed(4)}, ${place.lng.toFixed(4)}`) : ""]
     .filter(Boolean).map(escapeHtml).join(" · ");
   const sourceUrl = place.sourceUrl || (place.osmType && place.osmId ? `https://www.openstreetmap.org/${place.osmType}/${place.osmId}` : "");
-  const sourceLink = sourceUrl ? ` · <a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener">Place source</a>` : "";
+  const sourceLink = sourceUrl ? ` · <a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener">${escapeHtml(translateUiText("Place source"))}</a>` : "";
   const aliases = (place.alias || "").split("·").map(alias => alias.trim()).filter(Boolean).slice(0, 2);
   const selected = state.catalogStartPlace === place;
   const startLabel = selected ? `Start ${place.name} selected` : `Set ${place.name} as start`;
   const destinationLabel = `Use ${place.name} as destination`;
-  return `<article class="place-catalog-card" aria-labelledby="catalog-place-${index}"><div class="place-catalog-copy"><h2 id="catalog-place-${index}">${escapeHtml(place.name)}</h2><p>${detail}${sourceLink}</p>${aliases.length ? `<p class="place-catalog-alias">Also known as ${escapeHtml(aliases.join(" · "))}</p>` : ""}</div><div class="place-catalog-actions"><button class="btn secondary${selected ? " selected" : ""}" type="button" data-catalog-action="start" data-place-index="${index}" aria-label="${escapeHtml(startLabel)}" aria-pressed="${selected}">${selected ? "Start selected" : "Set as start"}</button><button class="btn primary" type="button" data-catalog-action="destination" data-place-index="${index}" aria-label="${escapeHtml(destinationLabel)}">Use as destination</button></div></article>`;
+  return `<article class="place-catalog-card" aria-labelledby="catalog-place-${index}"><div class="place-catalog-copy"><h2 id="catalog-place-${index}">${escapeHtml(place.name)}</h2><p>${detail}${sourceLink}</p>${aliases.length ? `<p class="place-catalog-alias">${escapeHtml(translateUiText("Also known as"))} ${escapeHtml(aliases.join(" · "))}</p>` : ""}</div><div class="place-catalog-actions"><button class="btn secondary${selected ? " selected" : ""}" type="button" data-catalog-action="start" data-place-index="${index}" aria-label="${escapeHtml(translateUiText(startLabel))}" aria-pressed="${selected}">${escapeHtml(translateUiText(selected ? "Start selected" : "Set as start"))}</button><button class="btn primary" type="button" data-catalog-action="destination" data-place-index="${index}" aria-label="${escapeHtml(translateUiText(destinationLabel))}">${escapeHtml(translateUiText("Use as destination"))}</button></div></article>`;
 }
 
 function renderPlaceCatalog() {
@@ -713,12 +1111,14 @@ function renderPlaceCatalog() {
     const searchable = normalizePlaceText(`${place.name} ${place.alias || ""} ${place.category || ""} ${place.locationHint || ""}`);
     return !query || searchable.includes(query);
   });
-  $("#places-count").textContent = matches.length === places.length
+  const countText = matches.length === places.length
     ? `${places.length.toLocaleString()} prominent places`
     : `${matches.length.toLocaleString()} of ${places.length.toLocaleString()} prominent places`;
-  $("#places-start-status").textContent = state.catalogStartPlace
+  $("#places-count").textContent = translateUiText(countText);
+  const startStatus = state.catalogStartPlace
     ? `Start selected: ${state.catalogStartPlace.name}. Choose a destination to plan both places.`
     : "Choose a destination to start from your current location, or set a start first for a from-to route.";
+  $("#places-start-status").textContent = translateUiText(startStatus);
   $("#clear-catalog-start").hidden = !state.catalogStartPlace;
   $("#places-empty").hidden = matches.length > 0;
   $("#places-list").innerHTML = matches.map(({ place, index }) => renderCatalogPlaceCard(place, index, nameCounts.get(normalizePlaceText(place.name)))).join("");
@@ -740,46 +1140,42 @@ function useCatalogPlace(place) {
 function renderMemory(items, unknownPhrase = "") {
   const grid = $("#memory-grid");
   if (items.length) {
-    grid.innerHTML = items.map(item => `<article class="memory-card"><span class="memory-type">PROTOTYPE MEMORY · ${item.type}</span><h2>${item.was}</h2><span>was / is known as</span><div class="now"><span>⌖</span><strong>${item.now}</strong></div><p>${item.note}</p></article>`).join("");
+    grid.innerHTML = items.map(item => `<article class="memory-card"><span class="memory-type">${escapeHtml(translateUiText("PROTOTYPE MEMORY"))} · ${escapeHtml(translateUiText(item.type))}</span><h2>${escapeHtml(item.was)}</h2><span>${escapeHtml(translateUiText("was / is known as"))}</span><div class="now"><span>⌖</span><strong>${escapeHtml(item.now)}</strong></div><p>${escapeHtml(translateUiText(item.note))}</p></article>`).join("");
     return;
   }
-  grid.innerHTML = `<article class="memory-card"><span class="memory-type">NO MATCH YET</span><h2>Try another local name</h2><p>Your search is still in the box.</p><div id="memory-location-recovery"></div></article>`;
+  grid.innerHTML = `<article class="memory-card"><span class="memory-type">${escapeHtml(translateUiText("NO MATCH YET"))}</span><h2>${escapeHtml(translateUiText("Try another local name"))}</h2><p>${escapeHtml(translateUiText("Your search is still in the box."))}</p><div id="memory-location-recovery"></div></article>`;
   if (unknownPhrase) renderLocationRecovery($("#memory-location-recovery"), { endpoint: "memory", place: unknownPhrase });
 }
 
-function requestReadback() {
-  const origin = state.requestMode === "current" ? flowText("currentLocationLabel") : endpointLabel(state.routeOrigin, "origin");
-  const destination = endpointLabel(state.routeDestination, "destination") || state.destinationQuery || "your destination";
-  const lang = state.lang;
+function requestReadback(language = state.textLang) {
+  const origin = state.requestMode === "current" ? flowText("currentLocationLabel", {}, language) : endpointLabel(state.routeOrigin, "origin", language);
+  const destination = endpointLabel(state.routeDestination, "destination", language) || state.destinationQuery || translateUiText("your destination", language);
+  const lang = language;
   if (state.requestMode === "unknown") {
     if (!state.requestText) return copy[lang].confirm;
-    return flowText("locationRecoveryPrompt", { place: state.requestText });
+    return flowText("locationRecoveryPrompt", { place: state.requestText }, language);
   }
   if (state.requestMode === "unavailable") {
-    const found = endpointLabel(state.routeDestination, "destination") || destination;
-    if (state.script === "native" && lang === "hi") return `${found} मिला। रास्ता खोजने के लिए शुरुआती जगह भी बताइए।`;
-    if (state.script === "native" && lang === "pa") return `${found} ਮਿਲਿਆ। ਰਸਤਾ ਲੱਭਣ ਲਈ ਸ਼ੁਰੂਆਤੀ ਥਾਂ ਵੀ ਦੱਸੋ।`;
-    if (lang === "hi") return `${found} mil gaya. Raasta dhoondhne ke liye shuruaati jagah bhi batayein.`;
-    if (lang === "pa") return `${found} mil gaya. Raah layi shuruaati thaan vi daso.`;
+    const found = endpointLabel(state.routeDestination, "destination", language) || destination;
+    if (lang === "hi") return `${found} मिला। रास्ता खोजने के लिए शुरुआती जगह भी बताइए।`;
+    if (lang === "pa") return `${found} ਮਿਲਿਆ। ਰਸਤਾ ਲੱਭਣ ਲਈ ਸ਼ੁਰੂਆਤੀ ਥਾਂ ਵੀ ਦੱਸੋ।`;
     return `I found ${found}. Tell me the starting place to find a route.`;
   }
-  const modePhrase = localizedTravelModeText(state.travelMode, "phrase");
+  const modePhrase = localizedTravelModeText(state.travelMode, "phrase", language);
   if (state.requestMode === "current") {
-    if (!modePhrase) return flowText("singleDestinationReadback", { destination });
-    return flowText("singleDestinationModeReadback", { destination, mode: modePhrase });
+    if (!modePhrase) return flowText("singleDestinationReadback", { destination }, language);
+    return flowText("singleDestinationModeReadback", { destination, mode: modePhrase }, language);
   }
-  if (!modePhrase) return flowText("pairReadback", { origin, destination });
-  if (state.script === "native" && lang === "hi") return `क्या ${origin} से ${destination} तक ${modePhrase} रास्ता ढूँढूँ?`;
-  if (state.script === "native" && lang === "pa") return `${origin} ਤੋਂ ${destination} ਤੱਕ ${modePhrase} ਰਸਤਾ ਲੱਭਾਂ?`;
-  if (lang === "pa") return `${origin} ton ${destination} tak ${modePhrase} raah labhan?`;
-  if (lang === "hi") return `${origin} se ${destination} tak ${modePhrase} raasta dhoondhun?`;
+  if (!modePhrase) return flowText("pairReadback", { origin, destination }, language);
+  if (lang === "hi") return `क्या ${origin} से ${destination} तक ${modePhrase} रास्ता ढूँढूँ?`;
+  if (lang === "pa") return `${origin} ਤੋਂ ${destination} ਤੱਕ ${modePhrase} ਰਸਤਾ ਲੱਭਾਂ?`;
   return `Find a route from ${origin} to ${destination} ${modePhrase}. Is that right?`;
 }
 
 function refreshReadback(shouldSpeak = false) {
   const readback = requestReadback();
   $("#readback").textContent = readback;
-  if (shouldSpeak) speak(readback);
+  if (shouldSpeak) speak(requestReadback(state.speechLang));
   return readback;
 }
 
@@ -791,10 +1187,13 @@ function syncTranscriptEdit() {
   return true;
 }
 
-function endpointLabel(place, side) {
+function endpointLabel(place, side, language = state.textLang) {
   const query = side === "origin" ? state.originQuery : state.destinationQuery;
-  if (!place) return query || (side === "origin" ? "Starting point" : "Destination");
-  if (place.source === "GPS") return flowText("currentLocationLabel");
+  if (!place) {
+    const missing = side === "origin" ? "Starting point" : "Destination";
+    return query || translateUiText(missing, language);
+  }
+  if (place.source === "GPS") return flowText("currentLocationLabel", {}, language);
   const context = side === "origin" ? state.originContext : state.destinationContext;
   return `${place.name}${context ? ` · ${context}` : ""}`;
 }
@@ -865,6 +1264,7 @@ function parseRequest(query, { announce = true, navigate = true, preserveRoutePr
   state.routeAvailable = Boolean(originPlace && destinationPlace && originPlace !== destinationPlace);
   state.routeGeometry = null;
   state.activeRouteSteps = [];
+  state.spokenRouteAvailable = false;
   Object.values(state.maps).forEach(syncRouteMap);
   state.requestMode = state.routeAvailable ? "mapped" : currentLocationRequested && destinationText ? "current" : originText && destinationText ? "lookup" : originPlace || destinationPlace ? "unavailable" : "unknown";
   state.unrecognizedEndpoint = state.requestMode === "unknown" ? "request" : previousUnrecognizedEndpoint;
@@ -894,16 +1294,16 @@ function parseRequest(query, { announce = true, navigate = true, preserveRoutePr
     $("#confirm-route").textContent = flowText("singleDestinationConfirm");
     $("#voice-state").textContent = flowText("ready");
   } else if (state.requestMode === "unavailable") {
-    aliasTitle.textContent = "Place matched";
-    aliasCopy.textContent = "I found one place, but need both a start and destination to calculate a route.";
+    aliasTitle.textContent = translateUiText("Place matched");
+    aliasCopy.textContent = translateUiText("I found one place, but need both a start and destination to calculate a route.");
     refreshReadback();
-    $("#confirm-route").textContent = "Edit request";
-    $("#voice-state").textContent = "Place not recognised";
+    $("#confirm-route").textContent = translateUiText("Edit request");
+    $("#voice-state").textContent = translateUiText("Place not recognised");
   } else {
     $(".alias-note").hidden = true;
     refreshReadback();
     $("#confirm-route").textContent = flowText("teachLocalRoute");
-    $("#voice-state").textContent = "Place not recognised";
+    $("#voice-state").textContent = translateUiText("Place not recognised");
     renderLocationRecovery($("#voice-location-recovery"), { endpoint: "request", place: text || destination, includeTeach: false });
   }
   if (preserveRoutePreview && state.routePreviewConfirmed && previousUnrecognizedEndpoint && state.requestMode !== "unknown") {
@@ -912,7 +1312,7 @@ function parseRequest(query, { announce = true, navigate = true, preserveRoutePr
     renderLocationRecovery($("#place-choices"), { endpoint: previousUnrecognizedEndpoint, place: missing });
   }
   if (navigate) showView("voice");
-  if (announce) speak($("#readback").textContent);
+  if (announce) speak(requestReadback(state.speechLang));
 }
 
 async function geocodeEndpoint(query, requestId) {
@@ -968,10 +1368,19 @@ function renderPlaceChoices() {
       button.className = "place-choice";
       button.dataset.endpoint = item.key;
       button.dataset.candidate = String(index);
+      const isProviderResult = Boolean(place.osmId);
+      if (isProviderResult) button.append(document.createTextNode(place.name));
       const detail = place.osmId
         ? [place.category, place.positionType === "bbox-center" ? "OSM bounding-box center" : "mapped point"].filter(Boolean).join(" · ")
         : place.alias;
-      button.textContent = detail ? `${place.name} · ${detail}` : place.name;
+      if (isProviderResult && detail) {
+        const providerDetail = document.createElement("span");
+        providerDetail.dataset.providerText = "true";
+        providerDetail.textContent = ` · ${detail}`;
+        button.append(providerDetail);
+      } else {
+        button.textContent = detail ? `${place.name} · ${detail}` : place.name;
+      }
       container.append(button);
     });
   });
@@ -1078,9 +1487,11 @@ function renderRouteSteps(steps) {
     const detail = document.createElement("small");
     const source = document.createElement("small");
     source.className = "step-source";
-    source.textContent = step.source || "Mapped route data";
+    source.textContent = translateUiText(step.source || "Mapped route data");
     title.textContent = step.title;
     detail.textContent = step.detail;
+    title.dataset.providerText = "true";
+    detail.dataset.providerText = "true";
     content.append(title, detail, source);
     item.append(content);
     list.append(item);
@@ -1094,9 +1505,11 @@ function renderRouteDisclosure(maneuvers = []) {
   const canUseStairs = ["pedestrian", "bicycle"].includes(state.travelMode);
   const stairManeuvers = canUseStairs ? maneuvers.filter(maneuver => maneuver.type === 40 || /\bstairs?\b/i.test(maneuver.instruction || "")) : [];
   $("#route-warning").hidden = stairManeuvers.length === 0;
-  $("#route-warning-text").textContent = stairManeuvers.length
-    ? `This mapped route includes ${stairManeuvers.length} stair ${stairManeuvers.length === 1 ? "segment" : "segments"}. No accessible alternative has been returned.`
-    : "";
+  $("#route-warning-text").textContent = !stairManeuvers.length ? "" : state.textLang === "hi"
+    ? `इस नक्शे वाले रास्ते में सीढ़ियों के ${stairManeuvers.length} खंड हैं। कोई सुलभ विकल्प नहीं मिला।`
+    : state.textLang === "pa"
+      ? `ਇਸ ਨਕਸ਼ੇ ਵਾਲੇ ਰਸਤੇ ਵਿੱਚ ਪੌੜੀਆਂ ਦੇ ${stairManeuvers.length} ਹਿੱਸੇ ਹਨ। ਕੋਈ ਪਹੁੰਚਯੋਗ ਹੋਰ ਰਸਤਾ ਨਹੀਂ ਮਿਲਿਆ।`
+      : `This mapped route includes ${stairManeuvers.length} stair ${stairManeuvers.length === 1 ? "segment" : "segments"}. No accessible alternative has been returned.`;
 }
 
 function decodeRouteShape(encoded) {
@@ -1172,7 +1585,7 @@ async function resolveAndRoute() {
       $("#route-status").textContent = flowText("placeNotFound", { place: missing });
       $("#route-badge").textContent = "Place not found";
       renderLocationRecovery($("#place-choices"), { endpoint, place: missing });
-      speak(flowText("locationRecoveryPrompt", { place: missing }));
+      speak(flowText("locationRecoveryPrompt", { place: missing }, state.speechLang));
       return;
     }
     if (state.originCandidates.length === 1 && !state.originNeedsConfirmation) state.routeOrigin = state.originCandidates[0];
@@ -1202,7 +1615,7 @@ async function resolveAndRoute() {
       state.unrecognizedEndpoint = "destination";
       setRouteActions({ reason: "No route is available until the destination is identified." });
       renderLocationRecovery($("#place-choices"), { endpoint: "destination", place: state.destinationQuery });
-      speak(flowText("locationRecoveryPrompt", { place: state.destinationQuery }));
+      speak(flowText("locationRecoveryPrompt", { place: state.destinationQuery }, state.speechLang));
       return;
     } else if (error.kind === "location-denied") {
       $("#route-status").textContent = flowText("locationDenied", { destination: endpointLabel(state.routeDestination, "destination") });
@@ -1228,30 +1641,33 @@ async function resolveAndRoute() {
 
 async function loadMappedRoute() {
   const requestId = state.routeRequestId;
+  const routeLoadId = ++state.routeLoadId;
   const origin = state.routeOrigin;
   const destination = state.routeDestination;
   const mode = travelModes[state.travelMode];
   if (!state.routeAvailable || !origin || !destination || !mode) return;
+  state.spokenRouteAvailable = false;
   $("#route-distance").textContent = "—";
   $("#route-time").textContent = "—";
   $("#route-status").textContent = flowText("checking");
   setRouteActions({ reason: `Checking mapped ${localizedTravelModeText(state.travelMode, "routeName").toLowerCase()} routes before enabling route actions.` });
   $("#preview-steps-disclosure").hidden = true;
   $("#route-warning").hidden = true;
-  $("#route-title").textContent = `${endpointLabel(origin, "origin")} to ${endpointLabel(destination, "destination")}`;
-  $("#route-description").textContent = `${localizedTravelModeText(state.travelMode, "routeName")} route and turn instructions from mapped OpenStreetMap roads and paths.`;
+  $("#route-title").textContent = formatRouteTitle(endpointLabel(origin, "origin"), endpointLabel(destination, "destination"));
+  $("#route-description").textContent = formatRouteDescription(state.travelMode);
   $("#route-key-start").textContent = endpointLabel(origin, "origin");
   $("#route-key-end").textContent = endpointLabel(destination, "destination");
   if (state.originContext || state.destinationContext) {
-    $("#route-description").textContent = `Mapped ${localizedTravelModeText(state.travelMode, "routeName").toLowerCase()} route to the landmark anchors. Request context: ${[state.originContext, state.destinationContext].filter(Boolean).join(" → ")}.`;
+    $("#route-description").textContent = formatRouteDescription(state.travelMode, [state.originContext, state.destinationContext].filter(Boolean).join(" → "));
   }
-  $("#route-badge").textContent = `${localizedTravelModeText(state.travelMode, "routeName")} route`;
+  $("#route-badge").textContent = formatRouteMode(state.travelMode);
   $("#route-badge").className = "state-pill";
+  const routeLocale = language => language === "hi" ? "hi-IN" : language === "pa" ? "pa-IN" : "en-US";
   const request = {
     locations: [{ lat: origin.lat, lon: origin.lng }, { lat: destination.lat, lon: destination.lng }],
     costing: mode.costing,
     units: "kilometers",
-    language: state.script === "roman" && state.lang !== "en" ? "en-US" : state.lang === "hi" ? "hi-IN" : state.lang === "pa" ? "pa-IN" : "en-US"
+    language: routeLocale(state.textLang)
   };
   try {
     let response = await fetch(`https://valhalla1.openstreetmap.de/route?json=${encodeURIComponent(JSON.stringify(request))}`);
@@ -1263,7 +1679,7 @@ async function loadMappedRoute() {
     }
     if (!response.ok) throw new Error("Routing unavailable");
     const data = await response.json();
-    if (requestId !== state.routeRequestId) return;
+    if (requestId !== state.routeRequestId || routeLoadId !== state.routeLoadId) return;
     const leg = data.trip?.legs?.[0];
     const summary = data.trip?.summary;
     if (!leg || !summary || !leg.shape) throw new Error("No route path was returned");
@@ -1274,21 +1690,48 @@ async function loadMappedRoute() {
     state.routeGeometry = coordinates;
     const maneuvers = leg.maneuvers || [];
     state.routeInstructionLanguage = instructionLanguage;
-    const maneuverSteps = maneuvers.map(maneuver => {
+    let spokenManeuvers = maneuvers;
+    let spokenInstructionLanguage = instructionLanguage;
+    state.spokenRouteAvailable = instructionLanguage.slice(0, 2) === state.speechLang;
+    if (!state.spokenRouteAvailable) {
+      const spokenRequest = { ...request, language: routeLocale(state.speechLang) };
+      try {
+        const spokenResponse = await fetch(`https://valhalla1.openstreetmap.de/route?json=${encodeURIComponent(JSON.stringify(spokenRequest))}`);
+        if (spokenResponse.ok) {
+          const spokenData = await spokenResponse.json();
+          if (requestId !== state.routeRequestId || routeLoadId !== state.routeLoadId) return;
+          const localizedManeuvers = spokenData.trip?.legs?.[0]?.maneuvers;
+          if (Array.isArray(localizedManeuvers) && localizedManeuvers.length === maneuvers.length) {
+            spokenManeuvers = localizedManeuvers;
+            spokenInstructionLanguage = spokenRequest.language;
+            state.spokenRouteAvailable = true;
+          }
+        }
+      } catch (_) {}
+    }
+    state.spokenRouteLanguage = spokenInstructionLanguage;
+    const maneuverSteps = maneuvers.map((maneuver, index) => {
       const distance = maneuver.length > 0 ? formatManeuverDistance(maneuver.length) : null;
+      const spokenManeuver = spokenManeuvers[index];
       return {
         title: maneuver.instruction || "Continue along the mapped route",
         detail: distance ? `For ${distance.display}.` : "",
-        spokenDetail: distance ? `For ${distance.spoken}.` : "",
+        spokenTitle: state.spokenRouteAvailable ? spokenManeuver.instruction || null : null,
+        spokenDetail: distance ? localizedSpokenDistance(distance, state.speechLang) : "",
         source: "Mapped route data"
       };
     });
     state.activeRouteSteps = maneuverSteps;
+    if (state.navigationStatus === "active") {
+      state.navigationSteps = maneuverSteps.map(step => ({ ...step }));
+      state.navStep = Math.min(state.navStep, Math.max(0, state.navigationSteps.length - 1));
+      updateNavigation();
+    }
     renderRouteDisclosure(maneuvers);
     renderRouteSteps(state.activeRouteSteps);
-    $("#route-distance").textContent = `${summary.length.toFixed(1)} km`;
-    $("#route-time").textContent = `${Math.max(1, Math.round(summary.time / 60))} min`;
-    $("#route-status").textContent = instructionLanguage === "en-US" && state.lang !== "en"
+    $("#route-distance").textContent = formatRouteDistance(summary.length);
+    $("#route-time").textContent = formatRouteDuration(summary.time / 60);
+    $("#route-status").textContent = instructionLanguage === "en-US" && state.textLang !== "en"
       ? flowText("englishFallback")
       : flowText("mappedLoaded");
     setRouteActions({ canStart: Boolean(state.activeRouteSteps.length), canShare: true });
@@ -1298,7 +1741,7 @@ async function loadMappedRoute() {
     }
     Object.values(state.maps).forEach(drawRoute);
   } catch (error) {
-    if (requestId !== state.routeRequestId) return;
+    if (requestId !== state.routeRequestId || routeLoadId !== state.routeLoadId) return;
     const networkFailure = error instanceof TypeError;
     $("#route-status").textContent = networkFailure ? flowText("networkRoute") : flowText("routeUnavailable");
     $("#route-badge").textContent = networkFailure ? "Network failure" : "Routing unavailable";
@@ -1322,6 +1765,13 @@ function formatManeuverDistance(lengthKm) {
     display: `${value.toFixed(1)} km`,
     spoken: `${value.toFixed(1)} ${value === 1 ? "kilometre" : "kilometres"}`
   };
+}
+
+function localizedSpokenDistance(distance, language) {
+  if (language === "en") return `For ${distance.spoken}.`;
+  const [, amount = "", unit = ""] = distance.spoken.match(/([\d.]+)\s*(.+)/) || [];
+  if (language === "hi") return `अगले निर्देश तक ${amount} ${unit.includes("kilometre") ? "किलोमीटर" : "मीटर"}।`;
+  return `ਅਗਲੇ ਨਿਰਦੇਸ਼ ਤੱਕ ${amount} ${unit.includes("kilometre") ? "ਕਿਲੋਮੀਟਰ" : "ਮੀਟਰ"}।`;
 }
 
 function initMap(id) {
@@ -1420,13 +1870,13 @@ function bindHoldToTalk(buttonId, targetId) {
     button.classList.toggle("starting", stateName === "starting");
     button.classList.toggle("listening", stateName === "listening");
     button.setAttribute("aria-pressed", String(stateName !== "idle"));
-    if (help) help.textContent = stateName === "starting" ? "Starting…" : stateName === "listening" ? copy[state.lang].listen : defaultHelp;
+    if (help) help.textContent = stateName === "starting" ? "Starting…" : stateName === "listening" ? copy[state.speechLang].listen : defaultHelp;
   };
 
   const startRecognition = () => {
     if (!isHeld) return;
     recognition = new Recognition();
-    recognition.lang = state.lang === "pa" ? "pa-IN" : state.lang === "hi" ? "hi-IN" : "en-IN";
+    recognition.lang = preferredSpeechLanguage();
     recognition.interimResults = true;
     recognition.continuous = true;
     recognition.onresult = event => {
@@ -1447,7 +1897,7 @@ function bindHoldToTalk(buttonId, targetId) {
     try {
       recognition.start();
       setButtonState("listening");
-      toast(copy[state.lang].listen);
+      toast(translateUiText(copy.en.listen, state.textLang));
     } catch (_) {
       recognition = null;
       setButtonState("idle");
@@ -1525,7 +1975,7 @@ function bindTapToTalk(buttonId, targetId, statusId) {
     try { await playHoldStartCue(); } catch (_) {}
     const nextRecognition = new Recognition();
     recognition = nextRecognition;
-    nextRecognition.lang = state.lang === "pa" ? "pa-IN" : state.lang === "hi" ? "hi-IN" : "en-IN";
+    nextRecognition.lang = preferredSpeechLanguage();
     nextRecognition.interimResults = true;
     nextRecognition.continuous = false;
     nextRecognition.onstart = () => renderState("listening", "Listening now. Tap Stop recording when you finish.");
@@ -1575,17 +2025,48 @@ function bindTapToTalk(buttonId, targetId, statusId) {
   });
 }
 
-function updateLanguage(announce = true) {
-  localStorage.setItem("kidhr-lang", state.lang);
-  document.documentElement.lang = state.lang;
-  $("#language-select").value = state.lang;
+function updateTextLanguage(announce = true) {
+  if (!supportedLanguages.has(state.textLang)) state.textLang = "en";
+  localStorage.setItem("kidhr-text-lang", state.textLang);
+  document.documentElement.lang = state.textLang;
+  $("#text-language-select").value = state.textLang;
+  $("#welcome-text-language").value = state.textLang;
+  localizeAppText();
   updateOnboardingCopy();
-  syncTranscriptEdit();
-  parseRequest(state.requestText || $("#transcript").value, { announce: false, navigate: false, preserveRoutePreview: true });
+  updateSpeechUnavailableCopy();
+  updateTravelModeControl();
+  if (state.routePreviewConfirmed) {
+    $("#origin-value").textContent = endpointLabel(state.routeOrigin, "origin");
+    $("#destination-value").textContent = endpointLabel(state.routeDestination, "destination");
+    refreshReadback();
+  } else {
+    parseRequest(state.requestText || $("#transcript").value, { announce: false, navigate: false });
+  }
   updateNavigationControls();
+  renderClaim();
+  renderMemory(memory);
+  if ($(".view.active")?.dataset.screen === "places") renderPlaceCatalog();
+  if (state.routePreviewConfirmed && state.routeAvailable) loadMappedRoute();
+  else if (state.navigationStatus === "active") renderNavigation();
+  localizeAppText();
   if (!announce) return;
-  toast(flowText("languageChanged", { language: $("#language-select").selectedOptions[0].textContent }));
-  speak($("#readback").textContent);
+  const message = "App text language updated.";
+  toast(translateUiText(message, state.textLang));
+  speak(translateUiText(message, state.speechLang));
+}
+
+function updateSpeechLanguage(announce = true) {
+  if (!supportedLanguages.has(state.speechLang)) state.speechLang = "en";
+  localStorage.setItem("kidhr-speech-lang", state.speechLang);
+  $("#speech-language-select").value = state.speechLang;
+  $("#welcome-speech-language").value = state.speechLang;
+  updateSpeechUnavailableCopy();
+  updateOnboardingCopy();
+  if (state.routePreviewConfirmed && state.routeAvailable) loadMappedRoute();
+  if (!announce) return;
+  const message = "Spoken language updated.";
+  toast(translateUiText(message, state.textLang));
+  speak(translateUiText(message, state.speechLang));
 }
 
 function updateNavigationControls() {
@@ -1614,14 +2095,21 @@ function updateNavigation() {
   $("#next-step span").textContent = state.navStep === steps.length - 1 ? flowText("finish") : flowText("next");
   $("#next-step").setAttribute("aria-label", $("#next-step span").textContent);
   $("#nav-audio-status").textContent = "";
-  speak(navigationSpeechText(step), state.routeInstructionLanguage, () => {
+  const spokenInstruction = navigationSpeechText(step);
+  if (!spokenInstruction) {
     $("#nav-audio-status").textContent = flowText("audioUnavailable");
+    speak("Turn-by-turn audio isn't available in the spoken language you selected.");
+    return;
+  }
+  speak(spokenInstruction, {
+    onError: () => { $("#nav-audio-status").textContent = flowText("audioUnavailable"); }
   });
 }
 
 function navigationSpeechText(step) {
-  const title = expandDistanceUnitsForSpeech(step.title);
-  const detail = expandDistanceUnitsForSpeech(step.spokenDetail || step.detail);
+  if (!state.spokenRouteAvailable || !step.spokenTitle) return "";
+  const title = state.speechLang === "en" ? expandDistanceUnitsForSpeech(step.spokenTitle) : step.spokenTitle;
+  const detail = step.spokenDetail || "";
   return [title, detail].filter(Boolean).join(". ");
 }
 
@@ -1645,11 +2133,11 @@ function readPausedNavigation() {
   }
 }
 
-function announceNavigation(message, language = state.routeInstructionLanguage) {
+function announceNavigation(message, spokenMessage = null) {
   const liveRegion = $("#navigation-announcement");
   liveRegion.textContent = "";
   requestAnimationFrame(() => { liveRegion.textContent = message; });
-  speak(message, language);
+  speak(spokenMessage || translateUiText(message, state.speechLang));
 }
 
 function clearNavigationSession({ clearPaused = true } = {}) {
@@ -1674,10 +2162,15 @@ function repeatCurrentInstruction() {
   const step = state.navigationSteps[state.navStep];
   if (!step) return;
   $("#nav-audio-status").textContent = flowText("repeating");
-  speak(navigationSpeechText(step), state.routeInstructionLanguage, () => {
+  const spokenInstruction = navigationSpeechText(step);
+  if (!spokenInstruction) {
     $("#nav-audio-status").textContent = flowText("audioUnavailable");
-  }, () => {
-    $("#nav-audio-status").textContent = flowText("repeated");
+    speak("Turn-by-turn audio isn't available in the spoken language you selected.");
+    return;
+  }
+  speak(spokenInstruction, {
+    onError: () => { $("#nav-audio-status").textContent = flowText("audioUnavailable"); },
+    onEnd: () => { $("#nav-audio-status").textContent = flowText("repeated"); }
   });
 }
 
@@ -1707,14 +2200,13 @@ function renderNavigation() {
 
 function completeNavigation() {
   const destination = endpointLabel(state.routeDestination, "destination");
-  const language = state.routeInstructionLanguage;
   clearNavigationSession();
   state.navigationStatus = "arrived";
   $("#arrival-detail").textContent = flowText("arrivalDetail", { destination });
   renderNavigation();
   const message = flowText("arrival", { destination });
   toast(message);
-  announceNavigation(message, language);
+  announceNavigation(message, flowText("arrival", { destination }, state.speechLang));
 }
 
 function getClaims() {
@@ -1724,13 +2216,13 @@ function getClaims() {
 
 function renderClaim() {
   const claim = getClaims()[0];
-  $("#claim-title").textContent = `${claim.origin} to ${claim.destination}`;
+  $("#claim-title").textContent = formatRouteTitle(claim.origin, claim.destination);
   $("#claim-steps").textContent = claim.steps;
-  $("#claim-mode").textContent = `◌ ${localizedTravelModeText(claim.travelMode || "pedestrian", "routeName")} route`;
-  $("#claim-author").textContent = claim.prototype ? "Prototype demo claim" : claim.author === state.deviceUser ? "Shared by you" : "Saved on this device";
+  $("#claim-mode").textContent = `◌ ${formatRouteMode(claim.travelMode || "pedestrian")}`;
+  $("#claim-author").textContent = translateUiText(claim.prototype ? "Prototype demo claim" : claim.author === state.deviceUser ? "Shared by you" : "Saved on this device");
   $("#claim-card").dataset.claimId = claim.id;
   $("#claim-card").dataset.author = claim.author;
-  $("#claim-count").textContent = `${getClaims().length} route${getClaims().length === 1 ? "" : "s"} to check`;
+  $("#claim-count").textContent = translateUiText(`${getClaims().length} route${getClaims().length === 1 ? "" : "s"} to check`);
 }
 
 function reviewClaim(vote) {
@@ -1746,8 +2238,8 @@ function reviewClaim(vote) {
   }
   reviews[card.dataset.claimId] = { vote, used: $("#used-route").checked, note: $("#review-note").value, savedAt: new Date().toISOString() };
   localStorage.setItem("kidhr-reviews", JSON.stringify(reviews));
-  toast(copy[state.lang].review);
-  speak(copy[state.lang].review);
+  toast(translateUiText(copy.en.review, state.textLang));
+  speak(copy[state.speechLang].review);
   $$("[data-vote]").forEach(button => button.disabled = true);
 }
 
@@ -1800,8 +2292,12 @@ function bindEvents() {
     refreshReadback();
   });
   $("#find-input").addEventListener("input", event => {
-    if (event.target.value.trim()) setFieldError(event.target, $("#find-error"));
+    if (event.target.value.trim()) {
+      setFieldError(event.target, $("#find-error"));
+      $("#walkthrough-completion").hidden = true;
+    }
   });
+  $("#home-mic").addEventListener("click", () => { $("#walkthrough-completion").hidden = true; });
   $("#transcript").addEventListener("input", event => {
     if (event.target.value.trim()) setFieldError(event.target, $("#transcript-error"));
   });
@@ -1819,9 +2315,9 @@ function bindEvents() {
   $$('[data-edit-detail]').forEach(button => button.addEventListener("click", () => {
     const side = button.dataset.editDetail;
     state.editingEndpoint = side;
-    const labels = state.lang === "hi"
+    const labels = state.textLang === "hi"
       ? { origin: "शुरुआती जगह बदलें", destination: "मंज़िल बदलें", save: "जगह अपडेट करें", cancel: "रद्द करें" }
-      : state.lang === "pa"
+      : state.textLang === "pa"
         ? { origin: "ਸ਼ੁਰੂਆਤੀ ਥਾਂ ਬਦਲੋ", destination: "ਮੰਜ਼ਿਲ ਬਦਲੋ", save: "ਥਾਂ ਅੱਪਡੇਟ ਕਰੋ", cancel: "ਰੱਦ ਕਰੋ" }
         : { origin: "Change starting point", destination: "Change destination", save: "Update place", cancel: "Cancel" };
     $("#endpoint-editor-label").textContent = labels[side];
@@ -1830,7 +2326,7 @@ function bindEvents() {
     const range = side === "origin" ? state.originRange : state.destinationRange;
     $("#endpoint-editor-input").value = range ? state.requestText.slice(range[0], range[1]) : "";
     $("#endpoint-editor").hidden = false;
-    $("#endpoint-editor-input").placeholder = state.lang === "hi" ? "जगह का नाम लिखें" : state.lang === "pa" ? "ਥਾਂ ਦਾ ਨਾਮ ਲਿਖੋ" : "Type a place or landmark";
+    $("#endpoint-editor-input").placeholder = state.textLang === "hi" ? "जगह का नाम लिखें" : state.textLang === "pa" ? "ਥਾਂ ਦਾ ਨਾਮ ਲਿਖੋ" : "Type a place or landmark";
     $("#endpoint-editor-input").focus();
     $("#endpoint-editor-input").select();
   }));
@@ -1841,7 +2337,7 @@ function bindEvents() {
   $("#save-endpoint-edit").addEventListener("click", () => {
     const replacement = $("#endpoint-editor-input").value.trim();
     if (!replacement) {
-      toast(state.lang === "hi" ? "जगह का नाम लिखें।" : state.lang === "pa" ? "ਥਾਂ ਦਾ ਨਾਮ ਲਿਖੋ।" : "Enter a place name first.");
+      toast(state.textLang === "hi" ? "जगह का नाम लिखें।" : state.textLang === "pa" ? "ਥਾਂ ਦਾ ਨਾਮ ਲਿਖੋ।" : "Enter a place name first.");
       $("#endpoint-editor-input").focus();
       return;
     }
@@ -1909,16 +2405,16 @@ function bindEvents() {
     }
     if (state.routeAvailable) {
       loadMappedRoute();
-      const message = copy[state.lang].found;
-      toast(message); speak(message);
+      toast(translateUiText(copy.en.found, state.textLang));
+      speak(copy[state.speechLang].found);
     } else {
-      $("#route-title").textContent = `${state.routeOrigin?.name || "Starting point"} to ${state.routeDestination?.name || "Unmatched place"}`;
-      $("#route-description").textContent = "Enter a starting point and destination to find a route in your selected travel mode.";
-      $("#route-key-start").textContent = state.routeOrigin?.name || "Starting point not identified";
-      $("#route-key-end").textContent = state.routeDestination?.name || "Destination not identified";
-      $("#route-badge").textContent = "Route unavailable";
+      $("#route-title").textContent = formatRouteTitle(state.routeOrigin?.name || translateUiText("Starting point"), state.routeDestination?.name || translateUiText("Unmatched place"));
+      $("#route-description").textContent = translateUiText("Enter a starting point and destination to find a route in your selected travel mode.");
+      $("#route-key-start").textContent = state.routeOrigin?.name || translateUiText("Starting point not identified");
+      $("#route-key-end").textContent = state.routeDestination?.name || translateUiText("Destination not identified");
+      $("#route-badge").textContent = translateUiText("Route unavailable");
       $("#route-badge").className = "state-pill";
-      $("#route-status").textContent = "Both endpoint locations are required. Return to Find and enter a start and destination.";
+      $("#route-status").textContent = translateUiText("Both endpoint locations are required. Return to Find and enter a start and destination.");
       $("#route-distance").textContent = "—";
       $("#route-time").textContent = "—";
       $("#preview-steps-disclosure").hidden = true;
@@ -1945,12 +2441,12 @@ function bindEvents() {
     }
     $("#route-key-start").textContent = endpointLabel(state.routeOrigin, "origin");
     $("#route-key-end").textContent = endpointLabel(state.routeDestination, "destination");
-    $("#route-title").textContent = `${endpointLabel(state.routeOrigin, "origin")} to ${endpointLabel(state.routeDestination, "destination")}`;
+    $("#route-title").textContent = formatRouteTitle(endpointLabel(state.routeOrigin, "origin"), endpointLabel(state.routeDestination, "destination"));
     renderPlaceChoices();
     Object.values(state.maps).forEach(syncRouteMap);
     if (state.routeOrigin && state.routeDestination && state.originCandidates.length === 1 && state.destinationCandidates.length === 1 && !state.originNeedsConfirmation && !state.destinationNeedsConfirmation) {
       if (state.routeOrigin.lat === state.routeDestination.lat && state.routeOrigin.lng === state.routeDestination.lng) {
-        $("#route-status").textContent = "The start and destination are the same place. Choose a different endpoint.";
+        $("#route-status").textContent = translateUiText("The start and destination are the same place. Choose a different endpoint.");
         return;
       }
       state.routeAvailable = true;
@@ -2032,14 +2528,14 @@ function bindEvents() {
     renderNavigation();
     const message = flowText("paused");
     toast(message);
-    announceNavigation(message);
+    announceNavigation(message, flowText("paused", {}, state.speechLang));
   });
   $("#stop-nav").addEventListener("click", () => {
     clearNavigationSession();
     renderNavigation();
     const message = flowText("stopped");
     toast(message);
-    announceNavigation(message);
+    announceNavigation(message, flowText("stopped", {}, state.speechLang));
   });
   $("#resume-navigation").addEventListener("click", () => {
     const paused = readPausedNavigation();
@@ -2092,21 +2588,10 @@ function bindEvents() {
     if (button.dataset.unknownPhrase) $("#contrib-destination").value = button.dataset.unknownPhrase;
     showView(button.dataset.view);
   });
-  $("#language-select").addEventListener("change", event => { state.lang = event.target.value; updateLanguage(); });
-  $$('[data-script]').forEach(button => button.addEventListener("click", () => {
-    state.script = button.dataset.script;
-    localStorage.setItem("kidhr-script", state.script);
-    $$('[data-script]').forEach(item => {
-      const selected = item === button;
-      item.classList.toggle("active", selected);
-      item.setAttribute("aria-pressed", String(selected));
-    });
-    parseRequest(state.requestText || $("#transcript").value, { announce: false, navigate: false, preserveRoutePreview: true });
-    updateNavigationControls();
-    updateOnboardingCopy();
-    refreshReadback(true);
-    toast(flowText("scriptChanged", { script: button.textContent }));
-  }));
+  $("#speech-language-select").addEventListener("change", event => { state.speechLang = event.target.value; updateSpeechLanguage(); });
+  $("#welcome-speech-language").addEventListener("change", event => { state.speechLang = event.target.value; updateSpeechLanguage(false); });
+  $("#text-language-select").addEventListener("change", event => { state.textLang = event.target.value; updateTextLanguage(); });
+  $("#welcome-text-language").addEventListener("change", event => { state.textLang = event.target.value; updateTextLanguage(false); });
   $("#large-text-btn").addEventListener("click", () => {
     const enabled = document.body.classList.toggle("large-text");
     $("#large-text-btn").setAttribute("aria-pressed", String(enabled));
@@ -2143,8 +2628,8 @@ function bindEvents() {
     localStorage.setItem("kidhr-claims", JSON.stringify(claims));
     renderClaim();
     event.target.reset();
-    toast(copy[state.lang].saved);
-    speak(copy[state.lang].saved);
+    toast(translateUiText(copy.en.saved, state.textLang));
+    speak(copy[state.speechLang].saved);
     setTimeout(() => showView("verify"), 500);
   });
   $("#contribute-form").addEventListener("input", event => {
@@ -2158,7 +2643,6 @@ function bindEvents() {
     ["contrib-origin", "contrib-destination", "contrib-mode", "contrib-steps", "public-place"].forEach(id => setFieldError(document.getElementById(id), document.getElementById(`${id}-error`)));
   });
   $$("[data-vote]").forEach(button => button.addEventListener("click", () => reviewClaim(button.dataset.vote)));
-  $("#begin-btn").addEventListener("click", () => setWelcomeStage("choice"));
   $("#welcome-back-button").addEventListener("click", () => setWelcomeStage("language"));
   $("#welcome-plan-button").addEventListener("click", () => {
     finishFirstRun();
@@ -2180,21 +2664,18 @@ function bindEvents() {
     prepareVoiceHandoff();
   });
   $("#walkthrough-exit").addEventListener("click", () => endGuidedWalkthrough());
-  $("#walkthrough-finish").addEventListener("click", () => endGuidedWalkthrough());
+  $("#walkthrough-finish").addEventListener("click", () => endGuidedWalkthrough({ restoreFocus: false, completed: true }));
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && !$("#product-tour").hidden) closeProductTour();
     else if (event.key === "Escape" && state.walkthroughActive) endGuidedWalkthrough();
   });
-  $$('[data-welcome-lang]').forEach(button => button.addEventListener("click", () => {
-    $$('[data-welcome-lang]').forEach(item => {
-      const selected = item === button;
-      item.classList.toggle("selected", selected);
-      item.setAttribute("aria-pressed", String(selected));
-    });
-    state.lang = button.dataset.welcomeLang;
-    document.documentElement.lang = state.lang;
-    updateOnboardingCopy();
-  }));
+  $("#begin-btn").addEventListener("click", () => {
+    state.speechLang = $("#welcome-speech-language").value;
+    state.textLang = $("#welcome-text-language").value;
+    updateSpeechLanguage(false);
+    updateTextLanguage(false);
+    setWelcomeStage("choice");
+  });
   $("#install-btn").addEventListener("click", async () => {
     if (!state.deferredInstall) return;
     state.deferredInstall.prompt();
@@ -2213,39 +2694,39 @@ function bindEvents() {
 function init() {
   renderStaticData();
   bindEvents();
+  document.addEventListener("pointerdown", unlockSpeechPlayback, { capture: true, passive: true });
+  document.addEventListener("keydown", unlockSpeechPlayback, { capture: true });
+  $("#speech-unavailable-dismiss").addEventListener("click", hideSpeechUnavailable);
   bindTapToTalk("home-mic", "find-input", "home-voice-status");
   bindTapToTalk("voice-mic", "transcript", "transcript-voice-status");
   bindHoldToTalk("contribute-mic", "contrib-steps");
-  $("#language-select").value = state.lang;
-  document.documentElement.lang = state.lang;
-  $$('[data-script]').forEach(button => {
-    const selected = button.dataset.script === state.script;
-    button.classList.toggle("active", selected);
-    button.setAttribute("aria-pressed", String(selected));
-  });
+  $("#speech-language-select").value = state.speechLang;
+  $("#welcome-speech-language").value = state.speechLang;
+  $("#text-language-select").value = state.textLang;
+  $("#welcome-text-language").value = state.textLang;
+  document.documentElement.lang = state.textLang;
+  localizeAppText();
+  watchLocalizedContent();
   updateNavigationControls();
   updateOnboardingCopy();
   parseRequest($("#transcript").value, { announce: false, navigate: false });
   const largeText = localStorage.getItem("kidhr-large-text") === "true";
   document.body.classList.toggle("large-text", largeText);
   $("#large-text-btn").setAttribute("aria-pressed", String(largeText));
-  $$('[data-welcome-lang]').forEach(button => {
-    const selected = button.dataset.welcomeLang === state.lang;
-    button.classList.toggle("selected", selected);
-    button.setAttribute("aria-pressed", String(selected));
-  });
   if (!localStorage.getItem("kidhr-welcomed")) {
     state.welcomeStage = "language";
     $("#welcome-language-step").hidden = false;
     $("#welcome-choice-step").hidden = true;
     $("#welcome").hidden = false;
     $(".app-shell").inert = true;
+    $(".app-shell").hidden = true;
     requestAnimationFrame(() => $(".modal-card").focus());
   }
   renderClaim();
   const requestedView = location.hash.slice(1) || "home";
   const initialView = requestedView === "voice" ? "home" : requestedView;
   showView(initialView, requestedView !== initialView);
+  localizeAppText();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/service-worker.js");
 }
 
