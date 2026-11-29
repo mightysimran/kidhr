@@ -1,7 +1,8 @@
 FROM nginx:stable-alpine
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY index.html styles.css app.js locales.js amritsar-places.js service-worker.js manifest.webmanifest icon.svg /usr/share/nginx/html/
+COPY index.html styles.css app.js locales.js amritsar-places.js service-worker.js manifest.webmanifest icon.svg favicon.svg /usr/share/nginx/html/
+COPY src/assets/logo.jpg /usr/share/nginx/html/src/assets/logo.jpg
 
 EXPOSE 80
 
