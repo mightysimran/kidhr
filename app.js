@@ -155,6 +155,47 @@ Object.assign(flowCopy.pa.roman, {
 });
 
 Object.assign(flowCopy.en, {
+  placeNotRecognized: "Place not understood yet",
+  locationRecoveryPrompt: ({ place }) => `I couldn’t identify “${place}.” Say it again by voice or edit it by text. You can also teach Kidhr a route the way locals describe it.`,
+  repeatLocationByVoice: "Repeat by voice",
+  editLocationByText: "Edit by text",
+  teachLocalRoute: "Teach Kidhr the route locals know",
+  repeatRoutePrompt: "Use the microphone to say the route again."
+});
+Object.assign(flowCopy.hi.native, {
+  placeNotRecognized: "जगह समझ नहीं आई",
+  locationRecoveryPrompt: ({ place }) => `“${place}” की जगह समझ नहीं आई। इसे आवाज़ से फिर बोलें या लिखकर बदलें। आप किद्धर को स्थानीय लोगों के बताए रास्ते के बारे में भी सिखा सकते हैं।`,
+  repeatLocationByVoice: "आवाज़ से फिर बोलें",
+  editLocationByText: "लिखकर बदलें",
+  teachLocalRoute: "स्थानीय रास्ता किद्धर को सिखाएँ",
+  repeatRoutePrompt: "रास्ता फिर से बोलने के लिए माइक्रोफ़ोन दबाएँ।"
+});
+Object.assign(flowCopy.hi.roman, {
+  placeNotRecognized: "Jagah samajh nahin aayi",
+  locationRecoveryPrompt: ({ place }) => `“${place}” ki jagah samajh nahin aayi. Ise awaaz se phir bolein ya likhkar badlein. Aap Kidhr ko local logon ke bataye raaste ke baare mein bhi sikha sakte hain.`,
+  repeatLocationByVoice: "Awaaz se phir bolein",
+  editLocationByText: "Likhkar badlein",
+  teachLocalRoute: "Local raasta Kidhr ko sikhaein",
+  repeatRoutePrompt: "Raasta phir se bolne ke liye microphone dabayein."
+});
+Object.assign(flowCopy.pa.native, {
+  placeNotRecognized: "ਥਾਂ ਸਮਝ ਨਹੀਂ ਆਈ",
+  locationRecoveryPrompt: ({ place }) => `“${place}” ਵਾਲੀ ਥਾਂ ਸਮਝ ਨਹੀਂ ਆਈ। ਇਸਨੂੰ ਆਵਾਜ਼ ਨਾਲ ਫਿਰ ਬੋਲੋ ਜਾਂ ਲਿਖ ਕੇ ਬਦਲੋ। ਤੁਸੀਂ ਕਿੱਧਰ ਨੂੰ ਸਥਾਨਕ ਲੋਕਾਂ ਦੇ ਦੱਸੇ ਰਸਤੇ ਬਾਰੇ ਵੀ ਸਿਖਾ ਸਕਦੇ ਹੋ।`,
+  repeatLocationByVoice: "ਆਵਾਜ਼ ਨਾਲ ਫਿਰ ਬੋਲੋ",
+  editLocationByText: "ਲਿਖ ਕੇ ਬਦਲੋ",
+  teachLocalRoute: "ਸਥਾਨਕ ਰਸਤਾ ਕਿੱਧਰ ਨੂੰ ਸਿਖਾਓ",
+  repeatRoutePrompt: "ਰਸਤਾ ਫਿਰ ਬੋਲਣ ਲਈ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਦਬਾਓ।"
+});
+Object.assign(flowCopy.pa.roman, {
+  placeNotRecognized: "Thaan samajh nahin aayi",
+  locationRecoveryPrompt: ({ place }) => `“${place}” vali thaan samajh nahin aayi. Isnu awaaz naal phir bolo jaan likh ke badlo. Tusi Kidhr nu sthaanik lokan de dasse raah baare vi sikha sakde ho.`,
+  repeatLocationByVoice: "Awaaz naal phir bolo",
+  editLocationByText: "Likh ke badlo",
+  teachLocalRoute: "Sthaanik raah Kidhr nu sikhao",
+  repeatRoutePrompt: "Raah phir bolan layi microphone dabao."
+});
+
+Object.assign(flowCopy.en, {
   currentLocationLabel: "Your current location",
   singleDestinationTitle: "One destination understood",
   singleDestinationDetail: ({ destination }) => `You named ${destination} as where you want to go. Kidhr will use your current location as the start. Choose how you travel and confirm; then Kidhr will ask to use your location.`,
@@ -368,6 +409,7 @@ const state = {
   routeInstructionLanguage: "en-US",
   geocodeCache: new Map(),
   lastGeocodeAt: 0,
+  unrecognizedEndpoint: null,
   maps: {},
   navStep: 0,
   navigationStatus: "idle",
@@ -680,6 +722,8 @@ function renderPlaceCatalog() {
   $("#clear-catalog-start").hidden = !state.catalogStartPlace;
   $("#places-empty").hidden = matches.length > 0;
   $("#places-list").innerHTML = matches.map(({ place, index }) => renderCatalogPlaceCard(place, index, nameCounts.get(normalizePlaceText(place.name)))).join("");
+  $("#places-empty-recovery").replaceChildren();
+  if (!matches.length && query) renderLocationRecovery($("#places-empty-recovery"), { endpoint: "catalog", place: $("#places-search").value.trim() });
 }
 
 function useCatalogPlace(place) {
@@ -694,9 +738,13 @@ function useCatalogPlace(place) {
 }
 
 function renderMemory(items, unknownPhrase = "") {
-  $("#memory-grid").innerHTML = items.length
-    ? items.map(item => `<article class="memory-card"><span class="memory-type">PROTOTYPE MEMORY · ${item.type}</span><h2>${item.was}</h2><span>was / is known as</span><div class="now"><span>⌖</span><strong>${item.now}</strong></div><p>${item.note}</p></article>`).join("")
-    : `<article class="memory-card"><span class="memory-type">NO MATCH YET</span><h2>Try another local name</h2><p>Your search is still in the box. You can also teach this place from the Teach screen.</p><button class="btn primary" data-view="contribute" data-unknown-phrase="${escapeHtml(unknownPhrase)}">Add this place</button></article>`;
+  const grid = $("#memory-grid");
+  if (items.length) {
+    grid.innerHTML = items.map(item => `<article class="memory-card"><span class="memory-type">PROTOTYPE MEMORY · ${item.type}</span><h2>${item.was}</h2><span>was / is known as</span><div class="now"><span>⌖</span><strong>${item.now}</strong></div><p>${item.note}</p></article>`).join("");
+    return;
+  }
+  grid.innerHTML = `<article class="memory-card"><span class="memory-type">NO MATCH YET</span><h2>Try another local name</h2><p>Your search is still in the box.</p><div id="memory-location-recovery"></div></article>`;
+  if (unknownPhrase) renderLocationRecovery($("#memory-location-recovery"), { endpoint: "memory", place: unknownPhrase });
 }
 
 function requestReadback() {
@@ -705,11 +753,7 @@ function requestReadback() {
   const lang = state.lang;
   if (state.requestMode === "unknown") {
     if (!state.requestText) return copy[lang].confirm;
-    if (state.script === "native" && lang === "hi") return `मैंने “${state.requestText}” सुना। क्या इसे खोजूँ?`;
-    if (state.script === "native" && lang === "pa") return `ਮੈਂ “${state.requestText}” ਸੁਣਿਆ। ਕੀ ਇਸਨੂੰ ਲੱਭਾਂ?`;
-    if (lang === "hi") return `Maine suna “${state.requestText}”. Kya ise dhoondhun?`;
-    if (lang === "pa") return `Main suneya “${state.requestText}”. Ki isnu labhan?`;
-    return `I heard “${state.requestText}”. Should I look for this place?`;
+    return flowText("locationRecoveryPrompt", { place: state.requestText });
   }
   if (state.requestMode === "unavailable") {
     const found = endpointLabel(state.routeDestination, "destination") || destination;
@@ -756,11 +800,16 @@ function endpointLabel(place, side) {
 }
 
 function parseRequest(query, { announce = true, navigate = true, preserveRoutePreview = false, originPlaceOverride = null, destinationPlaceOverride = null } = {}) {
+  const previousUnrecognizedEndpoint = preserveRoutePreview ? state.unrecognizedEndpoint : null;
   state.routePreviewConfirmed = Boolean(preserveRoutePreview && state.routePreviewConfirmed);
   $("#route-empty-description").textContent = "Search for places, choose how you’re travelling, and confirm to see route details.";
   updateTravelModeControl();
   state.routeRequestId += 1;
   $("#place-choices").replaceChildren();
+  $("#voice-location-recovery").replaceChildren();
+  $("#voice-location-recovery").hidden = true;
+  $("#confirm-route").hidden = false;
+  $(".alias-note").hidden = false;
   const text = query.trim();
   const routeFiller = new Set([
     "i", "m", "my", "your", "am", "are", "was", "and", "want", "need", "go", "get", "take", "me", "you", "find", "show", "visit", "reach", "the", "a", "an", "to", "at", "please", "route", "way", "directions", "direction", "how", "what", "can", "could", "would", "like",
@@ -818,6 +867,7 @@ function parseRequest(query, { announce = true, navigate = true, preserveRoutePr
   state.activeRouteSteps = [];
   Object.values(state.maps).forEach(syncRouteMap);
   state.requestMode = state.routeAvailable ? "mapped" : currentLocationRequested && destinationText ? "current" : originText && destinationText ? "lookup" : originPlace || destinationPlace ? "unavailable" : "unknown";
+  state.unrecognizedEndpoint = state.requestMode === "unknown" ? "request" : previousUnrecognizedEndpoint;
   const origin = currentLocationRequested ? flowText("currentLocationLabel") : originPlace?.name || (originText || "Your starting point is not identified");
   const destination = destinationPlace?.name || destinationText || "Destination not identified";
   $("#transcript").value = text;
@@ -850,11 +900,16 @@ function parseRequest(query, { announce = true, navigate = true, preserveRoutePr
     $("#confirm-route").textContent = "Edit request";
     $("#voice-state").textContent = "Place not recognised";
   } else {
-    aliasTitle.textContent = "Place not matched yet";
-    aliasCopy.textContent = "Your words are preserved. Try another name or teach this route to the community.";
+    $(".alias-note").hidden = true;
     refreshReadback();
-    $("#confirm-route").textContent = "Teach this route";
+    $("#confirm-route").textContent = flowText("teachLocalRoute");
     $("#voice-state").textContent = "Place not recognised";
+    renderLocationRecovery($("#voice-location-recovery"), { endpoint: "request", place: text || destination, includeTeach: false });
+  }
+  if (preserveRoutePreview && state.routePreviewConfirmed && previousUnrecognizedEndpoint && state.requestMode !== "unknown") {
+    state.unrecognizedEndpoint = previousUnrecognizedEndpoint;
+    const missing = previousUnrecognizedEndpoint === "origin" ? state.originQuery : state.destinationQuery;
+    renderLocationRecovery($("#place-choices"), { endpoint: previousUnrecognizedEndpoint, place: missing });
   }
   if (navigate) showView("voice");
   if (announce) speak($("#readback").textContent);
@@ -920,6 +975,87 @@ function renderPlaceChoices() {
       container.append(button);
     });
   });
+}
+
+function renderLocationRecovery(container, { endpoint, place, includeTeach = true }) {
+  container.replaceChildren();
+  container.hidden = false;
+  const card = document.createElement("section");
+  card.className = "location-recovery-card";
+  card.setAttribute("role", "group");
+  const prompt = document.createElement("p");
+  prompt.setAttribute("role", "status");
+  prompt.textContent = flowText("locationRecoveryPrompt", { place: place || state.requestText || flowText("placeNotRecognized") });
+  const actions = document.createElement("div");
+  actions.className = "location-recovery-actions";
+  const recoveryActions = [
+    ["voice", flowText("repeatLocationByVoice")],
+    ["text", flowText("editLocationByText")]
+  ];
+  if (includeTeach) recoveryActions.push(["teach", flowText("teachLocalRoute")]);
+  recoveryActions.forEach(([action, label]) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn secondary";
+    button.dataset.locationRecoveryAction = action;
+    button.dataset.locationEndpoint = endpoint;
+    button.dataset.locationRecoveryPlace = place || "";
+    if (endpoint === "memory") button.setAttribute("data-unknown-phrase", place || "");
+    button.disabled = action === "voice" && $("#voice-mic").disabled;
+    button.textContent = label;
+    actions.append(button);
+  });
+  card.append(prompt, actions);
+  container.append(card);
+}
+
+function openTeachRoute({ origin: originOverride, destination: destinationOverride } = {}) {
+  const origin = originOverride ?? (state.originQuery === "My location" ? "" : state.originQuery);
+  const destination = destinationOverride ?? (state.destinationQuery || state.requestText);
+  $("#contrib-origin").value = origin;
+  $("#contrib-destination").value = destination;
+  setFieldError($("#contrib-origin"), $("#contrib-origin-error"));
+  setFieldError($("#contrib-destination"), $("#contrib-destination-error"));
+  showView("contribute");
+  (origin ? $("#contrib-destination") : $("#contrib-origin")).focus();
+}
+
+function handleLocationRecoveryAction(button) {
+  const endpoint = button.dataset.locationEndpoint || state.unrecognizedEndpoint || "request";
+  const place = button.dataset.locationRecoveryPlace || button.dataset.unknownPhrase || "";
+  if (endpoint === "catalog" || endpoint === "memory") {
+    if (button.dataset.locationRecoveryAction === "teach") {
+      openTeachRoute({ origin: "", destination: place });
+      return;
+    }
+    $("#find-input").value = place;
+    showView("home");
+    if (button.dataset.locationRecoveryAction === "voice") {
+      $("#home-voice-status").textContent = flowText("repeatRoutePrompt");
+      ($("#home-mic").disabled ? $("#find-input") : $("#home-mic")).focus();
+    } else {
+      $("#find-input").focus();
+    }
+    return;
+  }
+  state.unrecognizedEndpoint = endpoint;
+  if (button.dataset.locationRecoveryAction === "voice") {
+    showView("voice");
+    $("#transcript-voice-status").textContent = flowText("repeatRoutePrompt");
+    $("#voice-mic").focus();
+    return;
+  }
+  if (button.dataset.locationRecoveryAction === "text") {
+    showView("voice");
+    if (endpoint !== "request" && state.requestMode !== "unknown") {
+      $(`[data-edit-detail="${endpoint}"]`).click();
+    } else {
+      $("#transcript").focus();
+      $("#transcript").select();
+    }
+    return;
+  }
+  if (button.dataset.locationRecoveryAction === "teach") openTeachRoute();
 }
 
 function addRouteAction(label, action) {
@@ -1030,26 +1166,13 @@ async function resolveAndRoute() {
     }
     if (requestId !== state.routeRequestId) return;
     if (!state.originCandidates.length || !state.destinationCandidates.length) {
-      const missing = !state.originCandidates.length ? state.originQuery : state.destinationQuery;
+      const endpoint = !state.originCandidates.length ? "origin" : "destination";
+      const missing = endpoint === "origin" ? state.originQuery : state.destinationQuery;
+      state.unrecognizedEndpoint = endpoint;
       $("#route-status").textContent = flowText("placeNotFound", { place: missing });
       $("#route-badge").textContent = "Place not found";
-      const back = document.createElement("button");
-      back.type = "button";
-      back.className = "btn secondary";
-      back.dataset.view = "home";
-      back.textContent = "Edit the request";
-      back.addEventListener("click", () => showView("home"));
-      $("#place-choices").append(back);
-      const contribute = document.createElement("button");
-      contribute.type = "button";
-      contribute.className = "btn secondary";
-      contribute.textContent = "Teach kidhr this place";
-      contribute.addEventListener("click", () => {
-        $("#contrib-origin").value = state.originQuery;
-        $("#contrib-destination").value = state.destinationQuery;
-        showView("contribute");
-      });
-      $("#place-choices").append(contribute);
+      renderLocationRecovery($("#place-choices"), { endpoint, place: missing });
+      speak(flowText("locationRecoveryPrompt", { place: missing }));
       return;
     }
     if (state.originCandidates.length === 1 && !state.originNeedsConfirmation) state.routeOrigin = state.originCandidates[0];
@@ -1076,6 +1199,11 @@ async function resolveAndRoute() {
     if (error.kind === "place") {
       $("#route-status").textContent = flowText("placeNotFound", { place: state.destinationQuery });
       $("#route-badge").textContent = "Place not found";
+      state.unrecognizedEndpoint = "destination";
+      setRouteActions({ reason: "No route is available until the destination is identified." });
+      renderLocationRecovery($("#place-choices"), { endpoint: "destination", place: state.destinationQuery });
+      speak(flowText("locationRecoveryPrompt", { place: state.destinationQuery }));
+      return;
     } else if (error.kind === "location-denied") {
       $("#route-status").textContent = flowText("locationDenied", { destination: endpointLabel(state.routeDestination, "destination") });
       $("#route-badge").textContent = "Location denied";
@@ -1624,6 +1752,10 @@ function reviewClaim(vote) {
 }
 
 function bindEvents() {
+  document.addEventListener("click", event => {
+    const button = event.target.closest("[data-location-recovery-action]");
+    if (button) handleLocationRecoveryAction(button);
+  });
   $$('[data-view]').forEach(button => button.addEventListener("click", () => showView(button.dataset.view)));
   $$('[data-view-link]').forEach(link => link.addEventListener("click", event => { event.preventDefault(); showView(link.dataset.viewLink); }));
   $("#places-search").addEventListener("input", renderPlaceCatalog);
@@ -1742,9 +1874,8 @@ function bindEvents() {
       return;
     }
     if (state.requestMode === "unknown") {
-      $("#contrib-destination").value = $("#transcript").value;
-      showView("contribute");
-      const message = "Your request is preserved. Add public landmarks when you know them.";
+      openTeachRoute();
+      const message = flowText("teachLocalRoute");
       toast(message); speak(message); return;
     }
     if (state.requestMode === "unavailable") {
