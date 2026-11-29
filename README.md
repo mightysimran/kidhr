@@ -254,7 +254,7 @@ Install Docker Desktop or Docker Engine with the Compose plugin. On Windows and 
 docker compose up --build
 ```
 
-Open `http://localhost:3000`. Docker Compose serves the app through Nginx and forwards speech requests to the Python speech service.
+This single command rebuilds the app from the current checkout, pulls updated base images, and waits for the local speech server to be ready. Open `http://localhost:3000`. Docker Compose serves the app through Nginx and forwards speech requests to the Python speech service.
 
 Check the running service with:
 

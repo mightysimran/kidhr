@@ -5,4 +5,8 @@ COPY requirements.txt speech_service.py ./
 RUN pip install --no-cache-dir -r requirements.txt
 
 EXPOSE 8000
+
+HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3 \
+  CMD ["python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8000), timeout=2).close()"]
+
 CMD ["python", "speech_service.py"]
