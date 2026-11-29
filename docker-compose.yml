@@ -5,4 +5,11 @@ services:
       dockerfile: Dockerfile
     ports:
       - "3000:80"
+    depends_on:
+      - speech
+    restart: unless-stopped
+  speech:
+    build:
+      context: .
+      dockerfile: Dockerfile.speech
     restart: unless-stopped

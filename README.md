@@ -14,7 +14,8 @@ This repository contains the first interactive PWA prototype. It demonstrates th
 | --- | --- |
 | Amritsar product experience | Interactive prototype |
 | Responsive layouts | Implemented for phone, tablet, and desktop |
-| Voice input and spoken replies | Implemented through browser speech APIs |
+| Voice input | Browser speech recognition |
+| Spoken replies | Microsoft Edge Neural TTS through a no-key speech endpoint, with a matching browser voice as fallback |
 | Optional first-run guide and sample request | Implemented |
 | Live route geometry | Loaded from a public OSM-based router for the selected mode when available |
 | Contributions and reviews | Browser-local prototype |
@@ -74,7 +75,7 @@ Route Preview labels its duration as an estimate from the selected routing profi
 
 ## First-run guide and sample request
 
-On first use, choose a reply language, then choose how to learn:
+On first use, choose a spoken language and an app-text language independently, then choose how to learn:
 
 - **Walk me through an example** starts a hands-on, voice-first walkthrough. A small progress coach stays visible as you speak, review the transcript and places, choose a travel mode, and inspect the route preview. Exit at any time or finish from the route preview.
 - **Read quick instructions** opens a self-paced guide. Its closing actions let you try the voice example or plan a route on your own.
@@ -119,7 +120,7 @@ Speaking either request opens transcript review only after voice recognition, ke
 
 - First-use language selection for Punjabi, Hindi, and English
 - Support for mixed-language and colloquial requests
-- Roman, Gurmukhi, and Devanagari presentation controls
+- Independent spoken-language and app-text selectors for English, Hindi, and Punjabi; Hindi and Punjabi app text use native scripts
 - Press-and-hold voice input using the browser Web Speech API
 - Editable transcripts and alternative recognized phrases
 - Spoken and visible feedback for voice actions
@@ -158,12 +159,12 @@ The prototype deliberately uses a small static architecture so teammates can run
 | Place search | Curated local seed set of 43 prominent destinations, with user-triggered Nominatim search across Amritsar and Attari for other names |
 | Travel modes | Walk, bicycle, motorcycle, scooter/moped, car/auto-rickshaw, and bus road route |
 | Routing | Public Valhalla OpenStreetMap service using the selected mode profile |
-| Speech input | Browser Web Speech API |
-| Spoken replies | Browser Speech Synthesis API |
+| Speech input | Browser Web Speech API, using the spoken-language choice |
+| Spoken replies | Microsoft Edge Neural TTS online voices through `/api/speech`; matching browser-installed voices are the fallback |
 | Pilot persistence | Browser `localStorage` |
 | Offline support | Service worker and web app manifest |
-| Local container | Docker Compose with Nginx |
-| Hosting | Static Vercel deployment |
+| Local container | Docker Compose with Nginx and a small Python speech service |
+| Hosting | Vercel static app and Python speech function |
 
 Leaflet and web fonts are loaded from public CDNs. Maps, live routing, fonts, and first-time asset loading therefore need an internet connection.
 
@@ -172,7 +173,10 @@ Leaflet and web fonts are loaded from public CDNs. Maps, live routing, fonts, an
 ```mermaid
 flowchart TB
     UI[index.html and styles.css] --> APP[app.js state and interaction layer]
-    APP --> SPEECH[Browser speech recognition and synthesis]
+    APP --> ASR[Browser speech recognition]
+    APP --> API[Same-origin /api/speech]
+    API --> EDGE_TTS[Microsoft Edge Neural TTS]
+    APP -. service unavailable .-> LOCAL_TTS[Matching browser voice fallback]
     APP --> MAP[Leaflet map renderer]
     MAP --> TILES[OpenStreetMap tile service]
     APP --> GEOCODER[OpenStreetMap place search]
@@ -182,7 +186,9 @@ flowchart TB
     CACHE --> UI
 ```
 
-There is no application server in this version. The browser owns the interaction state and talks directly to public map and routing services. That makes the prototype quick to run, but it also explains why shared community records, strong identity, moderation, and trusted verification require the planned backend.
+The browser owns interaction state and talks directly to public map and routing services. Speech requests use a small server-side function so Chrome can reach the neural speech service without client credentials. Shared community records, strong identity, moderation, and trusted verification still require the planned backend.
+
+The Edge Read Aloud service is not a contracted public API. Microsoft may change or rate-limit it; kidhr falls back to a matching installed browser voice when synthesis fails.
 
 ## Project structure
 
@@ -191,10 +197,15 @@ kidhr/
 ├── index.html              Main application markup and eight screens
 ├── styles.css              Responsive layout and visual system
 ├── app.js                  Application state, voice, maps, flows, and storage
+├── locales.js              Hindi and Punjabi interface translations
+├── speech_service.py       No-key Edge TTS request handler
+├── api/speech.py           Vercel speech function entry point
+├── requirements.txt        Python speech dependency
 ├── service-worker.js       Application-shell caching
 ├── manifest.webmanifest    PWA metadata and installation settings
 ├── icon.svg                Application icon
 ├── Dockerfile              Reproducible Nginx container image
+├── Dockerfile.speech       Local speech service image
 ├── docker-compose.yml      One-command local container startup
 ├── nginx.conf              Static files and SPA fallback routing
 ├── .dockerignore           Files excluded from the image build context
@@ -223,11 +234,12 @@ The current JavaScript is intentionally contained in one file for a small protot
 ## Requirements
 
 - A modern browser, preferably current Chrome or Edge for the broadest speech-recognition support
-- Node.js 18 or newer for the project check and optional local server
-- An internet connection for map tiles, live routing, CDN assets, and browser speech services
+- Node.js 18 or newer for the project check and optional static server
+- Python 3.12 or Docker for the local speech endpoint
+- An internet connection for map tiles, live routing, CDN assets, and Edge Neural speech synthesis
 - Microphone permission when testing voice input
 
-No `npm install` is required because the project has no package dependencies.
+No `npm install` is required because the project has no npm dependencies. The speech function uses the pinned `edge-tts` Python package.
 
 ## Run locally
 
@@ -239,7 +251,7 @@ Install Docker Desktop or Docker Engine with the Compose plugin, then run this c
 docker compose up --build
 ```
 
-Open `http://localhost:3000`. The port mapping is declared in `docker-compose.yml`, and the main kidhr screen is served directly by Nginx.
+Open `http://localhost:3000`. Docker Compose serves the app through Nginx and forwards speech requests to the Python speech service.
 
 Check the running service with:
 
@@ -253,7 +265,7 @@ Stop and remove the local container with:
 docker compose down
 ```
 
-The prototype needs no environment variables or secret keys, so no `.env` file is required. Maps, routing, web fonts, and browser speech services still require network access from the browser.
+No environment variables or API keys are required. Speech replies use Microsoft's online Edge Neural TTS voices through kidhr's `/api/speech` endpoint. The endpoint uses the no-key Edge Read Aloud service; Microsoft can change or rate-limit this undocumented service. If it fails, kidhr tries a matching voice installed in the browser.
 
 ### Run without Docker
 
@@ -266,7 +278,7 @@ cd /path/to/kidhr
 npx serve .
 ```
 
-The first run may ask permission to download the `serve` utility. Open the local URL printed in the terminal.
+The first run may ask permission to download the `serve` utility. Open the local URL printed in the terminal. This static-only option does not include the speech endpoint, so spoken replies depend on matching voices installed in the browser; use Docker Compose to run the full local speech setup.
 
 ### Option 2 using Python
 
@@ -319,8 +331,8 @@ The first build stores pilot state in browser `localStorage`.
 
 | Key | Purpose |
 | --- | --- |
-| `kidhr-lang` | Selected reply language |
-| `kidhr-script` | Selected writing system |
+| `kidhr-text-lang` | App-text language |
+| `kidhr-speech-lang` | Spoken-response and recognition language |
 | `kidhr-user` | Random local browser identifier |
 | `kidhr-welcomed` | First-run guide choice completed |
 | `kidhr-large-text` | Large-text preference |
@@ -335,7 +347,7 @@ The local identifier only supports prototype self-review and duplicate-review de
 
 Voice recognition is started only while a microphone control is held. Releasing or cancelling the press stops recognition. The application does not save raw audio.
 
-Speech processing behavior depends on the browser and operating system. Some browsers may send audio to their speech provider. Production privacy documentation should describe the chosen speech provider before a public pilot.
+Speech recognition runs through the browser and may be processed by its speech provider. Raw audio is not saved by kidhr. Spoken reply text and its selected language are sent through kidhr's speech endpoint to Microsoft's Edge TTS service. If the online service is unavailable, a matching browser-installed voice is used. The Edge Read Aloud endpoint is undocumented and may change or be rate-limited.
 
 When voice recognition is unsupported or permission is denied, the interface keeps typed input available. Confirmed text remains editable.
 
@@ -362,10 +374,10 @@ Import the repository into Vercel and use these settings.
 | Build Command | Leave blank |
 | Output Directory | Leave blank |
 | Install Command | Leave blank or use the automatic default |
-| Environment Variables | None for this prototype |
+| Environment Variables | None |
 | Production Branch | `main` |
 
-Select **Deploy** after reviewing the settings. Vercel serves the repository as a static site and applies the SPA rewrite and service-worker cache header from `vercel.json`.
+Select **Deploy** after reviewing the settings. Vercel serves the static app, installs the speech function's Python dependency from `requirements.txt`, and applies the SPA rewrite and service-worker cache header from `vercel.json`.
 
 After deployment, test microphone permission, maps, routing, sharing, refresh behavior, and installation from the generated HTTPS URL.
 
@@ -397,7 +409,6 @@ The next production phase should retain the current interaction model while movi
 - Store landmarks, aliases, routes, ordered steps, claims, reviews, disputes, and profiles in Postgres with PostGIS.
 - Apply row-level security and server validation for all writes.
 - Reject self-reviews and duplicate votes in database constraints or trusted server functions.
-- Keep API keys and speech-provider credentials on the server.
 - Discard raw audio after transcription.
 - Validate route geometry against the selected mode’s OSM access rules.
 - Require two independent positive confirmations, including one field-based review, before Community Verified status is possible.

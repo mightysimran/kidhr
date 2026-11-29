@@ -18,12 +18,11 @@
       <span class="brand-mark">ਕਿੱਧਰ?</span>
       <p class="eyebrow" id="welcome-eyebrow">WELCOME TO KIDHR</p>
       <h1 id="welcome-title">Tusi keh ke daso. <br>Raasta assi labhange.</h1>
-      <p id="welcome-description">Choose the language kidhr should listen and reply in.</p>
+      <p id="welcome-description">Choose the language for spoken responses and the language for app text.</p>
       <div id="welcome-language-step">
-        <div class="language-grid">
-          <button class="language-card" data-welcome-lang="pa"><strong>ਪੰਜਾਬੀ</strong><span>Punjabi</span></button>
-          <button class="language-card" data-welcome-lang="hi"><strong>हिन्दी</strong><span>Hindi</span></button>
-          <button class="language-card selected" data-welcome-lang="en"><strong>English</strong><span>English</span></button>
+        <div class="welcome-language-settings">
+          <label class="language-setting"><span>Spoken language</span><select id="welcome-speech-language"><option value="en">English</option><option value="pa">ਪੰਜਾਬੀ</option><option value="hi">हिन्दी</option></select></label>
+          <label class="language-setting"><span>App text</span><select id="welcome-text-language"><option value="en">English</option><option value="pa">ਪੰਜਾਬੀ</option><option value="hi">हिन्दी</option></select></label>
         </div>
         <button class="btn primary full" id="begin-btn">Continue</button>
       </div>
@@ -77,8 +76,8 @@
         <a class="mobile-brand" href="#home" data-view-link="home"><span class="brand-pin">k</span><strong>kidhr</strong></a>
         <p class="location-chip"><span>●</span> Amritsar, Punjab</p>
         <div class="top-actions">
-          <label><span class="sr-only">Reply language</span><select id="language-select"><option value="en">English</option><option value="pa">ਪੰਜਾਬੀ</option><option value="hi">हिन्दी</option></select></label>
-          <div class="segment" role="group" aria-label="Writing system"><button data-script="roman" class="active" aria-pressed="true">Roman script</button><button data-script="native" aria-pressed="false">Native script</button></div>
+          <label class="language-setting"><span>Spoken</span><select id="speech-language-select" aria-label="Spoken language"><option value="en">English</option><option value="pa">ਪੰਜਾਬੀ</option><option value="hi">हिन्दी</option></select></label>
+          <label class="language-setting"><span>App text</span><select id="text-language-select" aria-label="App text language"><option value="en">English</option><option value="pa">ਪੰਜਾਬੀ</option><option value="hi">हिन्दी</option></select></label>
           <button class="install-btn" id="install-btn" hidden>↓ <span>Install kidhr</span></button>
         </div>
       </header>
@@ -108,7 +107,7 @@
                 <div class="field-control"><input id="find-input" autocomplete="off" aria-describedby="find-error" placeholder="Where do you want to go? e.g. Hall Gate to Darbar Sahib"><p class="field-error" id="find-error" role="alert" hidden></p></div>
                 <button type="submit" class="btn primary">Find way</button>
               </form>
-              <div class="privacy-line"><span>◌</span> kidhr does not save raw audio. Speech recognition is handled by your browser.</div>
+              <div class="privacy-line"><span>◌</span> kidhr does not save raw audio. Your browser handles speech recognition. Spoken reply text is sent through kidhr's speech endpoint to Microsoft's Edge TTS service; a matching installed browser voice is used if the service is unavailable.</div>
               <button class="text-btn home-guide-link" id="open-guide" type="button">How to use kidhr</button>
             </div>
             <aside class="nearby-panel">
@@ -125,7 +124,7 @@
 
         <section class="view" data-screen="places" aria-labelledby="places-title">
           <div class="page-head memory-head">
-            <div><p class="eyebrow">PROMINENT AMRITSAR PLACES</p><h1 id="places-title">Places in Amritsar</h1><p>A curated starter set of major landmarks, campuses, parks, and destinations. Community contributions and verification are planned for a future version.</p><p class="place-directory-sources"><a href="https://amritsar.nic.in/tourist-places/" target="_blank" rel="noopener">District tourist places</a> · <a href="https://amritsar.nic.in/public-utility-category/universities/" target="_blank" rel="noopener">District colleges and universities</a> · <a href="https://online.gndu.ac.in/punjabi/pdf/affcolleges.pdf" target="_blank" rel="noopener">GNDU affiliated colleges</a> · Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></p></div>
+            <div><p class="eyebrow">PROMINENT AMRITSAR PLACES</p><h1 id="places-title">Places in Amritsar</h1><p>A curated starter set of major landmarks, campuses, parks, and destinations. Community contributions and verification are planned for a future version.</p><p class="place-directory-sources"><a href="https://amritsar.nic.in/tourist-places/" target="_blank" rel="noopener">District tourist places</a> · <a href="https://amritsar.nic.in/public-utility-category/universities/" target="_blank" rel="noopener">District colleges and universities</a> · <a href="https://online.gndu.ac.in/punjabi/pdf/affcolleges.pdf" target="_blank" rel="noopener">GNDU affiliated colleges</a> · Map data © <a data-provider-text="true" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></p></div>
             <label class="search-box"><span aria-hidden="true">⌕</span><span class="sr-only">Search prominent Amritsar places</span><input id="places-search" type="search" aria-controls="places-list" placeholder="Search landmarks, campuses, parks…"></label>
           </div>
           <div class="place-directory-summary">
@@ -253,7 +252,7 @@
         <section class="view" data-screen="verify" aria-labelledby="verify-title">
           <div class="page-head"><div><p class="eyebrow">PROTOTYPE COMMUNITY CHECK</p><h1 id="verify-title">Does this route sound right?</h1><p>This demo review is saved only on this device and is not live community verification.</p></div><span class="state-pill" id="claim-count">1 route to check</span></div>
           <div class="verify-layout">
-            <article class="card claim-card" id="claim-card"><div class="claim-top"><span class="status unverified">Prototype · Unverified</span><span id="claim-author">Demo route claim</span></div><h2 id="claim-title">Hall Gate to Katra Ahluwalia</h2><p id="claim-steps">Enter through Hall Gate, continue along Hall Bazaar and follow the public lane towards Katra Ahluwalia.</p><div class="evidence"><span>⌖ Public landmarks</span><span id="claim-mode">◌ Walking route</span></div><label class="check-row"><input type="checkbox" id="used-route"><span><strong>I have used this route</strong><small>This records prototype feedback on this device only.</small></span></label><label>Optional local note<textarea id="review-note" rows="3" placeholder="What should another traveler know?"></textarea></label><div class="vote-row"><button data-vote="no" class="btn danger">Nahi</button><button data-vote="unknown" class="btn secondary">Pata nahi</button><button data-vote="yes" class="btn primary">Haan</button></div></article>
+            <article class="card claim-card" id="claim-card"><div class="claim-top"><span class="status unverified">Prototype · Unverified</span><span id="claim-author">Demo route claim</span></div><h2 id="claim-title">Hall Gate to Katra Ahluwalia</h2><p id="claim-steps" data-user-content="true">Enter through Hall Gate, continue along Hall Bazaar and follow the public lane towards Katra Ahluwalia.</p><div class="evidence"><span>⌖ Public landmarks</span><span id="claim-mode">◌ Walking route</span></div><label class="check-row"><input type="checkbox" id="used-route"><span><strong>I have used this route</strong><small>This records prototype feedback on this device only.</small></span></label><label>Optional local note<textarea id="review-note" rows="3" placeholder="What should another traveler know?"></textarea></label><div class="vote-row"><button data-vote="no" class="btn danger">Nahi</button><button data-vote="unknown" class="btn secondary">Pata nahi</button><button data-vote="yes" class="btn primary">Haan</button></div></article>
             <aside class="card trust-card"><p class="eyebrow">HOW TRUST GROWS</p><h2>Community Verified needs</h2><ul><li><strong>2</strong> independent positive reviews</li><li><strong>1</strong> review from someone who has used the route</li><li><strong>0</strong> serious unresolved disputes</li></ul><p>Route authors cannot verify their own route, and each person gets one review.</p></aside>
           </div>
         </section>
@@ -271,6 +270,7 @@
   </div>
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/locales.js" defer></script>
   <script src="/amritsar-places.js" defer></script>
   <script src="/app.js" defer></script>
 </body>
