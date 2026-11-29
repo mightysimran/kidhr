@@ -98,7 +98,7 @@ if (!app.includes('$(".app-shell").hidden = true;') || !app.includes('$(".app-sh
 for (const alias of ["Amritsar Junction", "Railway Station", "Darbar Sahib", "Golden Temple"]) {
   if (!app.includes(alias)) throw new Error(`Missing canonical place alias: ${alias}`);
 }
-for (const guideElement of ['id="welcome-choice-step"', 'id="welcome-tour-button"', 'id="welcome-read-button"', 'id="product-tour"', 'id="open-guide"', 'id="guide-sample"', 'id="guide-plan"', 'id="guide-close"', 'id="walkthrough-coach"', 'id="walkthrough-progress"', 'id="walkthrough-exit"', 'id="walkthrough-finish"', 'id="home-mic"', 'id="home-voice-example"', 'id="transcript-voice-example"', 'id="contribute-voice-example"', 'id="find-form"']) {
+for (const guideElement of ['id="welcome-choice-step"', 'id="welcome-tour-button"', 'id="welcome-read-button"', 'id="product-tour"', 'id="open-guide"', 'id="guide-sample"', 'id="guide-plan"', 'id="guide-close"', 'id="walkthrough-coach"', 'id="walkthrough-progress"', 'id="walkthrough-exit"', 'id="walkthrough-finish"', 'id="home-mic"', 'id="home-voice-example"', 'id="transcript-voice-example"', 'id="find-form"']) {
   if (!html.includes(guideElement)) throw new Error(`Missing optional first-run guide element: ${guideElement}`);
 }
 for (const guideBehavior of ["function startGuideExample()", "function startGuidedWalkthrough()", "function prepareVoiceHandoff(", 'parseRequest("", { announce: false, navigate: false })', "function renderWalkthrough(viewName)", "function endGuidedWalkthrough(", "function openProductTour(", "function closeProductTour(", 'localStorage.setItem("kidhr-welcomed", "yes")', 'showView("home")', 'input.value = ""', "copy.exampleVoiceHint", "copy.exampleTypedHint", "copy.walkthroughStepLabel"]) {
@@ -140,6 +140,14 @@ if (!html.includes("Automatic rerouting is not available in this prototype")) th
 if (!app.includes('state.navStep === 0') || !app.includes('state.navStep -= 1')) throw new Error("Recovery must handle first and later route steps.");
 if (!app.includes("Location permission was denied") || !app.includes("Location is unavailable right now")) throw new Error("Recovery location failures must preserve other actions.");
 if (!html.includes("PROTOTYPE COMMUNITY CHECK") || !html.includes("PROTOTYPE LANDMARK MEMORY") || !app.includes("PROTOTYPE MEMORY")) throw new Error("Seeded community content must be labelled as prototype data.");
+if (!html.includes('id="claims-list"') || !app.includes("function renderClaims()") || !app.includes("claims.map(claim =>")) throw new Error("Verify must render every saved route contribution.");
+if (!app.includes('return JSON.parse(localStorage.getItem("kidhr-claims") || "[]");') || app.includes("seed-hall-katra")) throw new Error("Verify must start empty and use submitted route contributions only.");
+if (!html.includes("Routes you submit appear in Verify") || !html.includes("Real community reviews need active, signed-in users") || !html.includes("Real verification needs active, independent users with sign-ins")) throw new Error("Teach and Verify must clearly disclose the local prototype review flow and production requirements.");
+if (!html.includes("Prototype review simulation") || !app.includes('card.querySelectorAll("[data-vote], [data-used-route], [data-review-note]")') || app.includes("You cannot verify your own route")) throw new Error("Prototype reviewers must be able to review any saved route and see the local review result.");
+const contributeScreen = html.slice(html.indexOf('data-screen="contribute"'), html.indexOf('data-screen="verify"'));
+for (const sample of ["e.g. Hall Gate", "e.g. Katra Ahluwalia", "Try describing a turn:", "Hall Gate <span>······</span> Your place"]) {
+  if (contributeScreen.includes(sample)) throw new Error("Teach a route must not contain route examples: " + sample);
+}
 if (html.includes('class="sidebar-note"') || html.includes('id="community-count"') || html.includes('id="large-text-btn"') || app.includes('kidhr-large-text') || css.includes("body.large-text")) throw new Error("Removed sidebar extras must not remain in the app.");
 if (!html.includes('data-view="memory"') || !html.includes('data-screen="memory"')) throw new Error("Landmark Memory navigation and page must remain available.");
 if (!app.includes("data-unknown-phrase") || !app.includes('dataset.unknownPhrase')) throw new Error("Unknown Memory searches must carry their phrase into Teach.");
@@ -154,4 +162,4 @@ for (const accessibilityCopy of ["Search Landmark Memory", "Start route", "Promi
 if (!app.includes("title: markerLabel, alt: markerLabel")) throw new Error("Map endpoint markers must have accessible labels.");
 if (!html.includes('id="preview-steps-disclosure"') || !app.includes("disclosure.open = false")) throw new Error("Complete route steps must be collapsible by default.");
 if (!app.includes('window.addEventListener("beforeinstallprompt"') || !html.includes('id="install-btn" hidden')) throw new Error("Install control must only appear when installation is available.");
-console.log("PASS: JavaScript syntax, full-sentence place extraction, and all eight reachable screens verified.");
+console.log("PASS: JavaScript syntax, place extraction, prototype route review, and all eight reachable screens verified.");

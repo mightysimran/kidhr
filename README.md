@@ -18,7 +18,7 @@ This repository contains the first interactive PWA prototype. It demonstrates th
 | Spoken replies | Microsoft Edge Neural TTS through `/api/speech` for English and Hindi; browser/device speech synthesis for Punjabi when a matching voice is available |
 | Optional first-run guide and sample request | Implemented |
 | Live route geometry | Loaded from a public OSM-based router for the selected mode when available |
-| Contributions and reviews | Browser-local prototype |
+| Route contributions and reviews | Browser-local prototype with simulated reviewer access |
 | Shared community database | Planned |
 | Authentication and production trust rules | Planned |
 | Production field validation | Required before public navigation use |
@@ -101,10 +101,10 @@ Railway station to Darbar Sahib
 5. Wait for matching route geometry or read the visible fallback status.
 6. Open Step-by-step route mode and use Repeat, Next/Mark route finished, Galat raasta, Pause, and Stop.
 7. Open Teach to save a local route claim.
-8. Open Verify to see why route authors cannot approve their own claims.
+8. Open Verify to review the route in the local prototype reviewer flow.
 9. Search Landmark Memory for `Golden Temple`, `Town Hall`, or `Gandhi Gate`.
 
-Speaking either request opens transcript review only after voice recognition, keeping voice as the first interaction. Example prompts also appear beside the transcript re-record and route-contribution microphones. Both request forms use the same mode selection and live routing flow as any other trip; the sample has no saved route geometry or special instructions.
+Speaking either request opens transcript review only after voice recognition, keeping voice as the first interaction. Example prompts appear beside the transcript microphone; Teach a route has no sample route. Both request forms use the same mode selection and live routing flow as any other trip; the sample has no saved route geometry or special instructions.
 
 ## Product principles represented in the prototype
 
@@ -130,8 +130,9 @@ Speaking either request opens transcript review only after voice recognition, ke
 - Mode-specific routing for walking, bicycle, motorcycle, scooter, car/auto-rickshaw, and bus road routes
 - Step-by-step landmark navigation with repeat, next/finish, pause, stop, and wrong-route controls
 - Route sharing through the Web Share API or WhatsApp
-- Browser-persisted route contributions and community reviews
-- Self-review and duplicate-review rejection
+- Browser-persisted route contributions, all listed together in Verify
+- Simulated prototype reviewer access, including reviews of routes submitted in the same browser
+- One locally saved prototype review per route; no local vote creates Community Verified status
 - Searchable Landmark Memory cards
 - Offline caching for the application shell
 - Responsive mobile, tablet, and expanded desktop layouts
@@ -304,10 +305,10 @@ npm run check
 The expected output includes:
 
 ```text
-PASS: JavaScript syntax and all eight reachable screens verified.
+PASS: JavaScript syntax, place extraction, prototype route review, and all eight reachable screens verified.
 ```
 
-The command checks JavaScript syntax, verifies that all eight screens exist, and confirms that required application files are present. It does not replace browser testing.
+The command checks JavaScript syntax, representative place-extraction behavior, required screens and application files, and the local prototype route-review flow. It does not replace browser testing.
 
 ### Manual test checklist
 
@@ -318,9 +319,9 @@ The command checks JavaScript syntax, verifies that all eight screens exist, and
 5. Open Step-by-step route mode and test Repeat, Next/Mark route finished, Galat raasta, Pause/Resume, and Stop.
 6. Hold a microphone control, speak, and release it to stop recording.
 7. Deny microphone permission and confirm typed input remains available.
-8. Create a contribution and refresh the page to confirm local persistence.
-9. Try to review your own contribution and confirm it is rejected.
-10. Review a seeded community route twice and confirm the duplicate is rejected.
+8. Submit multiple routes and confirm every submission appears in Verify.
+9. Review a route submitted in the same browser, refresh, and confirm its prototype review remains saved.
+10. Confirm the Teach and Verify notices explain that reviews are local simulations and real community verification needs signed-in users and backend work.
 11. Search Landmark Memory using `Darbar Sahib`, `Golden Temple`, and `Town Hall`.
 12. Test widths around 390 px, 768 px, 1024 px, and 1440 px.
 13. Test route sharing and PWA installation on an HTTPS deployment.
@@ -333,14 +334,14 @@ The first build stores pilot state in browser `localStorage`.
 | --- | --- |
 | `kidhr-text-lang` | App-text language |
 | `kidhr-speech-lang` | Spoken-response and recognition language |
-| `kidhr-user` | Random local browser identifier |
+| `kidhr-user` | Random local browser identifier used to label submissions from this browser |
 | `kidhr-welcomed` | First-run guide choice completed |
 | `kidhr-claims` | Locally contributed route claims |
 | `kidhr-reviews` | Reviews submitted from the browser |
 
-This data remains on one browser profile. It is not synchronized between devices or users. Clearing site data removes it.
+This data remains on one browser profile. It is not synchronized between devices or users. Clearing site data removes it. Verify lists all saved route submissions, lets this browser record one prototype review per route, and keeps that review after refresh.
 
-The local identifier only supports prototype self-review and duplicate-review demonstrations. It is not authentication and must not be treated as a production security boundary.
+The local identifier associates contributions with this browser profile so the prototype can label where they were submitted. It is not authentication or a production security boundary. The prototype intentionally allows this browser to review its own submissions to demonstrate the reviewer flow; those votes cannot represent independent community reviewers.
 
 ## Voice and privacy behavior
 

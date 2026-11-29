@@ -122,9 +122,9 @@ function localizedTravelModeText(mode = state.travelMode, property = "label", la
 }
 
 const copy = {
-  en: { confirm: "Railway Station to Darbar Sahib on foot. Is that right?", found: "I found the route. Shall we start?", saved: "Thank you. Local people can now verify it.", review: "Your review is saved.", listen: "Listening. Release when you finish." },
-  hi: { confirm: "रेलवे स्टेशन से दरबार साहिब तक पैदल रास्ता ढूँढूँ?", found: "रास्ता मिल गया। शुरू करूँ?", saved: "शुक्रिया। अब स्थानीय लोग इसे सत्यापित कर सकते हैं।", review: "आपकी समीक्षा सेव हो गई।", listen: "सुन रहा हूँ। बोलकर बटन छोड़ें।" },
-  pa: { confirm: "ਰੇਲਵੇ ਸਟੇਸ਼ਨ ਤੋਂ ਦਰਬਾਰ ਸਾਹਿਬ ਤੱਕ ਪੈਦਲ ਰਸਤਾ ਲੱਭਾਂ?", found: "ਰਸਤਾ ਮਿਲ ਗਿਆ। ਸ਼ੁਰੂ ਕਰਾਂ?", saved: "ਸ਼ੁਕਰੀਆ। ਹੁਣ ਸਥਾਨਕ ਲੋਕ ਇਸਦੀ ਪੁਸ਼ਟੀ ਕਰ ਸਕਦੇ ਹਨ।", review: "ਤੁਹਾਡੀ ਸਮੀਖਿਆ ਸੇਵ ਹੋ ਗਈ।", listen: "ਸੁਣ ਰਿਹਾ ਹਾਂ। ਬੋਲ ਕੇ ਬਟਨ ਛੱਡੋ।" }
+  en: { confirm: "Railway Station to Darbar Sahib on foot. Is that right?", found: "I found the route. Shall we start?", saved: "Route submitted. It now appears in prototype review.", review: "Prototype review saved on this device.", listen: "Listening. Release when you finish." },
+  hi: { confirm: "रेलवे स्टेशन से दरबार साहिब तक पैदल रास्ता ढूँढूँ?", found: "रास्ता मिल गया। शुरू करूँ?", saved: "रास्ता भेज दिया गया है। अब यह नमूना समीक्षा में दिखेगा।", review: "नमूना समीक्षा इसी डिवाइस पर सहेजी गई।", listen: "सुन रहा हूँ। बोलकर बटन छोड़ें।" },
+  pa: { confirm: "ਰੇਲਵੇ ਸਟੇਸ਼ਨ ਤੋਂ ਦਰਬਾਰ ਸਾਹਿਬ ਤੱਕ ਪੈਦਲ ਰਸਤਾ ਲੱਭਾਂ?", found: "ਰਸਤਾ ਮਿਲ ਗਿਆ। ਸ਼ੁਰੂ ਕਰਾਂ?", saved: "ਰਸਤਾ ਭੇਜ ਦਿੱਤਾ ਹੈ। ਹੁਣ ਇਹ ਨਮੂਨਾ ਸਮੀਖਿਆ ਵਿੱਚ ਦਿਖੇਗਾ।", review: "ਨਮੂਨਾ ਸਮੀਖਿਆ ਇਸ ਡਿਵਾਈਸ ਉੱਤੇ ਸੰਭਾਲੀ ਗਈ।", listen: "ਸੁਣ ਰਿਹਾ ਹਾਂ। ਬੋਲ ਕੇ ਬਟਨ ਛੱਡੋ।" }
 };
 copy.en.confirm = "Choose places and how you want to travel.";
 copy.hi.confirm = "जगहें और यात्रा का तरीका चुनें।";
@@ -523,6 +523,8 @@ function translateDynamicUiText(source, language) {
   if (allPlaces) return hi ? `${allPlaces[1]} प्रमुख जगहें` : `${allPlaces[1]} ਮੁੱਖ ਥਾਵਾਂ`;
   const claimCount = source.match(/^(\d+) routes? to check$/);
   if (claimCount) return hi ? `${claimCount[1]} रास्तों की जाँच करें` : `${claimCount[1]} ਰਸਤਿਆਂ ਦੀ ਜਾਂਚ ਕਰੋ`;
+  const submissionCount = source.match(/^(\d+) route submissions?$/);
+  if (submissionCount) return hi ? `${submissionCount[1]} रास्ते भेजे गए` : `${submissionCount[1]} ਰਸਤੇ ਭੇਜੇ ਗਏ`;
   const selectedStart = source.match(/^Start selected: (.+)\. Choose a destination to plan both places\.$/);
   if (selectedStart) return hi ? `${selectedStart[1]} से शुरुआत चुनी। दोनों जगहों का रास्ता बनाने के लिए मंज़िल चुनें।` : `${selectedStart[1]} ਤੋਂ ਸ਼ੁਰੂਆਤ ਚੁਣੀ। ਦੋਵੇਂ ਥਾਵਾਂ ਦਾ ਰਸਤਾ ਬਣਾਉਣ ਲਈ ਮੰਜ਼ਿਲ ਚੁਣੋ।`;
   const startSelected = source.match(/^Start (.+) selected$/);
@@ -677,7 +679,6 @@ function updateOnboardingCopy() {
   $("#guide-example-copy").textContent = copy.exampleCopy;
   $("#home-voice-example").textContent = copy.exampleVoiceHint;
   $("#transcript-voice-example").textContent = copy.transcriptExampleHint;
-  $("#contribute-voice-example").textContent = copy.contributeExampleHint;
   const homeVoiceStatus = $("#home-voice-status");
   if (!["listening", "processing", "ready", "denied", "error"].includes(homeVoiceStatus.dataset.state)) {
     const voiceAvailable = !$("#home-mic").disabled;
@@ -2071,7 +2072,7 @@ function updateTextLanguage(announce = true) {
     parseRequest(state.requestText || $("#transcript").value, { announce: false, navigate: false });
   }
   updateNavigationControls();
-  renderClaim();
+  renderClaims();
   renderMemory(memory);
   if ($(".view.active")?.dataset.screen === "places") renderPlaceCatalog();
   if (state.routePreviewConfirmed && state.routeAvailable) loadMappedRoute();
@@ -2238,37 +2239,66 @@ function completeNavigation() {
 }
 
 function getClaims() {
-  const saved = JSON.parse(localStorage.getItem("kidhr-claims") || "[]");
-  return saved.length ? saved : [{ id: "seed-hall-katra", prototype: true, author: "prototype-seed", origin: "Hall Gate", destination: "Katra Ahluwalia", travelMode: "pedestrian", steps: "Enter through Hall Gate, continue along Hall Bazaar and follow the public lane towards Katra Ahluwalia." }];
+  return JSON.parse(localStorage.getItem("kidhr-claims") || "[]");
 }
 
-function renderClaim() {
-  const claim = getClaims()[0];
-  $("#claim-title").textContent = formatRouteTitle(claim.origin, claim.destination);
-  $("#claim-steps").textContent = claim.steps;
-  $("#claim-mode").textContent = `◌ ${formatRouteMode(claim.travelMode || "pedestrian")}`;
-  $("#claim-author").textContent = translateUiText(claim.prototype ? "Prototype demo claim" : claim.author === state.deviceUser ? "Shared by you" : "Saved on this device");
-  $("#claim-card").dataset.claimId = claim.id;
-  $("#claim-card").dataset.author = claim.author;
-  $("#claim-count").textContent = translateUiText(`${getClaims().length} route${getClaims().length === 1 ? "" : "s"} to check`);
+function getReviews() {
+  return JSON.parse(localStorage.getItem("kidhr-reviews") || "{}");
 }
 
-function reviewClaim(vote) {
-  const card = $("#claim-card");
-  if (card.dataset.author === state.deviceUser) {
-    const message = "You cannot verify your own route. Another local person needs to review it.";
-    toast(message); speak(message); return;
+function renderClaims() {
+  const claims = getClaims();
+  const reviews = getReviews();
+  const list = $("#claims-list");
+  const pendingReviews = new Map($$("[data-claim-card]", list).map(card => [
+    card.dataset.claimId,
+    { used: card.querySelector("[data-used-route]").checked, note: card.querySelector("[data-review-note]").value }
+  ]));
+  $("#claim-count").textContent = translateUiText(claims.length ? `${claims.length} route submission${claims.length === 1 ? "" : "s"}` : "No route submissions yet");
+  if (!claims.length) {
+    list.innerHTML = `<article class="card empty-claims"><h2>${escapeHtml(translateUiText("No routes have been submitted yet"))}</h2><p>${escapeHtml(translateUiText("Submit a route in Teach a route and it will appear here for the prototype review."))}</p><button class="btn primary" type="button" data-view="contribute">${escapeHtml(translateUiText("Teach a route"))}</button></article>`;
+    return;
   }
-  const reviews = JSON.parse(localStorage.getItem("kidhr-reviews") || "{}");
-  if (reviews[card.dataset.claimId]) {
-    const message = "You already reviewed this route. Duplicate reviews are not counted.";
-    toast(message); speak(message); return;
-  }
-  reviews[card.dataset.claimId] = { vote, used: $("#used-route").checked, note: $("#review-note").value, savedAt: new Date().toISOString() };
+
+  list.innerHTML = claims.map(claim => {
+    const review = reviews[claim.id];
+    const reviewStatus = review
+      ? `${translateUiText("Prototype review saved in this browser:")} ${translateUiText({ yes: "Haan", no: "Nahi", unknown: "Pata nahi" }[review.vote] || "Pata nahi")}.`
+      : translateUiText("No prototype review saved yet.");
+    const authorLabel = claim.author === state.deviceUser ? "Submitted in this browser" : "Saved on this device";
+    const disabled = review ? "disabled" : "";
+    return `<article class="card claim-card" data-claim-card data-claim-id="${escapeHtml(claim.id)}">
+      <div class="claim-top"><span class="status unverified">${escapeHtml(translateUiText("Prototype · Unverified"))}</span><span>${escapeHtml(translateUiText(authorLabel))}</span></div>
+      <h2>${escapeHtml(formatRouteTitle(claim.origin, claim.destination))}</h2>
+      <p class="claim-steps" data-user-content="true">${escapeHtml(claim.steps)}</p>
+      <div class="evidence"><span>⌖ ${escapeHtml(translateUiText("Public landmarks"))}</span><span>◌ ${escapeHtml(formatRouteMode(claim.travelMode || "pedestrian"))}</span></div>
+      <p class="prototype-review-status" data-review-status role="status" aria-live="polite">${escapeHtml(reviewStatus)}</p>
+      <label class="check-row"><input type="checkbox" data-used-route ${review?.used ? "checked" : ""} ${disabled}><span><strong>${escapeHtml(translateUiText("I have used this route"))}</strong><small>${escapeHtml(translateUiText("This records a prototype review in this browser only."))}</small></span></label>
+      <label class="claim-note-label">${escapeHtml(translateUiText("Optional local note"))}<textarea data-review-note rows="3" placeholder="${escapeHtml(translateUiText("Add a review note"))}" ${disabled}>${escapeHtml(review?.note || "")}</textarea></label>
+      <div class="vote-row"><button data-vote="no" data-claim-id="${escapeHtml(claim.id)}" class="btn danger" ${disabled}>${escapeHtml(translateUiText("Nahi"))}</button><button data-vote="unknown" data-claim-id="${escapeHtml(claim.id)}" class="btn secondary" ${disabled}>${escapeHtml(translateUiText("Pata nahi"))}</button><button data-vote="yes" data-claim-id="${escapeHtml(claim.id)}" class="btn primary" ${disabled}>${escapeHtml(translateUiText("Haan"))}</button></div>
+    </article>`;
+  }).join("");
+  $$("[data-claim-card]", list).forEach(card => {
+    const claimId = card.dataset.claimId;
+    const pending = pendingReviews.get(claimId);
+    if (!pending || reviews[claimId]) return;
+    card.querySelector("[data-used-route]").checked = pending.used;
+    card.querySelector("[data-review-note]").value = pending.note;
+  });
+}
+
+function reviewClaim(claimId, vote, button) {
+  const card = button.closest("[data-claim-card]");
+  if (!card || !getClaims().some(claim => claim.id === claimId)) return;
+  const reviews = getReviews();
+  if (reviews[claimId]) return;
+  reviews[claimId] = { vote, used: card.querySelector("[data-used-route]").checked, note: card.querySelector("[data-review-note]").value, savedAt: new Date().toISOString() };
   localStorage.setItem("kidhr-reviews", JSON.stringify(reviews));
+  const voteLabel = translateUiText({ yes: "Haan", no: "Nahi", unknown: "Pata nahi" }[vote] || "Pata nahi");
+  card.querySelector("[data-review-status]").textContent = `${translateUiText("Prototype review saved in this browser:")} ${voteLabel}.`;
+  card.querySelectorAll("[data-vote], [data-used-route], [data-review-note]").forEach(control => control.disabled = true);
   toast(translateUiText(copy.en.review, state.textLang));
   speak(copy[state.speechLang].review);
-  $$("[data-vote]").forEach(button => button.disabled = true);
 }
 
 function bindEvents() {
@@ -2649,7 +2679,7 @@ function bindEvents() {
     const claims = JSON.parse(localStorage.getItem("kidhr-claims") || "[]");
     claims.unshift(claim);
     localStorage.setItem("kidhr-claims", JSON.stringify(claims));
-    renderClaim();
+    renderClaims();
     event.target.reset();
     toast(translateUiText(copy.en.saved, state.textLang));
     speak(copy[state.speechLang].saved);
@@ -2665,7 +2695,12 @@ function bindEvents() {
   $("#contribute-form").addEventListener("reset", () => {
     ["contrib-origin", "contrib-destination", "contrib-mode", "contrib-steps", "public-place"].forEach(id => setFieldError(document.getElementById(id), document.getElementById(`${id}-error`)));
   });
-  $$("[data-vote]").forEach(button => button.addEventListener("click", () => reviewClaim(button.dataset.vote)));
+  $("#claims-list").addEventListener("click", event => {
+    const button = event.target.closest("[data-vote]");
+    if (button) reviewClaim(button.dataset.claimId, button.dataset.vote, button);
+    const viewButton = event.target.closest("[data-view]");
+    if (viewButton) showView(viewButton.dataset.view);
+  });
   $("#welcome-back-button").addEventListener("click", () => setWelcomeStage("language"));
   $("#welcome-plan-button").addEventListener("click", () => {
     finishFirstRun();
@@ -2742,7 +2777,7 @@ function init() {
     $(".app-shell").hidden = true;
     requestAnimationFrame(() => $(".modal-card").focus());
   }
-  renderClaim();
+  renderClaims();
   const requestedView = location.hash.slice(1) || "home";
   const initialView = requestedView === "voice" ? "home" : requestedView;
   showView(initialView, requestedView !== initialView);
