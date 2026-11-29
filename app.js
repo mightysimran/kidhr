@@ -732,11 +732,10 @@ function closeProductTour({ restoreFocus = true } = {}) {
   state.guideReturnFocus = null;
 }
 
-function finishFirstRun() {
+function finishWelcome() {
   $("#welcome").hidden = true;
   $(".app-shell").hidden = false;
   $(".app-shell").inert = false;
-  localStorage.setItem("kidhr-welcomed", "yes");
   updateTextLanguage(false);
 }
 
@@ -2771,15 +2770,15 @@ function bindEvents() {
   });
   $("#welcome-back-button").addEventListener("click", () => setWelcomeStage("language"));
   $("#welcome-plan-button").addEventListener("click", () => {
-    finishFirstRun();
+    finishWelcome();
     prepareVoiceHandoff();
   });
   $("#welcome-tour-button").addEventListener("click", () => {
-    finishFirstRun();
+    finishWelcome();
     startGuidedWalkthrough();
   });
   $("#welcome-read-button").addEventListener("click", () => {
-    finishFirstRun();
+    finishWelcome();
     openProductTour($("#find-input"));
   });
   $("#open-guide").addEventListener("click", event => openProductTour(event.currentTarget));
@@ -2836,15 +2835,14 @@ function init() {
   updateNavigationControls();
   updateOnboardingCopy();
   parseRequest($("#transcript").value, { announce: false, navigate: false });
-  if (!localStorage.getItem("kidhr-welcomed")) {
-    state.welcomeStage = "language";
-    $("#welcome-language-step").hidden = false;
-    $("#welcome-choice-step").hidden = true;
-    $("#welcome").hidden = false;
-    $(".app-shell").inert = true;
-    $(".app-shell").hidden = true;
-    requestAnimationFrame(() => $(".modal-card").focus());
-  }
+  localStorage.removeItem("kidhr-welcomed");
+  state.welcomeStage = "language";
+  $("#welcome-language-step").hidden = false;
+  $("#welcome-choice-step").hidden = true;
+  $("#welcome").hidden = false;
+  $(".app-shell").inert = true;
+  $(".app-shell").hidden = true;
+  requestAnimationFrame(() => $(".modal-card").focus());
   renderClaims();
   const requestedView = location.hash.slice(1) || "home";
   const initialView = requestedView === "voice" ? "home" : requestedView;
