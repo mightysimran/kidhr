@@ -4,6 +4,6 @@
   "description": "Voice-first landmark navigation for Amritsar",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f7f5ed",
-  "theme_color": "#16352d"
+  "background_color": "#f4f6fa",
+  "theme_color": "#1c2638"
 }

@@ -1876,11 +1876,11 @@ function syncRouteMap(map) {
       map.kidhrLayers.push(marker);
     });
   if (map.getContainer().id === "nav-map" && state.navigationLocation) {
-    const marker = L.circleMarker([state.navigationLocation.lat, state.navigationLocation.lng], { radius: 9, color: "#16352d", fillColor: "#f0a33a", fillOpacity: 1, weight: 3 }).addTo(map).bindPopup("Your location (one-time check)");
+    const marker = L.circleMarker([state.navigationLocation.lat, state.navigationLocation.lng], { radius: 9, color: "#1c2638", fillColor: "#3b66de", fillOpacity: 1, weight: 3 }).addTo(map).bindPopup("Your location (one-time check)");
     map.kidhrLayers.push(marker);
   }
   if (state.routeGeometry?.length) {
-    const line = L.polyline(state.routeGeometry, { color: "#16352d", weight: 6, opacity: .9 }).addTo(map);
+    const line = L.polyline(state.routeGeometry, { color: "#3b66de", weight: 6, opacity: .9 }).addTo(map);
     map.kidhrLayers.push(line);
     const bounds = line.getBounds();
     if (map.getContainer().id === "nav-map" && state.navigationLocation) bounds.extend([state.navigationLocation.lat, state.navigationLocation.lng]);
