@@ -11,7 +11,12 @@ const catalog = await readFile(new URL("../amritsar-places.js", import.meta.url)
 
 const parserContext = { window: {} };
 const appPrelude = app.slice(0, app.indexOf("\nconst prompts ="));
-runInNewContext(`${catalog}\n${appPrelude}\nwindow.findCatalogPlaceMentions = findCatalogPlaceMentions; window.findCatalogRouteEndpoints = findCatalogRouteEndpoints;`, parserContext);
+runInNewContext(`${catalog}\n${appPrelude}\nwindow.findCatalogPlaceMentions = findCatalogPlaceMentions; window.findCatalogRouteEndpoints = findCatalogRouteEndpoints; window.normalizeSpokenBrandName = normalizeSpokenBrandName;`, parserContext);
+const normalizeSpokenBrandName = parserContext.window.normalizeSpokenBrandName;
+assert.equal(normalizeSpokenBrandName("Kidhr will find your route.", "en"), "app will find your route.");
+assert.equal(normalizeSpokenBrandName("किद्धर आपका रास्ता खोजेगा।", "hi"), "ऐप आपका रास्ता खोजेगा।");
+assert.equal(normalizeSpokenBrandName("ਕਿੱਧਰ ਤੁਹਾਡਾ ਰਸਤਾ ਲੱਭੇਗਾ।", "pa"), "ਐਪ ਤੁਹਾਡਾ ਰਸਤਾ ਲੱਭੇਗਾ।");
+assert.equal(normalizeSpokenBrandName("Kidhr will find Kidhr Market.", "en", ["Kidhr Market"]), "app will find Kidhr Market.", "Spoken place names must stay unchanged.");
 const exampleRequest = "guru nanak dev university se hare deewar tak jaake, baye mudu right lo, sidhar jao, is tarf mudo, pahadi ayegi, fir hall gate agaya";
 const exampleEndpoints = parserContext.window.findCatalogRouteEndpoints(exampleRequest);
 assert.ok(exampleEndpoints, "The full spoken example should resolve two route endpoints.");
@@ -60,7 +65,7 @@ if (html.includes("Roman script") || html.includes("Native script") || html.incl
 if (!html.includes('aria-label="Spoken language"') || !html.includes('aria-label="App text language"')) throw new Error("Language settings must have distinct accessible names.");
 if (!app.includes('localStorage.setItem("kidhr-text-lang", state.textLang)') || !app.includes('localStorage.setItem("kidhr-speech-lang", state.speechLang)')) throw new Error("Text and speech language preferences must persist independently.");
 if (!app.includes("recognition.lang = preferredSpeechLanguage()") || !app.includes("nextRecognition.lang = preferredSpeechLanguage()")) throw new Error("Microphone recognition must follow the spoken language setting.");
-if (!app.includes("const speechLanguage = state.speechLang") || !app.includes("const spokenMessage = translateUiText(String(message), speechLanguage)") || !app.includes("utterance.lang = speechLocale")) throw new Error("Spoken responses must use the independently selected speech language.");
+if (!app.includes("const speechLanguage = state.speechLang") || !app.includes("const translatedMessage = translateUiText(String(message), speechLanguage)") || !app.includes("utterance.lang = speechLocale")) throw new Error("Spoken responses must use the independently selected speech language.");
 if (!app.includes("language: routeLocale(state.textLang)") || !app.includes("language: routeLocale(state.speechLang)")) throw new Error("Visible route steps and spoken route steps must use their respective languages.");
 if (!html.includes('<script src="/locales.js" defer></script>') || !/locales\.js/.test((await readFile(new URL("../service-worker.js", import.meta.url), "utf8")))) throw new Error("Translations must load in the app shell, including offline use.");
 for (const requiredFlowCopy of ["नक्शे की सड़कों और रास्तों की जाँच हो रही है", "ਨਕਸ਼ੇ ਦੀਆਂ ਸੜਕਾਂ ਅਤੇ ਰਸਤਿਆਂ ਦੀ ਜਾਂਚ ਹੋ ਰਹੀ ਹੈ", "Map ki sadkein aur raaste jaanche ja rahe hain", "Map dian sadkan ate raah jaanche ja rahe han", "trustworthy translation was unavailable"]) {
@@ -86,6 +91,7 @@ if (!html.includes('id="walkthrough-completion"') || !html.includes('id="walkthr
 if (!app.includes("You can speak Punjabi and Kidhr can understand your route request. This device can’t read Punjabi replies aloud.") || !css.includes("width:min(460px,calc(100vw - 28px))")) throw new Error("Punjabi speech notice must explain input support in a compact layout.");
 if (!app.includes("function welcomeTitleForSpeechLanguage()") || !app.includes("onboardingCopy[state.speechLang]?.roman?.welcomeTitle") || !app.includes("state.welcomeStage === \"language\" ? welcomeTitleForSpeechLanguage()")) throw new Error("The first-run welcome heading must follow the selected spoken language.");
 if (!app.includes('fetch("/api/speech"') || !app.includes("activeSpokenRequestController") || !app.includes("activeSpokenAudio")) throw new Error("Spoken replies must use the same-origin speech endpoint with request cancellation.");
+if (!app.includes("normalizeSpokenBrandName(translatedMessage, speechLanguage, spokenPlaceNamesForSpeech())")) throw new Error("Product-name substitution must happen before either speech engine receives text.");
 const punjabiSpeechBranch = app.indexOf('if (speechLanguage === "pa") {');
 const speechEndpointCall = app.indexOf('fetch("/api/speech"');
 if (punjabiSpeechBranch < 0 || speechEndpointCall < 0 || punjabiSpeechBranch > speechEndpointCall || !app.includes("speakWithBrowser(spokenMessage, speechLanguage, speechLocale")) throw new Error("Punjabi speech must use browser/device speech synthesis before the online speech endpoint.");
@@ -98,7 +104,7 @@ if (!app.includes('$(".app-shell").hidden = true;') || !app.includes('$(".app-sh
 for (const alias of ["Amritsar Junction", "Railway Station", "Darbar Sahib", "Golden Temple"]) {
   if (!app.includes(alias)) throw new Error(`Missing canonical place alias: ${alias}`);
 }
-for (const guideElement of ['id="welcome-choice-step"', 'id="welcome-tour-button"', 'id="welcome-read-button"', 'id="product-tour"', 'id="open-guide"', 'id="guide-sample"', 'id="guide-plan"', 'id="guide-close"', 'id="walkthrough-coach"', 'id="walkthrough-progress"', 'id="walkthrough-exit"', 'id="walkthrough-finish"', 'id="home-mic"', 'id="home-voice-example"', 'id="transcript-voice-example"', 'id="contribute-voice-example"', 'id="find-form"']) {
+for (const guideElement of ['id="welcome-choice-step"', 'id="welcome-tour-button"', 'id="welcome-read-button"', 'id="product-tour"', 'id="open-guide"', 'id="guide-sample"', 'id="guide-plan"', 'id="guide-close"', 'id="walkthrough-coach"', 'id="walkthrough-progress"', 'id="walkthrough-exit"', 'id="walkthrough-finish"', 'id="home-mic"', 'id="home-voice-example"', 'id="transcript-voice-example"', 'id="find-form"']) {
   if (!html.includes(guideElement)) throw new Error(`Missing optional first-run guide element: ${guideElement}`);
 }
 for (const guideBehavior of ["function startGuideExample()", "function startGuidedWalkthrough()", "function prepareVoiceHandoff(", 'parseRequest("", { announce: false, navigate: false })', "function renderWalkthrough(viewName)", "function endGuidedWalkthrough(", "function openProductTour(", "function closeProductTour(", 'localStorage.setItem("kidhr-welcomed", "yes")', 'showView("home")', 'input.value = ""', "copy.exampleVoiceHint", "copy.exampleTypedHint", "copy.walkthroughStepLabel"]) {
@@ -140,6 +146,35 @@ if (!html.includes("Automatic rerouting is not available in this prototype")) th
 if (!app.includes('state.navStep === 0') || !app.includes('state.navStep -= 1')) throw new Error("Recovery must handle first and later route steps.");
 if (!app.includes("Location permission was denied") || !app.includes("Location is unavailable right now")) throw new Error("Recovery location failures must preserve other actions.");
 if (!html.includes("PROTOTYPE COMMUNITY CHECK") || !html.includes("PROTOTYPE LANDMARK MEMORY") || !app.includes("PROTOTYPE MEMORY")) throw new Error("Seeded community content must be labelled as prototype data.");
+if (!html.includes('id="claims-list"') || !app.includes("function renderClaims()") || !app.includes("claims.map(claim =>")) throw new Error("Verify must render every saved route contribution.");
+if (!app.includes('return JSON.parse(localStorage.getItem("kidhr-claims") || "[]");') || app.includes("seed-hall-katra")) throw new Error("Verify must start empty and use submitted route contributions only.");
+if (!html.includes("Routes you submit appear in Verify") || !html.includes("Real community reviews need active, signed-in users") || !html.includes("Real verification needs active, independent users with sign-ins")) throw new Error("Teach and Verify must clearly disclose the local prototype review flow and production requirements.");
+if (!html.includes("Prototype review simulation") || !app.includes("function getClaimReviewSummary(review)") || !app.includes('leaders.length !== 1 ? "unverified" : leaders[0]') || app.includes("You cannot verify your own route")) throw new Error("Prototype reviewers must be able to review any saved route and derive its status from the leading review count.");
+for (const vote of ["incorrect", "maybe", "verified"]) {
+  if (!app.includes(`data-vote="${vote}"`)) throw new Error(`Missing prototype review choice: ${vote}`);
+}
+if (!app.includes("function deleteClaim(claimId)") || !app.includes('localStorage.removeItem("kidhr-claims")') || !app.includes("delete reviews[claimId]") || !app.includes('class="delete-claim"')) throw new Error("Verify cards must delete the local route and its saved review.");
+for (const statusStyle of [".claim-status.unverified{", ".claim-status.incorrect{", ".claim-status.maybe{", ".claim-status.verified{"]) {
+  if (!css.includes(statusStyle)) throw new Error(`Missing prototype review status styling: ${statusStyle}`);
+}
+const reviewSummaryStart = app.indexOf("const reviewStatusLabels =");
+const reviewSummaryEnd = app.indexOf("function deleteClaim(", reviewSummaryStart);
+if (reviewSummaryStart < 0 || reviewSummaryEnd < 0) throw new Error("Missing prototype review summary logic.");
+const reviewContext = { window: {} };
+runInNewContext(`${app.slice(reviewSummaryStart, reviewSummaryEnd)}\nwindow.getClaimReviewSummary = getClaimReviewSummary;`, reviewContext);
+for (const [review, expected] of [
+  [null, { counts: { incorrect: 0, maybe: 0, verified: 0 }, status: "unverified" }],
+  [{ vote: "incorrect" }, { counts: { incorrect: 1, maybe: 0, verified: 0 }, status: "incorrect" }],
+  [{ vote: "maybe" }, { counts: { incorrect: 0, maybe: 1, verified: 0 }, status: "maybe" }],
+  [{ vote: "verified" }, { counts: { incorrect: 0, maybe: 0, verified: 1 }, status: "verified" }],
+  [{ vote: "yes" }, { counts: { incorrect: 0, maybe: 0, verified: 1 }, status: "verified" }]
+]) {
+  assert.equal(JSON.stringify(reviewContext.window.getClaimReviewSummary(review)), JSON.stringify(expected), "Review choice should set the matching count and card status.");
+}
+const contributeScreen = html.slice(html.indexOf('data-screen="contribute"'), html.indexOf('data-screen="verify"'));
+for (const sample of ["e.g. Hall Gate", "e.g. Katra Ahluwalia", "Try describing a turn:", "Hall Gate <span>······</span> Your place"]) {
+  if (contributeScreen.includes(sample)) throw new Error("Teach a route must not contain route examples: " + sample);
+}
 if (html.includes('class="sidebar-note"') || html.includes('id="community-count"') || html.includes('id="large-text-btn"') || app.includes('kidhr-large-text') || css.includes("body.large-text")) throw new Error("Removed sidebar extras must not remain in the app.");
 if (!html.includes('data-view="memory"') || !html.includes('data-screen="memory"')) throw new Error("Landmark Memory navigation and page must remain available.");
 if (!app.includes("data-unknown-phrase") || !app.includes('dataset.unknownPhrase')) throw new Error("Unknown Memory searches must carry their phrase into Teach.");
@@ -154,4 +189,4 @@ for (const accessibilityCopy of ["Search Landmark Memory", "Start route", "Promi
 if (!app.includes("title: markerLabel, alt: markerLabel")) throw new Error("Map endpoint markers must have accessible labels.");
 if (!html.includes('id="preview-steps-disclosure"') || !app.includes("disclosure.open = false")) throw new Error("Complete route steps must be collapsible by default.");
 if (!app.includes('window.addEventListener("beforeinstallprompt"') || !html.includes('id="install-btn" hidden')) throw new Error("Install control must only appear when installation is available.");
-console.log("PASS: JavaScript syntax, full-sentence place extraction, and all eight reachable screens verified.");
+console.log("PASS: JavaScript syntax, place extraction, prototype review counts and statuses, deletion, and all eight reachable screens verified.");
