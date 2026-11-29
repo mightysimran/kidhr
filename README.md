@@ -526,4 +526,4 @@ Close all open tabs for the site, reopen it, and reload. During development, bro
 
 Map data, the place catalogue, and tiles are provided by OpenStreetMap contributors. Live geometry for the selected travel mode is requested from the public Valhalla OpenStreetMap routing service. Leaflet provides browser map rendering.
 
-Historical and colloquial relationships shown in Landmark Memory are maintained by the Kidhr team and linked to their sources. Review those sources before publishing updates; route contributions do not edit the Memory list.
+Historical and colloquial relationships shown in Landmark Memory are maintained by the team and linked to their sources. Review those sources before publishing updates; route contributions do not edit the Memory list.

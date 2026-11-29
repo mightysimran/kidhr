@@ -19,7 +19,7 @@ window.KIDHR_AMRITSAR_PLACE_CATALOG = {
     {
       "name": "Jallianwala Bagh",
       "alias": "Jallianwala wala bagh · जलियांवाला बाग · जालियांवाला बाग · ਜਲ੍ਹਿਆਂਵਾਲਾ ਬਾਗ",
-      "icon": "J",
+      "icon": "→",
       "category": "Historic & memorial site",
       "lat": 31.6206,
       "lng": 74.8806,
@@ -292,7 +292,7 @@ window.KIDHR_AMRITSAR_PLACE_CATALOG = {
     {
       "name": "Attari-Wagah Border Check Post",
       "alias": "Attari-Wagah Border · Wagah Border · Attari Border · Beating Retreat Ceremony · Flag-lowering Ceremony · ਅਟਾਰੀ-ਵਾਹਗਾ ਸਰਹੱਦ",
-      "icon": "A",
+      "icon": "→",
       "category": "Border landmark",
       "lat": 31.60094,
       "lng": 74.56979,
@@ -331,7 +331,7 @@ window.KIDHR_AMRITSAR_PLACE_CATALOG = {
     {
       "name": "Amritsar Railway Station",
       "alias": "Amritsar Junction · Railway Station · Station · रेलवे स्टेशन · अमृतसर रेलवे स्टेशन · ਰੇਲਵੇ ਸਟੇਸ਼ਨ · ਅੰਮ੍ਰਿਤਸਰ ਰੇਲਵੇ ਸਟੇਸ਼ਨ",
-      "icon": "R",
+      "icon": "→",
       "category": "Transport hub",
       "lat": 31.6332129,
       "lng": 74.8671432,
