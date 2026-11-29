@@ -5,6 +5,34 @@ const placeSearchEntries = places.flatMap(place => [place.name, ...place.alias.s
   .map(alias => ({ place, key: normalizePlaceText(alias) }))
   .filter(({ key }) => key));
 
+function findCatalogPlaceMentions(text) {
+  const keys = [...new Set(placeSearchEntries.map(({ key }) => key))].sort((left, right) => right.length - left.length);
+  const placePattern = keys
+    .map(key => key.split(" ").map(token => token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[^\\p{L}\\p{M}\\p{N}]+"))
+    .join("|");
+  const matcher = new RegExp(`(^|[^\\p{L}\\p{M}\\p{N}])(${placePattern})(?=$|[^\\p{L}\\p{M}\\p{N}])`, "giu");
+  return [...text.matchAll(matcher)].map(match => {
+    const key = normalizePlaceText(match[2]);
+    return {
+      start: match.index + match[1].length,
+      end: match.index + match[1].length + match[2].length,
+      key
+    };
+  });
+}
+
+function findCatalogRouteEndpoints(text) {
+  const mentions = findCatalogPlaceMentions(text);
+  if (!mentions.length) return null;
+  const locationSignatures = mentions.map(({ key }) => [...new Set(placeSearchEntries
+    .filter(entry => entry.key === key)
+    .map(({ place }) => `${place.osmType || "curated"}/${place.osmId || place.name}`))].sort().join("|"));
+  const hasOneDistinctLocation = new Set(locationSignatures).size === 1;
+  return hasOneDistinctLocation
+    ? { origin: null, destination: mentions.at(-1) }
+    : { origin: mentions[0], destination: mentions.at(-1) };
+}
+
 const prompts = [
   "Railway station ton Darbar Sahib",
   "Hall Gate se Jallianwala Bagh",
@@ -1215,15 +1243,18 @@ function parseRequest(query, { announce = true, navigate = true, preserveRoutePr
     "ਤੱਕ", "ਤਕ", "ਪੈਦਲ", "ਕਿਰਪਾ", "ਕਿੱਥੇ", "ਹੈ", "ਜੀ", "ਸਾਹਿਬ", "ਸ੍ਰੀ", "ਨਾਲ", "ਰਾਹੀਂ", "ਕਾਰ", "ਆਟੋ", "ਰਿਕਸ਼ਾ", "ਮੋਟਰਸਾਈਕਲ", "ਸਕੂਟਰ", "ਮੋਪੇਡ", "ਬੱਸ", "ਸਾਈਕਲ", "ਮੈਨੂੰ", "ਜਾਣਾ", "ਜਾਓ", "ਚੱਲੋ", "ਚਾਹੀਦਾ", "ਮੈਂ", "ਚਾਹੁੰਦਾ", "ਚਾਹੁੰਦੀ", "ਹਾਂ"
   ]);
   const hasEndpointWords = value => normalizePlaceText(value).split(" ").some(word => !routeFiller.has(word));
+  const hasPlaceOverrides = Boolean(originPlaceOverride || destinationPlaceOverride);
+  const catalogEndpoints = hasPlaceOverrides ? null : findCatalogRouteEndpoints(text);
   const leadingFrom = text.match(/\bfrom\s+(.+?)\s+(?:to|ton)\s+(.+)$/i);
   const fromPhrase = leadingFrom ? null : text.match(/^(.+?)\s+from\s+(.+)$/i);
   const split = leadingFrom || fromPhrase ? null : [...text.matchAll(/\s+(?:ton|to|se|से|ਤੋਂ)\s+/giu)]
     .reverse().find(match => hasEndpointWords(text.slice(0, match.index)) && hasEndpointWords(text.slice(match.index + match[0].length))) || null;
-  const hasPlaceOverrides = Boolean(originPlaceOverride || destinationPlaceOverride);
-  const originText = hasPlaceOverrides ? originPlaceOverride?.name || "" : leadingFrom ? leadingFrom[1].trim() : fromPhrase ? fromPhrase[2].trim() : split ? text.slice(0, split.index).trim() : "";
-  const destinationText = hasPlaceOverrides ? destinationPlaceOverride?.name || "" : leadingFrom ? leadingFrom[2].trim() : fromPhrase ? fromPhrase[1].trim() : split ? text.slice(split.index + split[0].length).trim() : text;
-  const originStart = hasPlaceOverrides ? (originText ? text.indexOf(originText) : -1) : leadingFrom ? text.indexOf(leadingFrom[1]) : fromPhrase ? text.lastIndexOf(originText) : split ? 0 : -1;
-  const destinationStart = hasPlaceOverrides ? Math.max(0, text.lastIndexOf(destinationText)) : leadingFrom ? text.lastIndexOf(destinationText) : fromPhrase ? 0 : split ? split.index + split[0].length : 0;
+  const originMention = catalogEndpoints?.origin || null;
+  const destinationMention = catalogEndpoints?.destination || null;
+  const originText = hasPlaceOverrides ? originPlaceOverride?.name || "" : catalogEndpoints ? originMention ? text.slice(originMention.start, originMention.end) : "" : leadingFrom ? leadingFrom[1].trim() : fromPhrase ? fromPhrase[2].trim() : split ? text.slice(0, split.index).trim() : "";
+  const destinationText = hasPlaceOverrides ? destinationPlaceOverride?.name || "" : catalogEndpoints ? text.slice(destinationMention.start, destinationMention.end) : leadingFrom ? leadingFrom[2].trim() : fromPhrase ? fromPhrase[1].trim() : split ? text.slice(split.index + split[0].length).trim() : text;
+  const originStart = hasPlaceOverrides ? (originText ? text.indexOf(originText) : -1) : catalogEndpoints ? originMention?.start ?? -1 : leadingFrom ? text.indexOf(leadingFrom[1]) : fromPhrase ? text.lastIndexOf(originText) : split ? 0 : -1;
+  const destinationStart = hasPlaceOverrides ? Math.max(0, text.lastIndexOf(destinationText)) : catalogEndpoints ? destinationMention.start : leadingFrom ? text.lastIndexOf(destinationText) : fromPhrase ? 0 : split ? split.index + split[0].length : 0;
   const matchPlace = value => {
     const normalized = normalizePlaceText(value);
     const matches = placeSearchEntries.filter(({ key }) => ` ${normalized} `.includes(` ${key} `));
