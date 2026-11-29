@@ -1,6 +1,4 @@
-# kidhr
-
-> **Maps know coordinates. People know places.**
+![Title](src/assets/logo.jpg)
 
 kidhr is a voice-first, landmark-based navigation app for people who describe places through local names, remembered landmarks, and spoken directions. It supports walking, bicycle, motorcycle, scooter, car/auto-rickshaw, and road-bus routes. The first pilot focuses on Amritsar, Punjab.
 
