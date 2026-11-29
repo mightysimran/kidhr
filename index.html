@@ -133,7 +133,7 @@
             <div class="place-directory-selection"><p id="places-start-status" aria-live="polite">Choose a destination to start from your current location, or set a start first for a from-to route.</p><button class="text-btn" id="clear-catalog-start" type="button" hidden>Clear start</button></div>
           </div>
           <div class="place-directory-list" id="places-list" aria-label="Prominent places in Amritsar"></div>
-          <p class="place-directory-empty" id="places-empty" role="status" hidden>No curated places match that search. Try another name or search from Find a place.</p>
+          <div class="place-directory-empty" id="places-empty" hidden><p role="status" aria-live="polite">No curated places match that search. Try another name or search from Find a place.</p><div id="places-empty-recovery"></div></div>
         </section>
 
         <section class="view" data-screen="voice" aria-labelledby="voice-title">
@@ -159,6 +159,7 @@
                 <div class="button-row"><button class="btn secondary" id="cancel-endpoint-edit" type="button">Cancel</button><button class="btn primary" id="save-endpoint-edit" type="button">Update place</button></div>
               </div>
               <div class="alias-note"><strong>“Darbar Sahib” remembered</strong><span>Local name for Harmandir Sahib</span></div>
+              <div class="location-recovery-host" id="voice-location-recovery" aria-live="polite" hidden></div>
               <div class="travel-mode-control">
                 <label id="travel-mode-label" for="travel-mode-select">How are you travelling?</label>
                 <select id="travel-mode-select" aria-describedby="travel-mode-help travel-mode-error" required>
@@ -191,7 +192,7 @@
             <article class="map-card"><div id="route-map" class="map" aria-label="Map showing the requested route"></div><div class="map-key"><span><i class="dot start"></i> <span id="route-key-start">Railway Station</span></span><span><i class="dot end"></i> <span id="route-key-end">Darbar Sahib</span></span></div></article>
             <aside class="route-panel card">
               <div class="route-summary"><div><strong id="route-distance">—</strong><span>Distance</span></div><div><strong id="route-time">—</strong><span id="route-time-label">Estimated time</span></div><div><strong id="route-summary-cues">—</strong><span>Route steps</span></div></div>
-              <p class="route-status" id="route-status">Checking the selected route profile…</p>
+              <p class="route-status" id="route-status" role="status" aria-live="polite">Checking the selected route profile…</p>
               <div class="button-row route-actions"><button class="btn secondary" id="share-route" aria-describedby="route-action-help" disabled>Share</button><button class="btn primary" id="start-navigation" aria-describedby="route-action-help" disabled>Start route</button></div>
               <p class="action-help" id="route-action-help">A mapped route must load before these actions are available.</p>
               <div class="route-warning" id="route-warning" role="alert" hidden><strong>Stairs before you start</strong><p id="route-warning-text"></p></div>
