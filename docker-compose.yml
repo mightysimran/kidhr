@@ -3,13 +3,16 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      pull: true
     ports:
       - "3000:80"
     depends_on:
-      - speech
+      speech:
+        condition: service_healthy
     restart: unless-stopped
   speech:
     build:
       context: .
       dockerfile: Dockerfile.speech
+      pull: true
     restart: unless-stopped
