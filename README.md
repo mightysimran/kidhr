@@ -335,7 +335,6 @@ The first build stores pilot state in browser `localStorage`.
 | `kidhr-speech-lang` | Spoken-response and recognition language |
 | `kidhr-user` | Random local browser identifier |
 | `kidhr-welcomed` | First-run guide choice completed |
-| `kidhr-large-text` | Large-text preference |
 | `kidhr-claims` | Locally contributed route claims |
 | `kidhr-reviews` | Reviews submitted from the browser |
 

@@ -111,13 +111,13 @@ if (!html.includes("Automatic rerouting is not available in this prototype")) th
 if (!app.includes('state.navStep === 0') || !app.includes('state.navStep -= 1')) throw new Error("Recovery must handle first and later route steps.");
 if (!app.includes("Location permission was denied") || !app.includes("Location is unavailable right now")) throw new Error("Recovery location failures must preserve other actions.");
 if (!html.includes("PROTOTYPE COMMUNITY CHECK") || !html.includes("PROTOTYPE LANDMARK MEMORY") || !app.includes("PROTOTYPE MEMORY")) throw new Error("Seeded community content must be labelled as prototype data.");
-if (!app.includes('`${memory.length} places remembered`')) throw new Error("Remembered-place count must derive from the rendered memory source.");
+if (html.includes('class="sidebar-note"') || html.includes('id="community-count"') || html.includes('id="large-text-btn"') || app.includes('kidhr-large-text') || css.includes("body.large-text")) throw new Error("Removed sidebar extras must not remain in the app.");
+if (!html.includes('data-view="memory"') || !html.includes('data-screen="memory"')) throw new Error("Landmark Memory navigation and page must remain available.");
 if (!app.includes("data-unknown-phrase") || !app.includes('dataset.unknownPhrase')) throw new Error("Unknown Memory searches must carry their phrase into Teach.");
 for (const modalRequirement of ['role="dialog"', 'aria-modal="true"', 'aria-describedby="welcome-description"', 'aria-labelledby="guide-title"', 'aria-describedby="guide-description"']) {
   if (!html.includes(modalRequirement)) throw new Error(`Missing onboarding modal behavior: ${modalRequirement}`);
 }
 if (!app.includes('$(".app-shell").inert = true') || !app.includes('$(".modal-card").focus()')) throw new Error("Onboarding must isolate the app and receive focus.");
-if (!html.includes('id="large-text-btn" aria-pressed="false"') || !app.includes('setAttribute("aria-pressed", String(enabled))')) throw new Error("Large Text must expose its on/off state.");
 if (!app.includes('setAttribute("aria-current", "page")')) throw new Error("Selected navigation must expose its current-page state.");
 for (const accessibilityCopy of ["Search Landmark Memory", "Start route", "Prominent local places", "More examples", "Install kidhr"]) {
   if (!html.toLocaleLowerCase().includes(accessibilityCopy.toLocaleLowerCase())) throw new Error(`Missing submission-readiness copy: ${accessibilityCopy}`);
