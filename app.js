@@ -493,8 +493,6 @@ function translateDynamicUiText(source, language) {
   if (catalogCount) return hi ? `${catalogCount[1]} में से ${catalogCount[2]} प्रमुख जगहें` : `${catalogCount[1]} ਵਿੱਚੋਂ ${catalogCount[2]} ਮੁੱਖ ਥਾਵਾਂ`;
   const allPlaces = source.match(/^(\d+) prominent places$/);
   if (allPlaces) return hi ? `${allPlaces[1]} प्रमुख जगहें` : `${allPlaces[1]} ਮੁੱਖ ਥਾਵਾਂ`;
-  const memoryCount = source.match(/^(\d+) places remembered$/);
-  if (memoryCount) return hi ? `${memoryCount[1]} जगहें याद रखी गईं` : `${memoryCount[1]} ਥਾਵਾਂ ਯਾਦ ਰੱਖੀਆਂ`;
   const claimCount = source.match(/^(\d+) routes? to check$/);
   if (claimCount) return hi ? `${claimCount[1]} रास्तों की जाँच करें` : `${claimCount[1]} ਰਸਤਿਆਂ ਦੀ ਜਾਂਚ ਕਰੋ`;
   const selectedStart = source.match(/^Start selected: (.+)\. Choose a destination to plan both places\.$/);
@@ -1077,7 +1075,6 @@ function renderStaticData() {
   $("#nearby-list").innerHTML = getHomePlaceEntries().map(({ place, index }) => `<button class="place-item" data-place-index="${index}"><span class="place-icon">${escapeHtml(place.icon || "⌖")}</span><span><strong>${escapeHtml(place.name)}</strong><small>${escapeHtml(translateUiText(place.category || "Prominent Amritsar place"))}</small></span><span>›</span></button>`).join("");
   $("#prompt-grid").innerHTML = prompts.map((prompt, index) => `<button class="prompt-chip${index >= 4 ? " extra-example" : ""}"${index >= 4 ? " hidden" : ""}>“${prompt}”</button>`).join("");
   renderMemory(memory);
-  $("#community-count").textContent = translateUiText(`${memory.length} places remembered`);
 }
 
 function getHomePlaceEntries() {
@@ -2592,11 +2589,6 @@ function bindEvents() {
   $("#welcome-speech-language").addEventListener("change", event => { state.speechLang = event.target.value; updateSpeechLanguage(false); });
   $("#text-language-select").addEventListener("change", event => { state.textLang = event.target.value; updateTextLanguage(); });
   $("#welcome-text-language").addEventListener("change", event => { state.textLang = event.target.value; updateTextLanguage(false); });
-  $("#large-text-btn").addEventListener("click", () => {
-    const enabled = document.body.classList.toggle("large-text");
-    $("#large-text-btn").setAttribute("aria-pressed", String(enabled));
-    localStorage.setItem("kidhr-large-text", enabled);
-  });
   $("#more-examples").addEventListener("click", event => {
     const expanded = event.currentTarget.getAttribute("aria-expanded") === "true";
     $$(".extra-example").forEach(item => { item.hidden = expanded; });
@@ -2710,9 +2702,6 @@ function init() {
   updateNavigationControls();
   updateOnboardingCopy();
   parseRequest($("#transcript").value, { announce: false, navigate: false });
-  const largeText = localStorage.getItem("kidhr-large-text") === "true";
-  document.body.classList.toggle("large-text", largeText);
-  $("#large-text-btn").setAttribute("aria-pressed", String(largeText));
   if (!localStorage.getItem("kidhr-welcomed")) {
     state.welcomeStage = "language";
     $("#welcome-language-step").hidden = false;
