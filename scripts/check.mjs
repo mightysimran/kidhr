@@ -1,10 +1,28 @@
 import { readFile } from "node:fs/promises";
+import assert from "node:assert/strict";
+import { runInNewContext } from "node:vm";
 
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
 const css = await readFile(new URL("../styles.css", import.meta.url), "utf8");
 const locales = await readFile(new URL("../locales.js", import.meta.url), "utf8");
 const vercel = JSON.parse(await readFile(new URL("../vercel.json", import.meta.url), "utf8"));
+const catalog = await readFile(new URL("../amritsar-places.js", import.meta.url), "utf8");
+
+const parserContext = { window: {} };
+const appPrelude = app.slice(0, app.indexOf("\nconst prompts ="));
+runInNewContext(`${catalog}\n${appPrelude}\nwindow.findCatalogPlaceMentions = findCatalogPlaceMentions; window.findCatalogRouteEndpoints = findCatalogRouteEndpoints;`, parserContext);
+const exampleRequest = "guru nanak dev university se hare deewar tak jaake, baye mudu right lo, sidhar jao, is tarf mudo, pahadi ayegi, fir hall gate agaya";
+const exampleEndpoints = parserContext.window.findCatalogRouteEndpoints(exampleRequest);
+assert.ok(exampleEndpoints, "The full spoken example should resolve two route endpoints.");
+assert.equal(exampleRequest.slice(exampleEndpoints.origin.start, exampleEndpoints.origin.end).toLocaleLowerCase(), "guru nanak dev university");
+assert.equal(exampleEndpoints.origin.key, "guru nanak dev university");
+assert.equal(exampleRequest.slice(exampleEndpoints.destination.start, exampleEndpoints.destination.end).toLocaleLowerCase(), "hall gate");
+assert.equal(exampleEndpoints.destination.key, "hall gate");
+assert.equal(parserContext.window.findCatalogRouteEndpoints("Hall Gate is a familiar place."), null, "One recognized place should preserve the existing single-destination path.");
+if (!app.includes("const catalogEndpoints = hasPlaceOverrides ? null : findCatalogRouteEndpoints(text)") || !app.includes("const destinationMention = catalogEndpoints?.destination || null")) {
+  throw new Error("Find route must use the first and last known place mentions as route endpoints.");
+}
 const requiredScreens = ["home", "places", "voice", "route", "navigate", "contribute", "verify", "memory"];
 const missing = requiredScreens.filter(screen => !html.includes(`data-screen="${screen}"`));
 if (missing.length) throw new Error(`Missing screens: ${missing.join(", ")}`);
@@ -125,4 +143,4 @@ for (const accessibilityCopy of ["Search Landmark Memory", "Start route", "Promi
 if (!app.includes("title: markerLabel, alt: markerLabel")) throw new Error("Map endpoint markers must have accessible labels.");
 if (!html.includes('id="preview-steps-disclosure"') || !app.includes("disclosure.open = false")) throw new Error("Complete route steps must be collapsible by default.");
 if (!app.includes('window.addEventListener("beforeinstallprompt"') || !html.includes('id="install-btn" hidden')) throw new Error("Install control must only appear when installation is available.");
-console.log("PASS: JavaScript syntax and all eight reachable screens verified.");
+console.log("PASS: JavaScript syntax, full-sentence place extraction, and all eight reachable screens verified.");
