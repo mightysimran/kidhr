@@ -33,6 +33,26 @@ function findCatalogRouteEndpoints(text) {
     : { origin: mentions[0], destination: mentions.at(-1) };
 }
 
+function normalizeSpokenBrandName(message, language, protectedPlaceNames = []) {
+  let spokenText = String(message);
+  const protectedNames = [...new Set(protectedPlaceNames.filter(name => typeof name === "string" && /(?:\bkidhr\b|किद्धर|ਕਿੱਧਰ)/iu.test(name)))]
+    .sort((left, right) => right.length - left.length);
+  const placeholders = [];
+  protectedNames.forEach((name, index) => {
+    const placeholder = `\uE000${index}\uE001`;
+    const escapedName = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    spokenText = spokenText.replace(new RegExp(escapedName, "giu"), placeholder);
+    placeholders.push([placeholder, name]);
+  });
+  const appWord = language === "hi" ? "ऐप" : language === "pa" ? "ਐਪ" : "app";
+  spokenText = spokenText
+    .replace(/\bkidhr\b/giu, appWord)
+    .replace(/किद्धर/gu, appWord)
+    .replace(/ਕਿੱਧਰ/gu, appWord);
+  placeholders.forEach(([placeholder, name]) => { spokenText = spokenText.replaceAll(placeholder, name); });
+  return spokenText;
+}
+
 const prompts = [
   "Railway station ton Darbar Sahib",
   "Hall Gate se Jallianwala Bagh",
@@ -970,7 +990,8 @@ function speakWithBrowser(spokenMessage, speechLanguage, speechLocale, onError, 
 function speak(message, { onError, onEnd } = {}) {
   const speechLanguage = state.speechLang;
   const speechLocale = preferredSpeechLanguage(speechLanguage);
-  const spokenMessage = translateUiText(String(message), speechLanguage);
+  const translatedMessage = translateUiText(String(message), speechLanguage);
+  const spokenMessage = normalizeSpokenBrandName(translatedMessage, speechLanguage, spokenPlaceNamesForSpeech());
   const requestId = ++speechRequestSequence;
   if ("speechSynthesis" in window) speechSynthesis.cancel();
   clearActiveSpokenAudio();
@@ -1055,6 +1076,24 @@ function speak(message, { onError, onEnd } = {}) {
     useBrowserVoice();
   });
   return true;
+}
+
+function spokenPlaceNamesForSpeech() {
+  const names = places.flatMap(place => [place.name, ...(place.alias || "").split("·").map(alias => alias.trim())]);
+  const addPlace = value => {
+    if (typeof value === "string") {
+      names.push(value);
+      return;
+    }
+    if (!value || typeof value !== "object") return;
+    for (const key of ["name", "alias", "display_name", "title", "detail", "spokenTitle", "spokenDetail"]) {
+      if (typeof value[key] === "string") names.push(...value[key].split("·").map(part => part.trim()));
+    }
+  };
+  for (const value of [state.routeOrigin, state.routeDestination, state.catalogStartPlace, state.unrecognizedEndpoint, state.originQuery, state.destinationQuery, state.requestText, ...state.originCandidates, ...state.destinationCandidates, ...state.navigationSteps]) {
+    addPlace(value);
+  }
+  return [...new Set(names.filter(name => name && /(?:\bkidhr\b|किद्धर|ਕਿੱਧਰ)/iu.test(name)))];
 }
 
 function playSpokenAudioElement(audioBlob, requestId, onStart, onFailure, finishSpeech) {

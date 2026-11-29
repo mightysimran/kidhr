@@ -11,7 +11,12 @@ const catalog = await readFile(new URL("../amritsar-places.js", import.meta.url)
 
 const parserContext = { window: {} };
 const appPrelude = app.slice(0, app.indexOf("\nconst prompts ="));
-runInNewContext(`${catalog}\n${appPrelude}\nwindow.findCatalogPlaceMentions = findCatalogPlaceMentions; window.findCatalogRouteEndpoints = findCatalogRouteEndpoints;`, parserContext);
+runInNewContext(`${catalog}\n${appPrelude}\nwindow.findCatalogPlaceMentions = findCatalogPlaceMentions; window.findCatalogRouteEndpoints = findCatalogRouteEndpoints; window.normalizeSpokenBrandName = normalizeSpokenBrandName;`, parserContext);
+const normalizeSpokenBrandName = parserContext.window.normalizeSpokenBrandName;
+assert.equal(normalizeSpokenBrandName("Kidhr will find your route.", "en"), "app will find your route.");
+assert.equal(normalizeSpokenBrandName("किद्धर आपका रास्ता खोजेगा।", "hi"), "ऐप आपका रास्ता खोजेगा।");
+assert.equal(normalizeSpokenBrandName("ਕਿੱਧਰ ਤੁਹਾਡਾ ਰਸਤਾ ਲੱਭੇਗਾ।", "pa"), "ਐਪ ਤੁਹਾਡਾ ਰਸਤਾ ਲੱਭੇਗਾ।");
+assert.equal(normalizeSpokenBrandName("Kidhr will find Kidhr Market.", "en", ["Kidhr Market"]), "app will find Kidhr Market.", "Spoken place names must stay unchanged.");
 const exampleRequest = "guru nanak dev university se hare deewar tak jaake, baye mudu right lo, sidhar jao, is tarf mudo, pahadi ayegi, fir hall gate agaya";
 const exampleEndpoints = parserContext.window.findCatalogRouteEndpoints(exampleRequest);
 assert.ok(exampleEndpoints, "The full spoken example should resolve two route endpoints.");
@@ -60,7 +65,7 @@ if (html.includes("Roman script") || html.includes("Native script") || html.incl
 if (!html.includes('aria-label="Spoken language"') || !html.includes('aria-label="App text language"')) throw new Error("Language settings must have distinct accessible names.");
 if (!app.includes('localStorage.setItem("kidhr-text-lang", state.textLang)') || !app.includes('localStorage.setItem("kidhr-speech-lang", state.speechLang)')) throw new Error("Text and speech language preferences must persist independently.");
 if (!app.includes("recognition.lang = preferredSpeechLanguage()") || !app.includes("nextRecognition.lang = preferredSpeechLanguage()")) throw new Error("Microphone recognition must follow the spoken language setting.");
-if (!app.includes("const speechLanguage = state.speechLang") || !app.includes("const spokenMessage = translateUiText(String(message), speechLanguage)") || !app.includes("utterance.lang = speechLocale")) throw new Error("Spoken responses must use the independently selected speech language.");
+if (!app.includes("const speechLanguage = state.speechLang") || !app.includes("const translatedMessage = translateUiText(String(message), speechLanguage)") || !app.includes("utterance.lang = speechLocale")) throw new Error("Spoken responses must use the independently selected speech language.");
 if (!app.includes("language: routeLocale(state.textLang)") || !app.includes("language: routeLocale(state.speechLang)")) throw new Error("Visible route steps and spoken route steps must use their respective languages.");
 if (!html.includes('<script src="/locales.js" defer></script>') || !/locales\.js/.test((await readFile(new URL("../service-worker.js", import.meta.url), "utf8")))) throw new Error("Translations must load in the app shell, including offline use.");
 for (const requiredFlowCopy of ["नक्शे की सड़कों और रास्तों की जाँच हो रही है", "ਨਕਸ਼ੇ ਦੀਆਂ ਸੜਕਾਂ ਅਤੇ ਰਸਤਿਆਂ ਦੀ ਜਾਂਚ ਹੋ ਰਹੀ ਹੈ", "Map ki sadkein aur raaste jaanche ja rahe hain", "Map dian sadkan ate raah jaanche ja rahe han", "trustworthy translation was unavailable"]) {
@@ -86,6 +91,7 @@ if (!html.includes('id="walkthrough-completion"') || !html.includes('id="walkthr
 if (!app.includes("You can speak Punjabi and Kidhr can understand your route request. This device can’t read Punjabi replies aloud.") || !css.includes("width:min(460px,calc(100vw - 28px))")) throw new Error("Punjabi speech notice must explain input support in a compact layout.");
 if (!app.includes("function welcomeTitleForSpeechLanguage()") || !app.includes("onboardingCopy[state.speechLang]?.roman?.welcomeTitle") || !app.includes("state.welcomeStage === \"language\" ? welcomeTitleForSpeechLanguage()")) throw new Error("The first-run welcome heading must follow the selected spoken language.");
 if (!app.includes('fetch("/api/speech"') || !app.includes("activeSpokenRequestController") || !app.includes("activeSpokenAudio")) throw new Error("Spoken replies must use the same-origin speech endpoint with request cancellation.");
+if (!app.includes("normalizeSpokenBrandName(translatedMessage, speechLanguage, spokenPlaceNamesForSpeech())")) throw new Error("Product-name substitution must happen before either speech engine receives text.");
 const punjabiSpeechBranch = app.indexOf('if (speechLanguage === "pa") {');
 const speechEndpointCall = app.indexOf('fetch("/api/speech"');
 if (punjabiSpeechBranch < 0 || speechEndpointCall < 0 || punjabiSpeechBranch > speechEndpointCall || !app.includes("speakWithBrowser(spokenMessage, speechLanguage, speechLocale")) throw new Error("Punjabi speech must use browser/device speech synthesis before the online speech endpoint.");
