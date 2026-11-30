@@ -54,10 +54,10 @@ for (const file of ["styles.css", "locales.js", "app.js", "landmark-memory.js", 
 for (const state of ["idle", "listening", "processing", "ready", "denied", "unsupported", "error"]) {
   if (!`${html}\n${app}`.includes(state)) throw new Error(`Missing voice state: ${state}`);
 }
-for (const requiredVoiceCopy of ["Tap to speak", "Record again", "Type your request instead", "does not save raw audio", "Say something like “Darbar Sahib jaana hai” to start from your current location, or “Railway Station se Darbar Sahib kaise jaun?” to name both places."]) {
+for (const requiredVoiceCopy of ["Hold to speak", "Record again", "Type your request instead", "does not save raw audio", "Say something like “Darbar Sahib jaana hai” to start from your current location, or “Railway Station se Darbar Sahib kaise jaun?” to name both places."]) {
   if (!`${html}\n${app}`.includes(requiredVoiceCopy)) throw new Error(`Missing voice fallback copy: ${requiredVoiceCopy}`);
 }
-if (!app.includes("nextRecognition.continuous = false")) throw new Error("Primary voice flow must not listen continuously.");
+if (!app.includes("nextRecognition.continuous = true")) throw new Error("Press-and-hold microphones should listen continuously while held.");
 if (!app.includes("Audio is unavailable. Keep following the readable instruction above.")) throw new Error("Missing navigation TTS fallback.");
 for (const setting of ['id="speech-language-select"', 'id="text-language-select"', 'id="welcome-speech-language"', 'id="welcome-text-language"']) {
   if (!html.includes(setting)) throw new Error(`Missing independent language setting: ${setting}`);
@@ -72,7 +72,7 @@ for (const setting of ["speech-language-select", "text-language-select", "welcom
 if (html.includes("Roman script") || html.includes("Native script") || html.includes('data-script=')) throw new Error("The script toggle must be removed.");
 if (!html.includes('aria-label="App voice language"') || !html.includes('aria-label="App text language"')) throw new Error("Language settings must have distinct accessible names.");
 if (!app.includes('localStorage.setItem("kidhr-text-lang", state.textLang)') || !app.includes('localStorage.setItem("kidhr-speech-lang", state.speechLang)')) throw new Error("Text and speech language preferences must persist independently.");
-if (!app.includes("recognition.lang = preferredSpeechLanguage()") || !app.includes("nextRecognition.lang = preferredSpeechLanguage()")) throw new Error("Microphone recognition must follow the spoken language setting.");
+if (!app.includes("nextRecognition.lang = preferredSpeechLanguage()")) throw new Error("Microphone recognition must follow the spoken language setting.");
 if (!app.includes("const speechLanguage = state.speechLang") || !app.includes("const translatedMessage = translateUiText(String(message), speechLanguage)") || !app.includes("utterance.lang = speechLocale")) throw new Error("Spoken responses must use the independently selected speech language.");
 if (!app.includes("language: routeLocale(state.textLang)") || !app.includes("language: routeLocale(state.speechLang)")) throw new Error("Visible route steps and spoken route steps must use their respective languages.");
 if (!html.includes('<script src="/locales.js" defer></script>') || !/locales\.js/.test((await readFile(new URL("../service-worker.js", import.meta.url), "utf8")))) throw new Error("Translations must load in the app shell, including offline use.");
