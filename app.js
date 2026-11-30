@@ -359,9 +359,9 @@ const onboardingCopy = {
     searchTitle: "Start with your voice", searchCopy: "Say only a destination, like ‘Darbar Sahib,’ to start from your current location. Or name both ends, like ‘Railway Station to Darbar Sahib.’ Review what kidhr understood before continuing.",
     modeTitle: "Choose how you travel", modeCopy: "Select walking, bicycle, motorcycle, scooter, car or auto-rickshaw, or bus road directions.",
     routeTitle: "Review, then start", routeCopy: "Confirm your request to load mapped directions. Start the route when it is ready.",
-    exampleLabel: "VOICE EXAMPLE", exampleCopy: "Say something like:", exampleVoiceHint: "Say something like “Darbar Sahib jaana hai” to start from your current location, or “Railway Station se Darbar Sahib kaise jaun?” to name both places.", exampleTypedHint: "Voice input is unavailable. Type just a destination or enter both places below.", idleVoiceStatus: "Voice is idle. Tap the microphone to speak, or type your request below.", transcriptExampleHint: "One place? Say ‘Darbar Sahib.’ To name both ends, say ‘Railway Station to Darbar Sahib.’", contributeExampleHint: "Try describing a step, for example: ‘Turn left at the crossing.’", closeGuide: "Close guide", tryExample: "Try the voice example", planFromGuide: "Plan a route", openGuide: "How to use kidhr",
+    exampleLabel: "VOICE EXAMPLE", exampleCopy: "Say something like:", exampleVoiceHint: "Say something like “Darbar Sahib jaana hai” to start from your current location, or “Railway Station se Darbar Sahib kaise jaun?” to name both places.", exampleTypedHint: "Voice input is unavailable. Type just a destination or enter both places below.", idleVoiceStatus: "Voice is idle. Press and hold the microphone to speak, then release when finished, or type your request below.", transcriptExampleHint: "One place? Say ‘Darbar Sahib.’ To name both ends, say ‘Railway Station to Darbar Sahib.’", contributeExampleHint: "Try describing a step, for example: ‘Turn left at the crossing.’", closeGuide: "Close guide", tryExample: "Try the voice example", planFromGuide: "Plan a route", openGuide: "How to use kidhr",
     walkthroughAriaLabel: "Guided walkthrough", walkthroughProgressLabel: "Walkthrough progress", walkthroughStepLabel: step => `STEP ${step} OF 3`, walkthroughExit: "Exit walkthrough", walkthroughFinish: "Finish walkthrough",
-    walkthroughHomeTitle: "Start with your voice", walkthroughHomeCopy: "Say just where you’re going, like ‘Darbar Sahib,’ to use your current location as the start. Or say both: ‘Railway Station to Darbar Sahib.’", walkthroughTypedCopy: "Type one destination or both places in the request box. A single destination uses your current location after you confirm.", walkthroughVoiceTitle: "Review and choose how to travel", walkthroughVoiceCopy: "Check the transcript and matched places, choose a travel mode, then confirm.", walkthroughVoiceSingleCopy: "You named one place, so kidhr treats it as your destination. Choose a travel mode and confirm; then kidhr will request your current location as the start.", walkthroughVoicePairCopy: "Kidhr read a starting place and destination from your request. Check both, choose a travel mode, and confirm.", walkthroughRouteTitle: "Review your route", walkthroughRouteCopy: "Review the map and directions. Finish the walkthrough when you’re ready."
+    walkthroughHomeTitle: "Start with your voice", walkthroughHomeCopy: "Press and hold the microphone while speaking, then release. Say just where you’re going, like ‘Darbar Sahib,’ to use your current location as the start, or name both places: ‘Railway Station to Darbar Sahib.’", walkthroughTypedCopy: "Type one destination or both places in the request box. A single destination uses your current location after you confirm.", walkthroughVoiceTitle: "Review and choose how to travel", walkthroughVoiceCopy: "Check the transcript and matched places, choose a travel mode, then confirm.", walkthroughVoiceSingleCopy: "You named one place, so kidhr treats it as your destination. Choose a travel mode and confirm; then kidhr will request your current location as the start.", walkthroughVoicePairCopy: "Kidhr read a starting place and destination from your request. Check both, choose a travel mode, and confirm.", walkthroughRouteTitle: "Review your route", walkthroughRouteCopy: "Review the map and directions. Finish the walkthrough when you’re ready."
   },
   hi: {
     native: {
@@ -659,8 +659,12 @@ function watchLocalizedContent() {
 }
 
 function currentOnboardingCopy() {
-  if (state.textLang === "en") return onboardingCopy.en;
-  return onboardingCopy[state.textLang]?.native || onboardingCopy.en;
+  const selected = state.textLang === "en" ? onboardingCopy.en : onboardingCopy[state.textLang]?.native || onboardingCopy.en;
+  return {
+    ...selected,
+    idleVoiceStatus: translateUiText("Voice is idle. Press and hold the microphone to speak, then release when finished, or type your request below."),
+    walkthroughHomeCopy: translateUiText("Press and hold the microphone while speaking, then release. Say just where you’re going, like ‘Darbar Sahib,’ to use your current location as the start, or name both places: ‘Railway Station to Darbar Sahib.’")
+  };
 }
 
 function welcomeTitleForSpeechLanguage() {
@@ -1920,172 +1924,182 @@ async function playHoldStartCue() {
   });
 }
 
-function bindHoldToTalk(buttonId, targetId) {
-  const button = document.getElementById(buttonId);
-  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const help = button.querySelector("small");
-  const defaultHelp = help?.textContent;
-  let recognition;
-  let promptDelay;
-  let isHeld = false;
-
-  const setButtonState = stateName => {
-    button.classList.toggle("starting", stateName === "starting");
-    button.classList.toggle("listening", stateName === "listening");
-    button.setAttribute("aria-pressed", String(stateName !== "idle"));
-    if (help) help.textContent = stateName === "starting" ? "Starting…" : stateName === "listening" ? copy[state.speechLang].listen : defaultHelp;
-  };
-
-  const startRecognition = () => {
-    if (!isHeld) return;
-    recognition = new Recognition();
-    recognition.lang = preferredSpeechLanguage();
-    recognition.interimResults = true;
-    recognition.continuous = true;
-    recognition.onresult = event => {
-      const transcript = [...event.results].map(result => result[0].transcript).join(" ");
-      const target = document.getElementById(targetId);
-      if (target) target.value = transcript;
-    };
-    recognition.onerror = event => {
-      setButtonState("idle");
-      const message = event.error === "not-allowed" ? "Microphone permission was denied. Please type your request." : "I couldn't hear that clearly. Your typed details are still here.";
-      toast(message);
-      speak(message);
-    };
-    recognition.onend = () => {
-      recognition = null;
-      setButtonState("idle");
-    };
-    try {
-      recognition.start();
-      setButtonState("listening");
-      toast(translateUiText(copy.en.listen, state.textLang));
-    } catch (_) {
-      recognition = null;
-      setButtonState("idle");
-    }
-  };
-
-  const start = async event => {
-    event.preventDefault();
-    if (isHeld) return;
-    if (!Recognition) {
-      toast("Voice recognition is not available here. You can type instead.");
-      document.getElementById(targetId)?.focus();
-      return;
-    }
-    isHeld = true;
-    setButtonState("starting");
-    try {
-      await playHoldStartCue();
-    } catch (_) {}
-    if (!isHeld) return;
-    promptDelay = setTimeout(startRecognition, 25);
-  };
-  const stop = event => {
-    event.preventDefault();
-    isHeld = false;
-    clearTimeout(promptDelay);
-    promptDelay = null;
-    if (recognition) recognition.stop();
-    setButtonState("idle");
-  };
-  button.addEventListener("pointerdown", start);
-  button.addEventListener("pointerup", stop);
-  button.addEventListener("pointercancel", stop);
-  button.addEventListener("pointerleave", event => { if (event.buttons) stop(event); });
-  button.addEventListener("contextmenu", event => event.preventDefault());
-}
-
-function bindTapToTalk(buttonId, targetId, statusId) {
+function bindHoldToTalk(buttonId, targetId, statusId = null) {
   const button = document.getElementById(buttonId);
   const target = document.getElementById(targetId);
-  const status = document.getElementById(statusId);
+  const status = statusId ? document.getElementById(statusId) : null;
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   const label = button.querySelector("strong");
   const help = button.querySelector("small");
   const defaultLabel = label.textContent;
   const defaultHelp = help.textContent;
   let recognition = null;
+  let promptDelay = null;
+  let isHeld = false;
+  let activeInput = null;
+  let keyboardActivationUntil = 0;
   let transcriptReceived = false;
+  let recognitionError = null;
 
-  const renderState = (name, message) => {
-    button.classList.toggle("listening", name === "listening");
-    button.classList.toggle("starting", name === "processing" && !recognition);
-    button.setAttribute("aria-pressed", String(name === "listening"));
-    status.classList.toggle("error", ["denied", "unsupported", "error"].includes(name));
-    status.dataset.state = name;
-    status.textContent = message;
-    label.textContent = name === "listening" ? "Stop recording" : defaultLabel;
-    help.textContent = name === "listening" ? "Listening — tap when you finish" : defaultHelp;
+  const renderState = (name, message = "") => {
+    const starting = name === "starting";
+    const listening = name === "listening";
+    button.classList.toggle("listening", listening);
+    button.classList.toggle("starting", starting);
+    button.setAttribute("aria-pressed", String(starting || listening));
+    if (label) label.textContent = translateUiText(starting ? "Starting…" : listening ? "Listening…" : defaultLabel);
+    if (help) help.textContent = translateUiText(starting ? "Keep holding…" : listening ? "Release when finished" : defaultHelp);
+    if (status) {
+      status.classList.toggle("error", ["denied", "unsupported", "error"].includes(name));
+      status.dataset.state = name;
+      if (message) status.textContent = translateUiText(message);
+    }
   };
 
-  if (!Recognition) {
+  const showFailure = (name, message, speakMessage = false) => {
+    recognitionError = name;
+    isHeld = false;
+    activeInput = null;
+    clearTimeout(promptDelay);
+    promptDelay = null;
+    renderState(name, message);
+    if (!status) toast(translateUiText(message));
+    if (speakMessage) speak(message);
+    target.focus();
+  };
+
+  if (!Recognition && status) {
     renderState("unsupported", "Voice recognition is unsupported in this browser. Type your request instead.");
     button.disabled = true;
     return;
   }
 
-  button.addEventListener("click", async () => {
-    if (recognition) {
-      renderState("processing", "Processing your speech… Your typed request remains available.");
-      recognition.stop();
-      return;
-    }
-    transcriptReceived = false;
-    renderState("processing", "Starting the microphone…");
-    try { await playHoldStartCue(); } catch (_) {}
+  const startRecognition = () => {
+    if (!isHeld) return;
+    promptDelay = null;
     const nextRecognition = new Recognition();
     recognition = nextRecognition;
     nextRecognition.lang = preferredSpeechLanguage();
     nextRecognition.interimResults = true;
-    nextRecognition.continuous = false;
-    nextRecognition.onstart = () => renderState("listening", "Listening now. Tap Stop recording when you finish.");
+    nextRecognition.continuous = true;
+    nextRecognition.onstart = () => {
+      if (recognition !== nextRecognition) return;
+      renderState("listening", copy.en.listen);
+      if (!status) toast(translateUiText(copy.en.listen));
+    };
     nextRecognition.onresult = event => {
+      if (recognition !== nextRecognition) return;
       const transcript = [...event.results].map(result => result[0].transcript).join(" ").trim();
       if (!transcript) return;
       transcriptReceived = true;
       target.value = transcript;
       target.dispatchEvent(new Event("input", { bubbles: true }));
-      renderState("processing", "Speech received. Preparing your editable transcript…");
     };
     nextRecognition.onerror = event => {
-      recognition = null;
+      if (recognition !== nextRecognition) return;
       if (event.error === "not-allowed" || event.error === "service-not-allowed") {
-        const message = "Microphone permission was denied. Type your request instead, or allow microphone access in browser settings and retry.";
-        renderState("denied", message);
-        speak(message);
+        showFailure("denied", status
+          ? "Microphone permission was denied. Type your request instead, or allow microphone access in browser settings and retry."
+          : "Microphone permission was denied. Please type your request.", true);
       } else {
-        const message = "Voice recognition had an error. Your typed request is still available; you can retry or continue typing.";
-        renderState("error", message);
-        speak(message);
+        showFailure("error", status
+          ? "Voice recognition had an error. Your typed request is still available; you can retry or continue typing."
+          : "I couldn't hear that clearly. Your typed details are still here.", true);
       }
-      target.focus();
     };
     nextRecognition.onend = () => {
       if (recognition !== nextRecognition) return;
       recognition = null;
+      isHeld = false;
+      activeInput = null;
+      if (recognitionError) return;
       if (transcriptReceived) {
-        renderState("ready", "Transcript ready. Edit it if needed, then continue.");
-        parseRequest(target.value);
-      } else if (status.dataset.state !== "denied" && status.dataset.state !== "error") {
+        renderState("ready", status ? "Transcript ready. Edit it if needed, then continue." : "");
+        if (status) parseRequest(target.value);
+      } else if (status) {
         const message = "No speech was recognised. Record again or type your request.";
         renderState("error", message);
         speak(message);
         target.focus();
+      } else {
+        renderState("idle");
       }
     };
     try {
       nextRecognition.start();
     } catch (_) {
       recognition = null;
-      const message = "Voice recognition could not start. Type your request or try again.";
-      renderState("error", message);
-      speak(message);
-      target.focus();
+      showFailure("error", "Voice recognition could not start. Type your request or try again.", true);
     }
+  };
+
+  const start = async source => {
+    if (isHeld || button.disabled) return;
+    if (!Recognition) {
+      const message = "Voice recognition is not available here. You can type instead.";
+      toast(translateUiText(message));
+      target.focus();
+      return;
+    }
+    isHeld = true;
+    activeInput = source;
+    transcriptReceived = false;
+    recognitionError = null;
+    if (buttonId === "home-mic") $("#walkthrough-completion").hidden = true;
+    renderState("starting", "Starting the microphone…");
+    try {
+      await playHoldStartCue();
+    } catch (_) {}
+    if (isHeld) promptDelay = setTimeout(startRecognition, 25);
+  };
+
+  const stop = source => {
+    if (!isHeld || source && activeInput !== source) return;
+    isHeld = false;
+    activeInput = null;
+    clearTimeout(promptDelay);
+    promptDelay = null;
+    if (recognition) {
+      renderState("processing", "Processing your speech… Your typed request remains available.");
+      try {
+        recognition.stop();
+      } catch (_) {
+        recognition = null;
+        renderState("idle");
+      }
+    } else {
+      renderState("idle");
+    }
+  };
+
+  button.addEventListener("pointerdown", event => {
+    if (event.pointerType === "mouse" && event.button !== 0 || isHeld) return;
+    try { button.setPointerCapture(event.pointerId); } catch (_) {}
+    start("pointer");
   });
+  button.addEventListener("pointerup", () => stop("pointer"));
+  button.addEventListener("pointercancel", () => stop("pointer"));
+  button.addEventListener("lostpointercapture", () => stop("pointer"));
+  button.addEventListener("keydown", event => {
+    if (event.key !== " " && event.key !== "Enter") return;
+    event.preventDefault();
+    if (event.repeat || activeInput === "keyboard") return;
+    start("keyboard");
+  });
+  button.addEventListener("keyup", event => {
+    if ((event.key !== " " && event.key !== "Enter") || activeInput !== "keyboard") return;
+    event.preventDefault();
+    keyboardActivationUntil = Date.now() + 500;
+    stop("keyboard");
+  });
+  button.addEventListener("click", event => {
+    if (event.detail !== 0 || Date.now() < keyboardActivationUntil) return;
+    if (activeInput === "assistive") stop("assistive");
+    else if (!isHeld) start("assistive");
+  });
+  button.addEventListener("contextmenu", event => event.preventDefault());
+  window.addEventListener("blur", () => stop());
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
 }
 
 function updateTextLanguage(announce = true) {
@@ -2822,8 +2836,8 @@ function init() {
   document.addEventListener("pointerdown", unlockSpeechPlayback, { capture: true, passive: true });
   document.addEventListener("keydown", unlockSpeechPlayback, { capture: true });
   $("#speech-unavailable-dismiss").addEventListener("click", hideSpeechUnavailable);
-  bindTapToTalk("home-mic", "find-input", "home-voice-status");
-  bindTapToTalk("voice-mic", "transcript", "transcript-voice-status");
+  bindHoldToTalk("home-mic", "find-input", "home-voice-status");
+  bindHoldToTalk("voice-mic", "transcript", "transcript-voice-status");
   bindHoldToTalk("contribute-mic", "contrib-steps");
   $("#speech-language-select").value = state.speechLang;
   $("#welcome-speech-language").value = state.speechLang;
